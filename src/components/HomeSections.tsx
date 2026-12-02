@@ -61,7 +61,7 @@ export function TeamPreview({ team, index = "03" }: { team: TeamMember[]; index?
         {/* Centred, because the chart below it is built around a centre line. */}
         <div className="flex flex-col items-center text-center">
           <SectionLabel index={index}>Our team</SectionLabel>
-          <MaskedHeading className="display mt-8 text-[clamp(1.9rem,4.2vw,3.6rem)]" lines={["The people", <span key="g" className="gold-text">behind the systems</span>]} />
+          <MaskedHeading className="display mt-8 text-[clamp(1.9rem,4.2vw,3.6rem)]" lines={["The people", <span key="g" className="gold-text">behind the system</span>]} />
         </div>
         <div className="mt-12 md:mt-14">
           <TeamHierarchy team={team} level={3} />

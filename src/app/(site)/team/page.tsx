@@ -16,7 +16,7 @@ export default async function TeamPage() {
       <PageHero
         crumbs={[{ label: "Company" }, { label: "Our Team" }]}
         label="Our team"
-        lines={["The people", <span key="g" className="gold-text">behind the systems.</span>]}
+        lines={["The people", <span key="g" className="gold-text">behind the system</span>]}
         intro="Every board, airframe and line of code on this site was designed by the people on this page."
       />
 
