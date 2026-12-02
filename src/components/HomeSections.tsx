@@ -25,8 +25,14 @@ export function Vision({ settings, index = "01" }: { settings: Settings; index?:
             ) : (
               <MaskedHeading className="display mt-8 text-[clamp(2rem,3.9vw,3.75rem)] text-bone" lines={[settings.visionTitle]} />
             )}
-            <Reveal delay={160} className="mt-9 border-l-[3px] border-gold pl-6 md:pl-8">
-              <p className="max-w-xl text-xl font-medium leading-relaxed text-bone md:text-[1.4rem]">{settings.vision}</p>
+            {/* A short statement (the motto's English line) is set as a spaced caption; a longer one as a paragraph */}
+            <Reveal delay={160} className="mt-8 flex items-start gap-5 md:mt-9">
+              <span aria-hidden="true" className="mt-[0.55em] h-px w-10 shrink-0 bg-gradient-to-r from-gold to-gold/0 md:w-14" />
+              {settings.vision.length <= 72 ? (
+                <p className="display max-w-xl text-[clamp(1.05rem,1.9vw,1.55rem)] leading-snug tracking-[0.08em] text-bone">{settings.vision}</p>
+              ) : (
+                <p className="max-w-xl text-xl font-medium leading-relaxed text-bone md:text-[1.4rem]">{settings.vision}</p>
+              )}
             </Reveal>
             <Reveal delay={260} className="mt-10 flex flex-wrap gap-3">
               <Link href="/about" className="btn btn-gold">

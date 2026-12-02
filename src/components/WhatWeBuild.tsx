@@ -30,13 +30,13 @@ export default function WhatWeBuild({ index = "02" }: { index?: string }) {
             <SectionLabel index={index}>What we build</SectionLabel>
             <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Six lines.", <span key="g" className="gold-text">One stack.</span>]} />
           </div>
-          <div className="max-w-md">
-            <Reveal className="text-lg text-bone">Aircraft, the electronics that fly them, the interceptors that defend against them, and the factory and test equipment behind it all.</Reveal>
-            <Reveal delay={140} className="mt-7 flex flex-wrap gap-3">
+          <div className="max-w-md lg:pb-1.5">
+            <Reveal className="border-l border-gold/50 pl-5 text-lg leading-relaxed text-bone">Aircraft, the electronics that fly them, the interceptors that defend against them, and the factory and test equipment behind it all.</Reveal>
+            <Reveal delay={140} className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 pl-5">
               <Link href="/products" className="btn btn-gold">
                 See all products <Arrow />
               </Link>
-              <Link href="/store" className="btn btn-ghost">
+              <Link href="/store" className="label flex items-center gap-2 text-gold transition-colors hover:text-gold-hi">
                 Visit the store <Arrow />
               </Link>
             </Reveal>

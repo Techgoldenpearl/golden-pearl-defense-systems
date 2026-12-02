@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, Line, useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -12,8 +12,9 @@ import { useTheme, type Theme } from "@/lib/useTheme";
 
 /**
  * The vision in one picture: a wireframe globe turned to India, the country drawn on it from real imagery, a
- * protective dome over it, inbound tracks that are met on the dome by our interceptors, and a satellite in orbit.
- * Drawn on a transparent canvas so it sits on whichever theme the page is using.
+ * protective dome over it, inbound tracks from the west and the north-east that are met on the dome by our
+ * interceptors, and a satellite in orbit. Drag turns the globe, moving the pointer tilts it, and a click or tap
+ * scrambles a fresh wave. Drawn on a transparent canvas so it sits on whichever theme the page is using.
  *
  * The map of India (the images are pre-built and live in /public/images/map):
  *  - india-terrain.webp: NASA Blue Marble Next Generation (October), public domain, cut along the boundary below.
@@ -47,29 +48,43 @@ const BATTERIES: LonLat[] = [
   [76.4, 30.6],
   [86.6, 23.9],
   [94.3, 27.4],
+  [73.2, 27.4],
+  [71.6, 23.6],
 ];
 
 /** Each track: where it comes from, where it is heading, and which battery answers it. */
 const TRACKS: { from: LonLat; to: LonLat; battery: number }[] = [
+  // From the north-east
   { from: [84.0, 46.0], to: [77.2, 28.6], battery: 0 },
   { from: [101.0, 43.0], to: [80.9, 26.8], battery: 1 },
   { from: [110.0, 37.0], to: [88.4, 22.6], battery: 1 },
-  { from: [91.0, 45.0], to: [75.8, 31.6], battery: 0 },
   { from: [106.0, 30.0], to: [91.7, 26.1], battery: 2 },
+  // From the west
+  { from: [63.5, 31.5], to: [75.8, 26.9], battery: 3 },
+  { from: [66.5, 34.0], to: [77.2, 28.6], battery: 0 },
+  { from: [64.0, 27.0], to: [72.6, 23.0], battery: 4 },
+  { from: [70.5, 36.5], to: [74.9, 31.6], battery: 3 },
 ];
+const PERIOD = 5.2; // seconds from one launch of a track to the next
 
 const FLY = 0.62; // share of each cycle a track spends in flight
 const LAUNCH = 0.34; // when in the cycle the interceptor leaves the ground
 
 /** Names on the map. There is only room for the largest cities at this size; phones show the capital and Indore. */
-type Place = { name: string; p: LonLat; side?: "l" | "r"; kind?: "city" | "capital" | "hq"; minor?: boolean };
+type Place = { name: string; p: LonLat; side?: "l" | "r"; kind?: "city" | "capital" | "hq" | "threat"; minor?: boolean };
 const PLACES: Place[] = [
   { name: "New Delhi", p: [77.21, 28.61], kind: "capital" },
   { name: "Indore · HQ", p: INDORE, kind: "hq", side: "l" },
   { name: "Mumbai", p: [72.88, 19.08], side: "l", minor: true },
   { name: "Kolkata", p: [88.36, 22.57], minor: true },
   { name: "Chennai", p: [80.27, 13.08], minor: true },
+  // Where the tracks come from
+  { name: "Pakistan", p: [65.8, 29.8], kind: "threat", side: "l" },
+  { name: "China", p: [96.5, 36.2], kind: "threat" },
 ];
+
+/** Pointer control shared between the canvas wrapper (which gets the events) and the scene (which moves). */
+type Control = { active: boolean; yaw: number; pitch: number; vYaw: number; vPitch: number; moved: number; lastX: number; lastY: number; scrambleAt: number; releasedAt: number };
 
 const PALETTE: Record<Theme, { line: string; bright: string; threat: string; page: string; lineOpacity: number }> = {
   dark: { line: "#d4a437", bright: "#ffd76a", threat: "#ff4530", page: "#070708", lineOpacity: 0.34 },
@@ -133,12 +148,13 @@ function trail(curve: THREE.Curve<THREE.Vector3>, radius: number) {
 const HALO = "0 0 2px rgba(0,0,0,0.95), 0 0 5px rgba(0,0,0,0.85), 0 1px 1px rgba(0,0,0,0.9)";
 
 /** One name on the map: a dot where the place is, and the name beside it. */
-function PlaceLabel({ place, at }: { place: Place; at: THREE.Vector3 }) {
+function PlaceLabel({ place, at, occlude }: { place: Place; at: THREE.Vector3; occlude: RefObject<THREE.Mesh | null> }) {
   const kind = place.kind ?? "city";
   const big = kind !== "city";
+  const threat = kind === "threat";
   return (
-    <Html position={at} zIndexRange={[3, 0]} className={`pointer-events-none select-none ${place.minor ? "hidden sm:block" : ""}`}>
-      {kind !== "hq" && (
+    <Html position={at} zIndexRange={[3, 0]} occlude={[occlude as RefObject<THREE.Object3D>]} className={`pointer-events-none select-none ${place.minor ? "hidden sm:block" : ""}`}>
+      {kind !== "hq" && !threat && (
         <span
           className="absolute block rounded-full"
           style={{
@@ -157,11 +173,12 @@ function PlaceLabel({ place, at }: { place: Place; at: THREE.Vector3 }) {
           ...(place.side === "l" ? { right: big ? 9 : 7 } : { left: big ? 9 : 7 }),
           transform: "translateY(-50%)",
           fontFamily: "var(--font-mono)",
-          fontSize: big ? 10 : 9,
-          fontWeight: big ? 700 : 500,
-          letterSpacing: "0.08em",
-          color: kind === "hq" ? MAP_GOLD : "#fff",
+          fontSize: threat ? 9 : big ? 10 : 9,
+          fontWeight: big && !threat ? 700 : 500,
+          letterSpacing: threat ? "0.26em" : "0.08em",
+          color: kind === "hq" ? MAP_GOLD : threat ? "#ff6a52" : "#fff",
           textShadow: HALO,
+          ...(threat ? { transform: "translate(-50%, -50%)", left: 0, right: "auto" } : {}),
         }}
       >
         {place.name}
@@ -176,9 +193,15 @@ const tangent = new THREE.Vector3();
 /** Turns a flat ring or disc so that it lies on the globe at `p`. */
 const flatAt = (p: THREE.Vector3) => new THREE.Quaternion().setFromUnitVectors(OUT, p.clone().normalize());
 
-function Scene({ theme }: { theme: Theme }) {
+function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
   const c = PALETTE[theme];
   const spin = useRef<THREE.Group>(null);
+  const globe = useRef<THREE.Mesh>(null);
+  const view = useRef({ x: 0, y: 0 });
+  // When each track last launched; a scramble resets them all a moment apart
+  const starts = useRef(TRACKS.map((_, i) => (-i / TRACKS.length) * PERIOD));
+  const handled = useRef(-1);
+  const flash = useRef(0);
   const sat = useRef<THREE.Mesh>(null);
   const flow = useRef<Line2>(null);
   const [terrain, normal] = useTexture(["/images/map/india-terrain.webp", "/images/map/india-normal.webp"]);
@@ -252,12 +275,12 @@ function Scene({ theme }: { theme: Theme }) {
           break;
         }
       }
-      const threat = trail(new THREE.CatmullRomCurve3(Array.from({ length: SEG }, (_, i) => path((i / (SEG - 1)) * stop))), 0.013);
+      const threat = trail(new THREE.CatmullRomCurve3(Array.from({ length: SEG }, (_, i) => path((i / (SEG - 1)) * stop))), 0.016);
       const hit = path(stop);
       const base = onGlobe(BATTERIES[t.battery], R * 1.006);
       // The interceptor climbs away from the ground, then bends over to meet the track on the dome
       const lift = base.clone().lerp(hit, 0.3).normalize().multiplyScalar(hit.length() * 1.03);
-      const interceptor = trail(new THREE.QuadraticBezierCurve3(base, lift, hit), 0.011);
+      const interceptor = trail(new THREE.QuadraticBezierCurve3(base, lift, hit), 0.014);
       return { threat, interceptor, hit, base, origin: onGlobe(t.from, R * 1.006), ripple: new THREE.Quaternion().setFromUnitVectors(OUT, hit.clone().sub(centre).normalize()) };
     });
 
@@ -281,6 +304,17 @@ function Scene({ theme }: { theme: Theme }) {
       flash: TRACKS.map(() => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })),
       ripple: TRACKS.map(() => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })),
       orbit: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 }),
+      // A soft rim of air round the globe
+      air: new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.BackSide,
+        uniforms: { uColor: { value: new THREE.Color() } },
+        vertexShader: /* glsl */ `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uColor; varying vec3 vN; varying vec3 vV;
+          void main(){ float d = -dot(normalize(vN), normalize(vV)); float a = pow(smoothstep(0.0, 0.75, d), 3.0) * 0.5; gl_FragColor = vec4(uColor, a); }`,
+      }),
     }),
     [],
   );
@@ -293,6 +327,7 @@ function Scene({ theme }: { theme: Theme }) {
     mats.bright.color.set(c.bright);
     mats.dome.color.set(c.bright);
     mats.orbit.color.set(c.line);
+    mats.air.uniforms.uColor.value.set(c.bright);
     mats.gold.color.set(MAP_GOLD);
     mats.goldGlow.color.set(MAP_GOLD);
     mats.red.color.set(c.threat);
@@ -335,10 +370,35 @@ function Scene({ theme }: { theme: Theme }) {
   const orbitLine = useMemo(() => new THREE.Line(orbit, mats.orbit), [orbit, mats.orbit]);
   useEffect(() => () => orbit.dispose(), [orbit]);
 
-  useFrame((s) => {
+  useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
-    // The globe turns slowly from side to side, as it always has
-    if (spin.current) spin.current.rotation.y = Math.sin(t * 0.22) * 0.3;
+    const k0 = ctl.current;
+    // Drag turns the globe and keeps turning a little after release; the pointer's position tilts it; it still sways on its own
+    if (!k0.active) {
+      k0.yaw += k0.vYaw;
+      k0.pitch = THREE.MathUtils.clamp(k0.pitch + k0.vPitch, -0.45, 0.45);
+      k0.vYaw *= 0.94;
+      k0.vPitch *= 0.9;
+      // Left alone for a moment, it drifts back to face India
+      if (performance.now() - k0.releasedAt > 2500) {
+        k0.yaw = THREE.MathUtils.damp(k0.yaw, 0, 0.9, dt);
+        k0.pitch = THREE.MathUtils.damp(k0.pitch, 0, 0.9, dt);
+      }
+    }
+    view.current.x = THREE.MathUtils.damp(view.current.x, s.pointer.x, 3, dt);
+    view.current.y = THREE.MathUtils.damp(view.current.y, s.pointer.y, 3, dt);
+    if (spin.current) {
+      spin.current.rotation.y = k0.yaw + Math.sin(t * 0.22) * 0.3 + view.current.x * 0.12;
+      spin.current.rotation.x = k0.pitch - view.current.y * 0.08;
+    }
+    // A click or tap: every track launches again, one after another, and the dome flares
+    if (k0.scrambleAt !== handled.current) {
+      handled.current = k0.scrambleAt;
+      starts.current = TRACKS.map((_, i) => t + i * 0.22);
+      flash.current = 1;
+    }
+    flash.current = Math.max(0, flash.current - dt * 1.4);
+    let domeGlow = 0;
     mats.land.uniforms.uTime.value = t;
     if (flow.current) flow.current.material.dashOffset = -t * 0.32;
 
@@ -351,7 +411,7 @@ function Scene({ theme }: { theme: Theme }) {
     });
 
     built.tracks.forEach((tr, i) => {
-      const k = (t * 0.2 + i / TRACKS.length) % 1;
+      const k = Math.max(0, (t - starts.current[i]) / PERIOD) % 1;
       const fade = 1 - THREE.MathUtils.smoothstep(k, FLY, 0.9);
 
       // The inbound track
@@ -409,9 +469,11 @@ function Scene({ theme }: { theme: Theme }) {
           mats.flash[i].opacity = (1 - hit) * (1 - hit);
           rp.scale.setScalar(0.05 + hit * 0.36);
           mats.ripple[i].opacity = (1 - hit) * 0.95;
+          domeGlow = Math.max(domeGlow, 1 - hit);
         }
       }
     });
+    mats.dome.opacity = 0.2 + domeGlow * 0.3 + flash.current * 0.6;
 
     if (sat.current) {
       const a = t * 0.35;
@@ -424,7 +486,7 @@ function Scene({ theme }: { theme: Theme }) {
       <group rotation={[built.tilt, 0, 0]}>
         <group rotation={[0, built.turn, 0]}>
           {/* The body of the globe hides the lines on its far side */}
-          <mesh material={mats.page}>
+          <mesh ref={globe} material={mats.page}>
             <sphereGeometry args={[R * 0.992, 64, 40]} />
           </mesh>
           <lineSegments geometry={built.grid} material={mats.grid} />
@@ -464,7 +526,7 @@ function Scene({ theme }: { theme: Theme }) {
           </group>
 
           {built.places.map(({ place, at }) => (
-            <PlaceLabel key={place.name} place={place} at={at} />
+            <PlaceLabel key={place.name} place={place} at={at} occlude={globe} />
           ))}
 
           {/* Launch points */}
@@ -550,6 +612,10 @@ function Scene({ theme }: { theme: Theme }) {
         </group>
       </group>
 
+      <mesh material={mats.air}>
+        <sphereGeometry args={[R * 1.08, 64, 40]} />
+      </mesh>
+
       {/* A satellite in orbit, for scale and motion */}
       <group rotation={[0.5, 0, 0.35]}>
         <primitive object={orbitLine} />
@@ -564,10 +630,49 @@ function Scene({ theme }: { theme: Theme }) {
 export default function VisionGlobe() {
   const theme = useTheme();
   const [ref, inView] = useInView<HTMLDivElement>({ margin: "150px" });
+  const ctl = useRef<Control>({ active: false, yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, moved: 0, lastX: 0, lastY: 0, scrambleAt: -1, releasedAt: 0 });
+  const [grabbing, setGrabbing] = useState(false);
+
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    Object.assign(ctl.current, { active: true, moved: 0, lastX: e.clientX, lastY: e.clientY, vYaw: 0, vPitch: 0 });
+    setGrabbing(true);
+  };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const k = ctl.current;
+    if (!k.active) return;
+    const dx = e.clientX - k.lastX, dy = e.clientY - k.lastY;
+    k.lastX = e.clientX;
+    k.lastY = e.clientY;
+    k.moved += Math.abs(dx) + Math.abs(dy);
+    k.vYaw = dx * 0.0045;
+    k.vPitch = dy * 0.003;
+    k.yaw += k.vYaw;
+    k.pitch = THREE.MathUtils.clamp(k.pitch + k.vPitch, -0.45, 0.45);
+  };
+  const up = () => {
+    const k = ctl.current;
+    if (!k.active) return;
+    k.active = false;
+    k.releasedAt = performance.now();
+    setGrabbing(false);
+    if (k.moved < 6) k.scrambleAt = performance.now(); // a click, not a drag
+  };
+
   return (
-    <div ref={ref} className="h-full w-full">
+    <div
+      ref={ref}
+      className={`h-full w-full select-none ${grabbing ? "cursor-grabbing" : "cursor-grab"}`}
+      style={{ touchAction: "pan-y" }}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      title="Drag to turn the globe. Click to scramble the interceptors."
+    >
       <Canvas dpr={[1, 2]} frameloop={inView ? "always" : "never"} flat camera={{ position: [0, 0, 6.5], fov: 36 }} gl={{ alpha: true, antialias: true }}>
-        <Scene theme={theme} />
+        <Scene theme={theme} ctl={ctl} />
       </Canvas>
     </div>
   );

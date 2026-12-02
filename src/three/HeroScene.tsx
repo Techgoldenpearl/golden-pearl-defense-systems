@@ -65,7 +65,7 @@ function RadarGround() {
 }
 
 /* ------------------------------------------------------------------ */
-/* The circuit on the pearl                                            */
+/* The pearl's helpers                                                 */
 /* ------------------------------------------------------------------ */
 
 const PEARL_R = 0.95;
@@ -83,235 +83,143 @@ function mulberry32(seed: number) {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* The drone inside the pearl                                          */
+/* ------------------------------------------------------------------ */
+
+const NAV_RED = new THREE.Color("#ff2a1f");
+const NAV_GREEN = new THREE.Color("#2cff6a");
+
 /**
- * Lays out PCB-style traces on a latitude/longitude grid round the pearl: straight runs and 45° bends, never
- * crossing, each ending in a via. Seeded, so the pattern is the same on every visit.
+ * A small quadcopter flying a loop inside the pearl: it banks into the turns,
+ * its rotors blur into discs, and its navigation lights blink. The pearl's
+ * shell is glass over a dark hollow, so the drone reads through it.
  */
-function circuitLayout() {
-  const rnd = mulberry32(11);
-  const COLS = 30, ROWS = 11, STEP = 12, LAT0 = -60;
-  const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-  const key = (c: number, r: number) => `${((c % COLS) + COLS) % COLS},${r}`;
-  const used = new Set<string>();
-  const traces: [number, number][][] = [];
-  for (let attempt = 0; attempt < 900 && traces.length < 36; attempt++) {
-    let c = Math.floor(rnd() * COLS), r = Math.floor(rnd() * ROWS);
-    if (used.has(key(c, r))) continue;
-    const path: [number, number][] = [[c, r]];
-    const mine = new Set([key(c, r)]);
-    let dir = Math.floor(rnd() * 8);
-    const legs = 2 + Math.floor(rnd() * 3);
-    for (let l = 0; l < legs; l++) {
-      if (l > 0) dir = (dir + (rnd() < 0.5 ? 1 : -1) * (rnd() < 0.65 ? 1 : 2) + 8) % 8;
-      const len = 1 + Math.floor(rnd() * 3);
-      let moved = 0;
-      for (let k = 0; k < len; k++) {
-        const [dc, dr] = DIRS[dir];
-        const nc = c + dc, nr = r + dr;
-        if (nr < 0 || nr >= ROWS) break;
-        const kk = key(nc, nr);
-        if (used.has(kk) || mine.has(kk)) break;
-        if (dc && dr) {
-          // Two diagonals through the same cell would cross
-          const dk = "d" + key(Math.min(c, nc), Math.min(r, nr));
-          if (used.has(dk) || mine.has(dk)) break;
-          mine.add(dk);
-        }
-        c = nc;
-        r = nr;
-        mine.add(kk);
-        path.push([c, r]);
-        moved++;
-      }
-      if (!moved) break;
-    }
-    if (path.length < 3) continue;
-    mine.forEach((k) => used.add(k));
-    traces.push(path);
-  }
-  const toVec = ([c, r]: [number, number], radius: number) => {
-    const lon = ((c * STEP + 3) * Math.PI) / 180, lat = ((LAT0 + r * STEP) * Math.PI) / 180;
-    return new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)).multiplyScalar(radius);
-  };
-  return { traces, toVec };
-}
-
-const CIRCUIT_VERTEX = /* glsl */ `
-  attribute float aD; attribute float aL; attribute float aS; attribute vec2 aUV;
-  varying float vD; varying float vL; varying float vS; varying vec2 vUV; varying float vWy;
-  void main(){ vD = aD; vL = aL; vS = aS; vUV = aUV; vWy = (modelMatrix * vec4(position, 1.0)).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-`;
-/**
- * How far along its trace the pulse has run, in scene units. Each trace has its own speed and a pause before the
- * next pulse, so the pearl never flashes all at once. Shared by traces and vias.
- */
-const PULSE = /* glsl */ `
-  uniform float uTime; uniform float uSweepY; uniform float uSweepW; varying float vWy;
-  float sweepHere(){ return exp(-pow((vWy - uSweepY) / uSweepW, 2.0)); }
-  float head(float len, float seed){
-    float period = len + 0.8 + seed * 1.8;
-    return mod(uTime * (0.42 + seed * 0.34) + seed * 17.0, period);
-  }
-  const vec3 GROOVE = vec3(0.12, 0.07, 0.012);
-  const vec3 HOT = vec3(1.0, 0.74, 0.32) * 3.8;
-`;
-
-/** Etched traces and vias over the pearl, with light running along them; the whole shell turns slowly. */
-function CircuitShell({ sweep }: { sweep: RefObject<Sweep> }) {
-  const spin = useRef<THREE.Group>(null);
-  const { traceGeo, viaGeo, traceMat, viaMat } = useMemo(() => {
-    const { traces, toVec } = circuitLayout();
-    const rnd = mulberry32(5);
-    const W = 0.032, VIA = 0.06, RT = PEARL_R * 1.007, RV = PEARL_R * 1.009;
-    const tp: number[] = [], tD: number[] = [], tL: number[] = [], tS: number[] = [], tUV: number[] = [], tI: number[] = [];
-    const vp: number[] = [], vD: number[] = [], vL: number[] = [], vS: number[] = [], vUV: number[] = [], vI: number[] = [];
-
-    /** A via: a square that the shader cuts into a ringed pad. `along` is where on its trace it sits. */
-    const via = (centre: THREE.Vector3, along: number, len: number, seed: number) => {
-      const n = centre.clone().normalize();
-      const u = new THREE.Vector3(0, 1, 0).cross(n);
-      if (u.lengthSq() < 1e-4) u.set(1, 0, 0);
-      u.normalize();
-      const v = n.clone().cross(u).normalize();
-      const c = n.multiplyScalar(RV), base = vp.length / 3;
-      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        const p = c.clone().addScaledVector(u, a * VIA).addScaledVector(v, b * VIA);
-        vp.push(p.x, p.y, p.z);
-        vD.push(along);
-        vL.push(len);
-        vS.push(seed);
-        vUV.push(a, b);
-      }
-      vI.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    };
-
-    for (const path of traces) {
-      const seed = rnd();
-      // Sample each leg finely so the trace hugs the sphere
-      const pts: THREE.Vector3[] = [];
-      for (let i = 0; i < path.length - 1; i++) {
-        const [c0, r0] = path[i], [c1, r1] = path[i + 1];
-        for (let k = 0; k < 6; k++) pts.push(toVec([c0 + ((c1 - c0) * k) / 6, r0 + ((r1 - r0) * k) / 6], RT));
-      }
-      pts.push(toVec(path[path.length - 1], RT));
-      let len = 0;
-      const dist = pts.map((p, i) => (i ? (len += p.distanceTo(pts[i - 1])) : 0));
-      const base = tp.length / 3;
-      pts.forEach((p, i) => {
-        const n = p.clone().normalize();
-        const prev = pts[Math.max(0, i - 1)], next = pts[Math.min(pts.length - 1, i + 1)];
-        const t = next.clone().sub(prev).normalize();
-        // Mitre at the bends, so a corner keeps the full width
-        const scale = i > 0 && i < pts.length - 1 ? 1 / Math.max(0.6, t.dot(p.clone().sub(prev).normalize())) : 1;
-        const side = n.clone().cross(t).normalize().multiplyScalar((W / 2) * scale);
-        for (const sgn of [1, -1]) {
-          const q = p.clone().addScaledVector(side, sgn);
-          tp.push(q.x, q.y, q.z);
-          tD.push(dist[i]);
-          tL.push(len);
-          tS.push(seed);
-          tUV.push(0, sgn);
-        }
-        if (i < pts.length - 1) {
-          const a = base + i * 2;
-          tI.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-        }
-      });
-      via(pts[0], 0, len, seed);
-      via(pts[pts.length - 1], len, len, seed);
-    }
-
-    const build = (pos: number[], idx: number[], attrs: Record<string, [number[], number]>) => {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      for (const [k, [arr, size]] of Object.entries(attrs)) g.setAttribute(k, new THREE.Float32BufferAttribute(arr, size));
-      g.setIndex(idx);
-      return g;
-    };
-    const traceGeo = build(tp, tI, { aD: [tD, 1], aL: [tL, 1], aS: [tS, 1], aUV: [tUV, 2] });
-    const viaGeo = build(vp, vI, { aD: [vD, 1], aL: [vL, 1], aS: [vS, 1], aUV: [vUV, 2] });
-
-    const uniforms = { uTime: { value: 0 }, uSweepY: { value: 0 }, uSweepW: { value: 1 } };
-    const common = { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, vertexShader: CIRCUIT_VERTEX, uniforms };
-    const traceMat = new THREE.ShaderMaterial({
-      ...common,
-      fragmentShader: /* glsl */ `
-        varying float vD; varying float vL; varying float vS; varying vec2 vUV;
-        ${PULSE}
-        void main(){
-          float edge = 1.0 - smoothstep(0.55, 1.0, abs(vUV.y));
-          float d = head(vL, vS) - vD; // how far behind the head this point is
-          float pulse = step(0.0, d) * pow(max(0.0, 1.0 - d / 0.42), 1.6);
-          // A thin lit core down the middle of the groove, so the circuit reads as live between pulses
-          float core = (1.0 - smoothstep(0.0, 0.32, abs(vUV.y))) * 0.55;
-          vec3 col = mix(GROOVE + vec3(1.0, 0.7, 0.26) * core, HOT, max(pulse, sweepHere() * 0.7));
-          gl_FragColor = vec4(col, edge * max(0.9, pulse));
-        }`,
-    });
-    const viaMat = new THREE.ShaderMaterial({
-      ...common,
-      fragmentShader: /* glsl */ `
-        varying float vD; varying float vL; varying float vS; varying vec2 vUV;
-        ${PULSE}
-        void main(){
-          float r = length(vUV);
-          if (r > 1.0) discard;
-          float since = head(vL, vS) - vD; // the via lights as the pulse leaves it (start) or arrives (end)
-          float glow = max(step(0.0, since) * (1.0 - smoothstep(0.0, 0.45, since)), sweepHere());
-          float ring = smoothstep(1.0, 0.86, r) * smoothstep(0.42, 0.56, r);
-          // A dark ring round a small gold eye that flares as the pulse passes
-          float eye = 1.0 - smoothstep(0.26, 0.36, r);
-          vec3 pad = mix(GROOVE, mix(vec3(0.95, 0.7, 0.24), HOT, glow), eye);
-          gl_FragColor = vec4(mix(pad, GROOVE, ring), smoothstep(1.0, 0.86, r));
-        }`,
-    });
-    return { traceGeo, viaGeo, traceMat, viaMat };
-  }, []);
-
-  useEffect(
-    () => () => {
-      traceGeo.dispose();
-      viaGeo.dispose();
-      traceMat.dispose();
-      viaMat.dispose();
-    },
-    [traceGeo, viaGeo, traceMat, viaMat],
+function DroneInside() {
+  const flight = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const rotors = useRef<(THREE.Group | null)[]>([]);
+  const mats = useMemo(
+    () => ({
+      frame: new THREE.MeshStandardMaterial({ color: "#5a5e6b", metalness: 0.6, roughness: 0.42 }),
+      arm: new THREE.MeshStandardMaterial({ color: "#7a7f8c", metalness: 0.75, roughness: 0.35 }),
+      trim: new THREE.MeshStandardMaterial({ color: "#e2b24a", metalness: 1, roughness: 0.25, emissive: "#6b4a10", emissiveIntensity: 0.6 }),
+      blade: new THREE.MeshBasicMaterial({ color: "#f1eee4", transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }),
+      disc: new THREE.MeshBasicMaterial({ color: "#ffe9b8", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
+      lens: new THREE.MeshStandardMaterial({ color: "#0b0d14", metalness: 1, roughness: 0.1 }),
+      red: new THREE.MeshBasicMaterial({ toneMapped: false }),
+      green: new THREE.MeshBasicMaterial({ toneMapped: false }),
+      strobe: new THREE.MeshBasicMaterial({ toneMapped: false }),
+    }),
+    [],
   );
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
 
-  useFrame((st) => {
-    traceMat.uniforms.uTime.value = st.clock.elapsedTime;
-    traceMat.uniforms.uSweepY.value = sweep.current.worldY;
-    traceMat.uniforms.uSweepW.value = sweep.current.worldW;
-    if (spin.current) spin.current.rotation.y = st.clock.elapsedTime * 0.14;
+  const ARMS = useMemo(() => [-1, 1].flatMap((x) => [-1, 1].map((z) => [x, z] as const)), []);
+  const prev = useMemo(() => new THREE.Vector3(), []);
+  const vel = useMemo(() => new THREE.Vector3(), []);
+  const lastVel = useMemo(() => new THREE.Vector3(), []);
+  const pathAt = (t: number, out: THREE.Vector3) => out.set(Math.sin(t * 0.9) * 0.26, 0.0 + Math.sin(t * 1.3 + 0.6) * 0.12, Math.sin(t * 1.8) * 0.18);
+
+  useFrame((s, dt) => {
+    const t = s.clock.elapsedTime;
+    const g = flight.current;
+    if (!g) return;
+    prev.copy(g.position);
+    pathAt(t, g.position);
+    // Face the way it is going; bank into the turn by how fast the heading changes
+    lastVel.copy(vel);
+    vel.copy(g.position).sub(prev);
+    if (vel.lengthSq() > 1e-8) {
+      const yaw = Math.atan2(vel.x, vel.z);
+      g.rotation.y = THREE.MathUtils.damp(g.rotation.y, yaw + Math.round((g.rotation.y - yaw) / (Math.PI * 2)) * Math.PI * 2, 6, dt);
+      const turn = (vel.x * lastVel.z - vel.z * lastVel.x) * 900;
+      if (body.current) {
+        body.current.rotation.z = THREE.MathUtils.damp(body.current.rotation.z, THREE.MathUtils.clamp(turn, -0.55, 0.55), 4, dt);
+        body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, 0.22 + vel.length() * 14, 4, dt);
+      }
+    }
+    rotors.current.forEach((r, i) => {
+      if (r) r.rotation.y += dt * 58 * (i % 2 ? -1 : 1);
+    });
+    const blink = Math.sin(t * 5) > 0.2 ? 1 : 0.15;
+    mats.red.color.copy(NAV_RED).multiplyScalar(0.3 + blink * 3.2);
+    mats.green.color.copy(NAV_GREEN).multiplyScalar(0.3 + blink * 3.2);
+    const sp = t % 1.3;
+    mats.strobe.color.setScalar(sp < 0.06 || (sp > 0.16 && sp < 0.22) ? 7 : 0.12);
   });
 
   return (
-    <group rotation={[0.32, 0, -0.18]}>
-      <group ref={spin}>
-        <mesh geometry={traceGeo} material={traceMat} renderOrder={2} />
-        <mesh geometry={viaGeo} material={viaMat} renderOrder={3} />
+    <group ref={flight} scale={0.66}>
+      <group ref={body}>
+        {/* Fuselage: a low shell with a gold spine */}
+        <mesh material={mats.frame}>
+          <capsuleGeometry args={[0.16, 0.38, 6, 16]} />
+        </mesh>
+        <mesh position={[0, 0.09, 0]} material={mats.trim}>
+          <boxGeometry args={[0.07, 0.03, 0.52]} />
+        </mesh>
+        <mesh position={[0, -0.1, 0.1]} material={mats.frame}>
+          <boxGeometry args={[0.22, 0.1, 0.34]} />
+        </mesh>
+        {/* Camera under the nose */}
+        <mesh position={[0, -0.14, 0.3]} material={mats.lens}>
+          <sphereGeometry args={[0.07, 16, 12]} />
+        </mesh>
+        <mesh position={[0, 0, 0.34]} material={mats.strobe}>
+          <sphereGeometry args={[0.025, 8, 6]} />
+        </mesh>
+        {/* Arms, motors and rotors */}
+        {ARMS.map(([x, z], i) => (
+          <group key={i} position={[x * 0.5, 0.02, z * 0.46]}>
+            <mesh position={[-x * 0.22, 0, -z * 0.2]} rotation={[0, Math.atan2(x, z), 0]} material={mats.arm}>
+              <boxGeometry args={[0.07, 0.045, 0.62]} />
+            </mesh>
+            <mesh material={mats.trim}>
+              <cylinderGeometry args={[0.07, 0.08, 0.1, 18]} />
+            </mesh>
+            <mesh position={[0, -0.07, 0]} material={z > 0 ? mats.red : mats.green}>
+              <sphereGeometry args={[0.028, 8, 6]} />
+            </mesh>
+            <group
+              ref={(el) => {
+                rotors.current[i] = el;
+              }}
+              position={[0, 0.07, 0]}
+            >
+              {[0, Math.PI / 2].map((a) => (
+                <mesh key={a} rotation={[0, a, 0]} material={mats.blade}>
+                  <boxGeometry args={[0.62, 0.008, 0.05]} />
+                </mesh>
+              ))}
+              <mesh rotation={[-Math.PI / 2, 0, 0]} material={mats.disc}>
+                <circleGeometry args={[0.32, 32]} />
+              </mesh>
+            </group>
+          </group>
+        ))}
       </group>
     </group>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* The pearl and its reticle (echoes the company mark)                 */
-/* ------------------------------------------------------------------ */
-
-/** Polished gold with a clear lacquer and a faint pearly shimmer that shifts as it turns. */
+/** The pearl: a glass gold shell with a faint pearly shimmer, over a dark hollow. */
 function usePearlMaterials() {
   const mats = useMemo(() => {
+    // The shell: gold glass, thin enough to see the drone through, still catching the studio lights
     const body = new THREE.MeshPhysicalMaterial({
-      color: "#d9a63c",
-      metalness: 1,
-      roughness: 0.21,
-      clearcoat: 0.8,
-      clearcoatRoughness: 0.1,
+      color: "#e2b24a",
+      metalness: 0.85,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+      clearcoat: 1,
+      clearcoatRoughness: 0.12,
       iridescence: 0.14,
       iridescenceIOR: 1.3,
       iridescenceThicknessRange: [260, 420],
-      envMapIntensity: 1.1,
+      envMapIntensity: 0.7,
     });
     const fresnel = (side: THREE.Side, frag: string) =>
       new THREE.ShaderMaterial({
@@ -346,7 +254,9 @@ function usePearlMaterials() {
           gl_FragColor = vec4(uColor * f, f);
         }`,
     );
-    return { body, aura, rim };
+    // The hollow inside: dark and glossy, so the drone stands out
+    const hollow = new THREE.MeshStandardMaterial({ color: "#120d05", metalness: 0.6, roughness: 0.35, side: THREE.BackSide });
+    return { body, aura, rim, hollow };
   }, []);
   useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
   return mats;
@@ -435,7 +345,6 @@ const SWEEP_CYCLE = 4.6; // seconds from one sweep to the next
 
 /**
  * A band of light that climbs the pearl every few seconds and lights a honeycomb on the shell as it passes.
- * The circuit under it brightens too (see CircuitShell).
  */
 function EnergySweep({ sweep }: { sweep: RefObject<Sweep> }) {
   const mat = useMemo(
@@ -617,10 +526,15 @@ function Pearl() {
 
   return (
     <group ref={pearl} position={PEARL} scale={wide ? 1.22 : 1}>
-      <mesh ref={body} material={mats.body}>
+      <mesh material={mats.hollow}>
+        <sphereGeometry args={[PEARL_R * 0.985, 64, 48]} />
+      </mesh>
+      <pointLight color="#ffd27a" intensity={7} distance={2.8} position={[0, 0.6, 0.3]} />
+      <pointLight color="#ffffff" intensity={3} distance={2.2} position={[-0.4, -0.3, 0.7]} />
+      <DroneInside />
+      <mesh ref={body} material={mats.body} renderOrder={2}>
         <sphereGeometry args={[PEARL_R, 128, 96]} />
       </mesh>
-      <CircuitShell sweep={sweep} />
       <mesh material={mats.rim} renderOrder={4}>
         <sphereGeometry args={[PEARL_R * 1.012, 96, 64]} />
       </mesh>

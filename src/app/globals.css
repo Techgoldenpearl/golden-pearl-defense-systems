@@ -412,6 +412,18 @@ html.lenis body {
   /* Failsafe: never trap the page if scripts do not run. */
   animation: preloader-failsafe 0.6s 7s forwards;
 }
+/* A ring that widens and fades, for radar contacts */
+@keyframes ping-ring {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+  }
+}
+
 @keyframes preloader-failsafe {
   to {
     opacity: 0;

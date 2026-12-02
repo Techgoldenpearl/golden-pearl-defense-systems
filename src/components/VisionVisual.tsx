@@ -9,7 +9,7 @@ const VisionGlobe = dynamic(() => import("@/three/VisionGlobe"), { ssr: false })
 /** The globe beside the vision statement, with a small key so the picture explains itself. */
 export default function VisionVisual() {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[22rem] sm:max-w-[30rem] lg:max-w-[36rem]" role="img" aria-label="A globe turned to India, with the map of India on it under a protective dome. Inbound threats are stopped at the dome by interceptors launched from inside the country.">
+    <div className="relative mx-auto aspect-square w-full max-w-[22rem] sm:max-w-[30rem] lg:max-w-[36rem]" role="group" aria-label="A globe turned to India, with the map of India on it under a protective dome. Inbound threats are stopped at the dome by interceptors launched from inside the country.">
       <div className="absolute inset-0">
         <VisionGlobe />
       </div>

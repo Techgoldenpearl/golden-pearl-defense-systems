@@ -27,8 +27,7 @@ const SEED_SETTINGS: Settings = {
   instagramProfileEmbed: false,
   linkedinUrl: "https://in.linkedin.com/company/goldenpearldefensesystems",
   visionTitle: "राष्ट्ररक्षायै समर्पितम्",
-  vision:
-    "We want every unit that protects this country to have aircraft, interceptors and electronics that were designed, built and tested in India, at a cost that lets them be fielded in numbers.",
+  vision: "Dedicated to the defence of the nation.",
   shippingFlat: 99,
   freeShippingOver: 5000,
   bestSellersTitle: "Best selling products",
