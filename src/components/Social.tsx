@@ -36,50 +36,27 @@ function Glyph({ network, className = "" }: { network: "instagram" | "linkedin";
   );
 }
 
-const STILLS = ["drones", "core-electronics", "counter-drone", "drone-factory", "test-equipment", "software"];
 const CHANNEL = {
-  instagram: { name: "Instagram", topics: ["Flight tests", "Workshop", "New hardware"], cta: "Follow on Instagram" },
-  linkedin: { name: "LinkedIn", topics: ["Company news", "Hiring", "Partnerships"], cta: "Follow on LinkedIn" },
+  instagram: { name: "Instagram", line: "Flight tests, bench runs and new hardware as it leaves the workshop.", cta: "Follow on Instagram" },
+  linkedin: { name: "LinkedIn", line: "Company news, hiring and partnerships.", cta: "Follow on LinkedIn" },
 };
 
-/**
- * Shown for a network that has no posts added yet: a link to the page itself.
- * The moving strip is our own product renders, there as decoration, not as posts.
- */
+/** Shown for a network that has no posts added yet: a link to the page itself. */
 function ProfileCard({ network, href, handle }: { network: "instagram" | "linkedin"; href: string; handle: string }) {
   const c = CHANNEL[network];
-  const stills = network === "instagram" ? STILLS : [...STILLS].reverse();
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="dark-zone bracket group relative block overflow-hidden border border-white/15 bg-panel transition-colors duration-500 hover:border-gold/70">
-      <div className="relative h-44 overflow-hidden border-b border-white/15 bg-black md:h-52" aria-hidden="true">
-        <div className={`marquee-track h-full [animation-duration:46s] ${network === "linkedin" ? "[animation-direction:reverse]" : ""}`}>
-          {[...stills, ...stills].map((slug, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} src={`/images/lines/${slug}.webp`} alt="" loading="lazy" className="h-full w-auto shrink-0 border-r border-white/15 object-cover opacity-80 transition-opacity duration-700 group-hover:opacity-100" />
-          ))}
-        </div>
-        <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--color-panel)_0%,transparent_18%,transparent_82%,var(--color-panel)_100%)]" />
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-panel to-transparent" />
-      </div>
-
-      <div className="relative px-7 pb-9 md:px-10">
-        <span className="relative -mt-10 flex h-20 w-20 items-center justify-center rounded-full border border-gold/60 bg-ink">
-          <span className="absolute -inset-1.5 rounded-full border border-dashed border-gold/50 [animation:spin_18s_linear_infinite]" />
-          <Glyph network={network} className="h-8 w-8 text-gold" />
+    <a href={href} target="_blank" rel="noopener noreferrer" className="bracket group relative flex items-center gap-5 border border-white/15 bg-panel p-5 transition-colors duration-500 hover:border-gold/70 md:gap-6 md:p-6">
+      <span className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-gold/60 bg-ink md:h-[4.5rem] md:w-[4.5rem]">
+        <span className="absolute -inset-1.5 rounded-full border border-dashed border-gold/50 [animation:spin_18s_linear_infinite]" />
+        <Glyph network={network} className="h-7 w-7 text-gold" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg font-bold leading-tight text-bone [overflow-wrap:anywhere] md:text-xl">{handle}</span>
+        <span className="mt-1.5 block text-sm text-bone/90">{c.line}</span>
+        <span className="label mt-3 inline-flex items-center gap-2 text-gold transition-colors group-hover:text-gold-hi">
+          {c.cta} <Arrow className="transition-transform duration-500 group-hover:translate-x-1.5" />
         </span>
-        <p className="mt-6 text-xl font-bold text-bone [overflow-wrap:anywhere] md:text-2xl">{handle}</p>
-        <p className="mt-3 text-bone">Our newest posts are on {c.name}.</p>
-        <ul className="mt-5 flex flex-wrap gap-2">
-          {c.topics.map((t) => (
-            <li key={t} className="label border border-white/20 px-3 py-1.5 text-bone">
-              {t}
-            </li>
-          ))}
-        </ul>
-        <span className="btn btn-gold mt-8">
-          {c.cta} <Arrow />
-        </span>
-      </div>
+      </span>
     </a>
   );
 }
@@ -100,7 +77,7 @@ export default function Social({ posts, index = "05" }: { posts: SocialPost[]; i
     if (instaEmbeds) window.instgrm?.Embeds.process();
   }, [instaEmbeds, insta.length]);
 
-  const column = "min-w-0 space-y-6";
+  const column = "min-w-0 space-y-5";
   const head = (network: "instagram" | "linkedin", href: string) => (
     <div className="flex items-center justify-between border-b border-white/15 pb-4">
       <span className="flex items-center gap-3 text-bone">
@@ -116,15 +93,24 @@ export default function Social({ posts, index = "05" }: { posts: SocialPost[]; i
   );
 
   return (
-    <section className="grid-bg relative overflow-hidden border-t border-white/15 bg-ink py-24 md:py-32">
+    <section className="grid-bg relative overflow-hidden border-t border-white/15 bg-ink py-20 md:py-24">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,var(--color-ink)_85%)]" />
       <div className="shell relative">
         <SectionLabel index={index}>Latest from us</SectionLabel>
         <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Follow", <span key="g" className="gold-text">the build.</span>]} />
-        <Reveal className="mt-6 max-w-xl text-bone/95">Flight tests, bench runs and new hardware as it leaves the workshop.</Reveal>
 
-        <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-12">
           <Reveal className={column}>
+            {head("linkedin", s.linkedinUrl)}
+            {linked.map((p) => (
+              <div key={p.id} className="overflow-hidden rounded-sm bg-[#fff]">
+                <iframe src={p.embed} title="LinkedIn post" loading="lazy" className="block h-[560px] w-full border-0" allowFullScreen />
+              </div>
+            ))}
+            {linked.length === 0 && <ProfileCard network="linkedin" href={s.linkedinUrl} handle="Golden Pearl Defense Systems" />}
+          </Reveal>
+
+          <Reveal delay={140} className={column}>
             {head("instagram", s.instagramUrl)}
             {insta.map((p) => (
               <div key={p.id} className="overflow-hidden rounded-sm bg-[#fff]">
@@ -146,16 +132,6 @@ export default function Social({ posts, index = "05" }: { posts: SocialPost[]; i
             )}
             {!instaEmbeds && <ProfileCard network="instagram" href={s.instagramUrl} handle={`@${s.instagramHandle}`} />}
             {instaEmbeds && <Script src="https://www.instagram.com/embed.js" strategy="lazyOnload" onReady={() => window.instgrm?.Embeds.process()} />}
-          </Reveal>
-
-          <Reveal delay={140} className={column}>
-            {head("linkedin", s.linkedinUrl)}
-            {linked.map((p) => (
-              <div key={p.id} className="overflow-hidden rounded-sm bg-[#fff]">
-                <iframe src={p.embed} title="LinkedIn post" loading="lazy" className="block h-[560px] w-full border-0" allowFullScreen />
-              </div>
-            ))}
-            {linked.length === 0 && <ProfileCard network="linkedin" href={s.linkedinUrl} handle="Golden Pearl Defense Systems" />}
           </Reveal>
         </div>
       </div>

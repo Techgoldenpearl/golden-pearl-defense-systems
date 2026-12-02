@@ -17,6 +17,7 @@ import { useTheme, type Theme } from "@/lib/useTheme";
  * scrambles a fresh wave. Drawn on a transparent canvas so it sits on whichever theme the page is using.
  *
  * The map of India (the images are pre-built and live in /public/images/map):
+ *  - world-land.png: a land mask of the whole world (Natural Earth, land only, no borders) for the faint continents.
  *  - india-terrain.webp: NASA Blue Marble Next Generation (October), public domain, cut along the boundary below.
  *  - india-normal.webp: surface normals from open elevation data (Terrarium tiles, SRTM/GMTED), for sunlight on the relief.
  *  - india-outline.json and india-states.json: the national boundary and the state and union territory boundaries as
@@ -148,7 +149,7 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
   const flash = useRef(0);
   const sat = useRef<THREE.Mesh>(null);
   const flow = useRef<Line2>(null);
-  const [terrain, normal] = useTexture(["/images/map/india-terrain.webp", "/images/map/india-normal.webp"]);
+  const [terrain, normal, worldLand] = useTexture(["/images/map/india-terrain.webp", "/images/map/india-normal.webp", "/images/map/world-land.png"]);
 
   const built = useMemo(() => {
     terrain.colorSpace = THREE.SRGBColorSpace;
@@ -248,6 +249,16 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
       flash: TRACKS.map(() => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })),
       ripple: TRACKS.map(() => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })),
       orbit: new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 }),
+      // The other continents: a faint fill on the sphere, from the land mask
+      world: new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: { uMask: { value: null }, uColor: { value: new THREE.Color() }, uStrength: { value: 0.2 } },
+        vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uMask; uniform vec3 uColor; uniform float uStrength; varying vec2 vUv;
+          void main(){ float land = texture2D(uMask, vUv).r; if (land < 0.02) discard; gl_FragColor = vec4(uColor, land * uStrength); }`,
+      }),
       // A soft rim of air round the globe
       air: new THREE.ShaderMaterial({
         transparent: true,
@@ -272,6 +283,9 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
     mats.dome.color.set(c.bright);
     mats.orbit.color.set(c.line);
     mats.air.uniforms.uColor.value.set(c.bright);
+    mats.world.uniforms.uMask.value = worldLand;
+    mats.world.uniforms.uColor.value.set(c.line);
+    mats.world.uniforms.uStrength.value = theme === "dark" ? 0.13 : 0.22;
     mats.gold.color.set(MAP_GOLD);
     mats.goldGlow.color.set(MAP_GOLD);
     mats.red.color.set(c.threat);
@@ -284,7 +298,7 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
       t.threat.mat.uniforms.uColor.value.set(c.threat);
       t.interceptor.mat.uniforms.uColor.value.set(MAP_GOLD);
     });
-  }, [c, mats, built, terrain, normal]);
+  }, [c, mats, built, terrain, normal, worldLand, theme]);
 
   useEffect(
     () => () => {
@@ -434,6 +448,9 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
             <sphereGeometry args={[R * 0.992, 64, 40]} />
           </mesh>
           <lineSegments geometry={built.grid} material={mats.grid} />
+          <mesh material={mats.world} renderOrder={0}>
+            <sphereGeometry args={[R * 0.996, 96, 64]} />
+          </mesh>
 
           {/* India: the land, its states, and the national border with light running along it */}
           <mesh geometry={built.land} material={mats.land} renderOrder={1} />

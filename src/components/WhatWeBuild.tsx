@@ -6,6 +6,13 @@ import { categories, productsOf } from "@/data/site";
 import { useInView } from "@/lib/useInView";
 import { Arrow, MaskedHeading, Reveal, SectionLabel } from "./ui";
 
+const MODELS = categories.reduce((n, c) => n + productsOf(c).length, 0);
+const FACTS = [
+  { value: String(categories.length).padStart(2, "0"), label: "Product lines", note: "Air, ground and the boards between" },
+  { value: String(MODELS).padStart(2, "0"), label: "Models", note: "Each one live on this site" },
+  { value: "01", label: "Stack", note: "Designed together, built in Indore" },
+];
+
 /** How long each product line stays on screen before the next one takes over. */
 const DWELL_MS = 4800;
 
@@ -26,7 +33,7 @@ export default function WhatWeBuild({ index = "02" }: { index?: string }) {
   return (
     <section className="border-t border-white/15 bg-coal py-24 md:py-32">
       <div className="shell">
-        <div className="max-w-3xl">
+        <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
           <div className="min-w-0">
             <SectionLabel index={index}>What we build</SectionLabel>
             <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Six lines.", <span key="g" className="gold-text">One stack.</span>]} />
@@ -40,6 +47,16 @@ export default function WhatWeBuild({ index = "02" }: { index?: string }) {
               </Link>
             </Reveal>
           </div>
+          {/* The stack in numbers, from the catalogue itself */}
+          <Reveal delay={160} className="grid grid-cols-3 gap-px bg-white/14 ring-1 ring-white/14">
+            {FACTS.map((f) => (
+              <div key={f.label} className="bg-coal px-4 py-6 md:px-6 md:py-8">
+                <span className="display block text-[clamp(2rem,3.6vw,3.2rem)] leading-none text-gold">{f.value}</span>
+                <span className="label mt-3 block text-bone">{f.label}</span>
+                <span className="mt-1 block text-sm text-ash">{f.note}</span>
+              </div>
+            ))}
+          </Reveal>
         </div>
 
         <div ref={ref} className="mt-14 grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
