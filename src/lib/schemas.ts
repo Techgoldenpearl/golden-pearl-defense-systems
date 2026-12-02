@@ -51,6 +51,7 @@ export type Settings = {
   bestSellersTitle: string;
   bestSellersText: string;
   bestSellersCta: string;
+  favicon: string;
 };
 
 export type Customer = { name: string; phone: string; email: string; address: string; city: string; state: string; pincode: string; note: string };
@@ -211,6 +212,7 @@ export const SETTINGS_FIELDS: Field[] = [
   { key: "bestSellersTitle", label: "Store: best sellers heading", type: "text", help: "The heading above the best sellers on the store page. The last word is shown in gold." },
   { key: "bestSellersText", label: "Store: best sellers line", type: "text", help: "The short line beside the heading. Leave empty to hide it." },
   { key: "bestSellersCta", label: "Store: best sellers button", type: "text", help: "The button that opens the page with every product. Leave empty for “View more”." },
+  { key: "favicon", label: "Browser tab icon (favicon)", type: "image", help: "A square image, 512 × 512 px or larger, PNG with a transparent background. Used for the browser tab, phone home screens and search results. Clear it to go back to the shield. Browsers keep the old icon for a while; a hard refresh shows the new one." },
   { key: "shippingFlat", label: "Shipping charge (₹)", type: "number" },
   { key: "freeShippingOver", label: "Free shipping above (₹)", type: "number", help: "0 turns free shipping off." },
 ];

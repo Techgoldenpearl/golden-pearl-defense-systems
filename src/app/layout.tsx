@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono, Tiro_Devanagari_Sanskrit } from "next/font/google";
 import "./globals.css";
 import { company } from "@/data/site";
+import { getSettings } from "@/server/store";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -24,7 +25,25 @@ const tiro = Tiro_Devanagari_Sanskrit({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+/** The icons: the shield that ships with the site, or whatever was uploaded in Admin → Settings. */
+async function icons(): Promise<Metadata["icons"]> {
+  const custom = (await getSettings()).favicon;
+  if (custom) return { icon: custom, shortcut: custom, apple: custom };
+  return {
+    icon: [
+      { url: "/icons/favicon.ico", sizes: "32x32", type: "image/x-icon" },
+      { url: "/icons/icon.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/icons/favicon.ico",
+    apple: [{ url: "/icons/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...metadata, icons: await icons() };
+}
+
+const metadata: Metadata = {
   // Used to build absolute URLs for social previews. Change if the site is hosted on another domain.
   metadataBase: new URL("https://goldenpearldefensesystems.com"),
   title: {
