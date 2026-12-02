@@ -88,11 +88,11 @@ export function Scramble({ text, className = "", trigger }: { text: string; clas
 }
 
 /** "// 02 — SYSTEMS" style section marker. */
-export function SectionLabel({ index, children }: { index: string; children: string }) {
+/** A section's small heading. `index` is accepted for compatibility but no longer shown. */
+export function SectionLabel({ children }: { index?: string; children: string }) {
   return (
     <div className="label flex items-center gap-3 text-gold">
-      <span className="text-ash">{index}</span>
-      <span className="h-px w-8 bg-gold/60" />
+      <span className="dot" />
       <Scramble text={`// ${children}`} />
     </div>
   );

@@ -121,7 +121,6 @@ export function IncubatedStrip({ orgs, index = "04" }: { orgs: Org[]; index?: st
                     <span className="label flex items-center gap-2 border border-white/20 bg-black/55 px-3 py-2 !text-[0.7rem] text-bone backdrop-blur-sm">
                       <span className="dot" /> {[o.kind || "Incubator", o.city].filter(Boolean).join(" · ")}
                     </span>
-                    <span className="display text-3xl text-white/85 [text-shadow:0_2px_18px_rgba(0,0,0,0.7)] md:text-4xl">{String(i + 1).padStart(2, "0")}</span>
                   </span>
                   <span className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
                 </span>

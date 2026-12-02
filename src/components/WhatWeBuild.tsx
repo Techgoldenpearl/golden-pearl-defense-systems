@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { categories } from "@/data/site";
+import { categories, productsOf } from "@/data/site";
 import { useInView } from "@/lib/useInView";
 import { Arrow, MaskedHeading, Reveal, SectionLabel } from "./ui";
 
@@ -19,7 +19,8 @@ export default function WhatWeBuild({ index = "02" }: { index?: string }) {
   const [held, setHeld] = useState(false);
   const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.25 });
   const current = categories[active];
-  const total = String(categories.length).padStart(2, "0");
+  /** What a row says on the right: how many models the line has, or where it stands. */
+  const note = (c: (typeof categories)[number]) => (c.kind === "range" ? `${productsOf(c).length} models` : c.kind === "teaser" ? "Coming soon" : "Production line");
   const hold = { onPointerEnter: () => setHeld(true), onPointerLeave: () => setHeld(false), onFocus: () => setHeld(true), onBlur: () => setHeld(false) };
 
   return (
@@ -65,9 +66,10 @@ export default function WhatWeBuild({ index = "02" }: { index?: string }) {
                 <span className="label flex items-center gap-2 text-gold">
                   <span className="dot" /> Product line
                 </span>
-                <span className="display text-3xl tabular-nums text-bone md:text-5xl">
-                  {current.index}
-                  <span className="text-base text-white/50 md:text-xl"> / {total}</span>
+                <span className="flex items-center gap-1.5" aria-hidden="true">
+                  {categories.map((c, i) => (
+                    <span key={c.slug} className={`h-[3px] rounded-full transition-[width,background-color] duration-500 ${i === active ? "w-7 bg-gold" : "w-3 bg-white/30"}`} />
+                  ))}
                 </span>
               </span>
 
@@ -92,14 +94,15 @@ export default function WhatWeBuild({ index = "02" }: { index?: string }) {
                     aria-current={on ? "true" : undefined}
                     onPointerEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
-                    className={`group relative flex items-center gap-5 border-b border-white/15 py-5 pl-5 pr-3 transition-colors duration-500 ${on ? "bg-gold/[0.09]" : ""}`}
+                    className={`group relative flex items-center gap-5 border-b border-white/15 py-5 pl-5 pr-4 transition-colors duration-500 ${on ? "bg-gold/[0.09]" : "hover:bg-white/[0.03]"}`}
                   >
                     <span className={`absolute left-0 top-0 h-full w-[3px] origin-top bg-gold transition-transform duration-500 ease-[var(--ease-out-expo)] ${on ? "scale-y-100" : "scale-y-0"}`} />
-                    <span className={`display w-11 shrink-0 text-2xl transition-colors duration-500 ${on ? "text-gold" : "text-white/35"}`}>{c.index}</span>
+                    <span className={`ml-1 h-2.5 w-2.5 shrink-0 rotate-45 border transition-colors duration-500 ${on ? "border-gold bg-gold" : "border-white/35 bg-transparent group-hover:border-gold"}`} aria-hidden="true" />
                     <span className="min-w-0 flex-1">
-                      <span className="display block text-xl text-bone md:text-2xl">{c.name}</span>
+                      <span className={`display block text-xl transition-colors duration-500 md:text-2xl ${on ? "text-bone" : "text-bone/90 group-hover:text-bone"}`}>{c.name}</span>
                       <span className="mt-1 block text-bone/90">{c.tagline}</span>
                     </span>
+                    <span className={`label hidden shrink-0 whitespace-nowrap transition-colors duration-500 sm:block ${on ? "text-gold" : "text-ash"}`}>{note(c)}</span>
                     <Arrow className={`h-3 w-5 shrink-0 text-gold transition-[transform,opacity] duration-500 ${on ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-40"}`} />
                     {on && (
                       <span

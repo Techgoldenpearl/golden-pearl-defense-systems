@@ -75,8 +75,7 @@ export function TeamHierarchy({ team, level = 2 }: { team: TeamMember[]; level?:
             <div className="flex flex-col items-center">
               {t > 0 && <span aria-hidden="true" className="h-10 w-px bg-gradient-to-b from-transparent to-gold/55 md:h-14" />}
               <Title className="label flex items-center gap-3 border border-gold/55 bg-ink px-5 py-3 text-bone">
-                <span className="text-gold">{String(t + 1).padStart(2, "0")}</span>
-                <span aria-hidden="true" className="h-3 w-px bg-gold/60" />
+                <span className="dot" />
                 {tier.name}
               </Title>
               <span aria-hidden="true" className={`h-6 w-px lg:h-8 ${LINE}`} />
