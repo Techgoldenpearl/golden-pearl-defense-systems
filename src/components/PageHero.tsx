@@ -116,11 +116,11 @@ export function CtaBand({ kicker, title, text, href = "/contact", cta = "Request
 
   return (
     // Dark in both themes, so the page closes on one continuous band into the footer.
-    <section className="dark-zone relative overflow-hidden border-t border-white/15 bg-ink py-16 md:py-24">
+    <section className="relative overflow-hidden border-t border-white/15 bg-ink py-16 md:py-24">
       <div className="shell">
         <div className="bracket relative overflow-hidden border border-gold/30 bg-coal">
           <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:linear-gradient(90deg,transparent_20%,black_100%)]" />
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_45%,rgba(212,164,55,0.16),transparent_60%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_45%,rgba(var(--gold-rgb),0.16),transparent_60%)]" />
 
           {/* Radar: rings, a turning sweep and a few contacts */}
           <div className="pointer-events-none absolute -right-24 top-1/2 h-[30rem] w-[30rem] -translate-y-1/2 opacity-45 md:-right-10 md:h-[36rem] md:w-[36rem] lg:right-[4%] lg:opacity-100" aria-hidden="true">
@@ -129,7 +129,7 @@ export function CtaBand({ kicker, title, text, href = "/contact", cta = "Request
             ))}
             <span className="absolute inset-x-0 top-1/2 h-px bg-gold/20" />
             <span className="absolute inset-y-0 left-1/2 w-px bg-gold/20" />
-            <span className="absolute inset-0 rounded-full [animation:spin_7s_linear_infinite] [background:conic-gradient(from_0deg,transparent_0deg,transparent_285deg,rgba(212,164,55,0.42)_360deg)]" />
+            <span className="absolute inset-0 rounded-full [animation:spin_7s_linear_infinite] [background:conic-gradient(from_0deg,transparent_0deg,transparent_285deg,rgba(var(--gold-rgb),0.42)_360deg)]" />
             {/* Contacts, each with a ring that widens as the sweep finds it */}
             {[
               ["63%", "30%", "0s"],
@@ -144,7 +144,7 @@ export function CtaBand({ kicker, title, text, href = "/contact", cta = "Request
             <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-hi" />
             <span className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/60 [animation:ping-ring_3s_ease-out_infinite]" />
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--color-coal)_0%,var(--color-coal)_38%,transparent_78%)] max-lg:bg-[linear-gradient(90deg,var(--color-coal)_0%,rgba(15,16,20,0.82)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--color-coal)_0%,var(--color-coal)_38%,transparent_78%)] max-lg:bg-[linear-gradient(90deg,var(--color-coal)_0%,rgba(var(--coal-rgb),0.82)_100%)]" />
 
           <div className="relative px-6 py-14 md:px-12 md:py-20 lg:px-16">
             {title ? (
@@ -175,7 +175,7 @@ export function CtaBand({ kicker, title, text, href = "/contact", cta = "Request
             {reach.map((r, i) => (
               <Link key={r.k} href={r.href} className={`group relative flex min-w-0 items-center gap-5 px-6 py-6 transition-colors duration-500 hover:bg-gold/[0.08] md:px-10 lg:px-9 ${i > 0 ? "border-t border-white/12 sm:border-l sm:border-t-0" : ""}`}>
                 <span className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gold transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-gold/40 text-gold transition-colors duration-500 group-hover:border-gold group-hover:bg-gold group-hover:text-black">{r.icon}</span>
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-gold/40 text-gold transition-colors duration-500 group-hover:border-gold group-hover:bg-gold group-hover:text-ink">{r.icon}</span>
                 <span className="min-w-0 flex-1">
                   <span className="label block text-gold">{r.k}</span>
                   <span className="mt-1.5 block font-semibold leading-snug text-bone [overflow-wrap:anywhere]">{r.v}</span>
