@@ -25,7 +25,7 @@ export default async function IncubationPage() {
           <SectionLabel index="01">Our incubators</SectionLabel>
           <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Where we", <span key="g" className="gold-text">started.</span>]} />
           {orgs.length > 0 ? (
-            <div className="mt-14 grid grid-cols-1 gap-px bg-white/14 lg:grid-cols-2">
+            <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-2">
               {orgs.map((o, i) => (
                 <OrgCard key={o.id} o={o} i={i} detailed />
               ))}

@@ -16,7 +16,7 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <Marquee logo={settings.makeInIndiaLogo} />
+      <Marquee />
       <WhatWeBuild index="01" />
       <Vision settings={settings} index="02" />
       <IncubatedStrip orgs={incubators} index="03" />

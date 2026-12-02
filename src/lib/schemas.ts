@@ -51,7 +51,6 @@ export type Settings = {
   bestSellersTitle: string;
   bestSellersText: string;
   bestSellersCta: string;
-  makeInIndiaLogo: string;
 };
 
 export type Customer = { name: string; phone: string; email: string; address: string; city: string; state: string; pincode: string; note: string };
@@ -212,7 +211,6 @@ export const SETTINGS_FIELDS: Field[] = [
   { key: "bestSellersTitle", label: "Store: best sellers heading", type: "text", help: "The heading above the best sellers on the store page. The last word is shown in gold." },
   { key: "bestSellersText", label: "Store: best sellers line", type: "text", help: "The short line beside the heading. Leave empty to hide it." },
   { key: "bestSellersCta", label: "Store: best sellers button", type: "text", help: "The button that opens the page with every product. Leave empty for “View more”." },
-  { key: "makeInIndiaLogo", label: "Make in India logo", type: "image", help: "The Make in India lion, shown on a white plate in the home page strip and the Made in India card. Replace with a new file here; clear it to show the words alone." },
   { key: "shippingFlat", label: "Shipping charge (₹)", type: "number" },
   { key: "freeShippingOver", label: "Free shipping above (₹)", type: "number", help: "0 turns free shipping off." },
 ];

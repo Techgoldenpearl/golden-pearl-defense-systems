@@ -33,7 +33,6 @@ const SEED_SETTINGS: Settings = {
   bestSellersTitle: "Best selling products",
   bestSellersText: "Bench tested and ready to ship.",
   bestSellersCta: "View more",
-  makeInIndiaLogo: "/images/make-in-india.png",
 };
 
 const SEED_TEAM: TeamMember[] = [
@@ -45,32 +44,10 @@ const SEED_TEAM: TeamMember[] = [
   { id: "t6", name: "Anik Rathore", role: "Associate Engineer, R&D (Electronics)", group: "Engineering", focus: "Electronics research and development", photo: "/media/7bb2a8ed-51ab-4b32-90da-85cf55831879.webp" },
 ];
 
-/** Descriptions are quoted from each institution's own website. */
+/** The incubators, as named by the company. Logos, links and descriptions are added from Admin → Incubators. */
 const SEED_INCUBATORS: Org[] = [
-  {
-    id: "i1",
-    name: "Prestige Institute of Management and Research",
-    short: "PIMR",
-    city: "Indore",
-    kind: "Incubator",
-    url: "https://www.pimrindore.ac.in/",
-    logo: "/media/seed-pimr-logo.png",
-    image: "/media/seed-pimr-campus.webp",
-    about:
-      "A deemed-to-be university in Indore, established in 1994. In its own words, PIMR “has consistently upheld its ideals of knowledge, integrity, and innovation” and emphasises experiential learning. Its campus hosts an Atal Incubation Centre.",
-  },
-  {
-    id: "i2",
-    name: "Medicaps University",
-    short: "MU",
-    city: "Indore",
-    kind: "Incubator",
-    url: "https://www.medicaps.ac.in/why-us/incubation-center-e-i",
-    logo: "/media/seed-medicaps-logo.png",
-    image: "/media/seed-medicaps-incubator.webp",
-    about:
-      "A university in Indore. Its Incubation Center, in the university’s words, “fosters entrepreneurship, innovation, and startup development with expert mentorship”.",
-  },
+  { id: "i1", name: "AIC Prestige", short: "AIC Prestige", city: "Indore", kind: "Incubator", url: "", logo: "", image: "", about: "" },
+  { id: "i2", name: "MII Foundation", short: "MII Foundation", city: "Indore", kind: "Incubator", url: "", logo: "", image: "", about: "" },
 ];
 
 const storeSeed = (p: Partial<StoreProduct> & Pick<StoreProduct, "slug" | "name" | "category" | "price" | "short" | "description" | "specs" | "model">): StoreProduct => ({

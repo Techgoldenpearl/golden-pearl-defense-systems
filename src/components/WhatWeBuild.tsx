@@ -5,8 +5,6 @@ import Link from "next/link";
 import { categories, productsOf } from "@/data/site";
 import { useInView } from "@/lib/useInView";
 import { Arrow, MaskedHeading, Reveal, SectionLabel } from "./ui";
-import { useSettings } from "./SiteContext";
-import { MadeInIndiaCard } from "./MadeInIndia";
 
 /** How long each product line stays on screen before the next one takes over. */
 const DWELL_MS = 4800;
@@ -17,7 +15,6 @@ const DWELL_MS = 4800;
  * tabbing to) a row brings that line up. The detail lives on the product pages.
  */
 export default function WhatWeBuild({ index = "02" }: { index?: string }) {
-  const settings = useSettings();
   const [active, setActive] = useState(0);
   const [held, setHeld] = useState(false);
   const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.25 });
@@ -29,7 +26,7 @@ export default function WhatWeBuild({ index = "02" }: { index?: string }) {
   return (
     <section className="border-t border-white/15 bg-coal py-24 md:py-32">
       <div className="shell">
-        <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
+        <div className="max-w-3xl">
           <div className="min-w-0">
             <SectionLabel index={index}>What we build</SectionLabel>
             <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Six lines.", <span key="g" className="gold-text">One stack.</span>]} />
@@ -43,9 +40,6 @@ export default function WhatWeBuild({ index = "02" }: { index?: string }) {
               </Link>
             </Reveal>
           </div>
-          <Reveal delay={160} className="min-w-0">
-            <MadeInIndiaCard logo={settings.makeInIndiaLogo} />
-          </Reveal>
         </div>
 
         <div ref={ref} className="mt-14 grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
