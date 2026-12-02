@@ -79,7 +79,7 @@ export default function Preloader() {
   return (
     <div
       ref={root}
-      className="preloader"
+      className="preloader dark-zone"
       aria-hidden="true"
       style={
         {
