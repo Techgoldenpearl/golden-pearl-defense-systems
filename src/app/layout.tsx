@@ -60,7 +60,10 @@ const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070708",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#070708" },
+  ],
 };
 
 const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("gp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
@@ -68,7 +71,7 @@ const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("gp-theme");if(
 /** Shared shell. The public site and the admin panel each add their own chrome in a nested layout. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${archivo.variable} ${jetbrains.variable} ${tiro.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${archivo.variable} ${jetbrains.variable} ${tiro.variable}`} suppressHydrationWarning>
       <head>
         {/* Applies the saved theme before the first paint, so the page never flashes the wrong one. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

@@ -61,7 +61,7 @@ export function TeamPreview({ team, index = "03" }: { team: TeamMember[]; index?
         {/* Centred, because the chart below it is built around a centre line. */}
         <div className="flex flex-col items-center text-center">
           <SectionLabel index={index}>Our team</SectionLabel>
-          <MaskedHeading className="display mt-8 text-[clamp(1.9rem,4.2vw,3.6rem)]" lines={["The people", <span key="g" className="gold-text">behind the systems.</span>]} />
+          <MaskedHeading className="display mt-8 text-[clamp(1.9rem,4.2vw,3.6rem)]" lines={["The people", <span key="g" className="gold-text">behind the systems</span>]} />
         </div>
         <div className="mt-12 md:mt-14">
           <TeamHierarchy team={team} level={3} />
@@ -86,7 +86,7 @@ export function IncubatedStrip({ orgs, index = "04" }: { orgs: Org[]; index?: st
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <SectionLabel index={index}>Incubated at</SectionLabel>
-            <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Grown in", <span key="g" className="gold-text">Indore.</span>]} />
+            <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Grown in", <span key="g" className="gold-text">Indore</span>]} />
           </div>
           <Reveal delay={120} className="lg:pb-2">
             <Link href="/incubation" className="label inline-flex items-center gap-2 text-gold hover:text-gold-hi">

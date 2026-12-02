@@ -97,7 +97,7 @@ export default function Social({ posts, index = "05" }: { posts: SocialPost[]; i
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_25%,var(--color-ink)_85%)]" />
       <div className="shell relative">
         <SectionLabel index={index}>Latest from us</SectionLabel>
-        <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Follow", <span key="g" className="gold-text">the build.</span>]} />
+        <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Follow", <span key="g" className="gold-text">the build</span>]} />
 
         <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-12">
           <Reveal className={column}>

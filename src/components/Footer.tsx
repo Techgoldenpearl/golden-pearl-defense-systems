@@ -2,6 +2,67 @@ import Link from "next/link";
 import { categories, company, companyLinks, imageCredits } from "@/data/site";
 import type { Settings } from "@/lib/schemas";
 
+const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" } as const;
+
+/** What we build, in single lines: a quadcopter, a VTOL aircraft, an interceptor missile and a flight controller. */
+const LINE_ART = [
+  {
+    name: "Drone",
+    w: 120,
+    svg: (
+      <g {...stroke}>
+        <rect x="48" y="26" width="24" height="12" rx="3" />
+        <path d="M48 32H22M72 32h26" />
+        <path d="M22 32v-6M98 32v-6" />
+        <ellipse cx="22" cy="24" rx="16" ry="3" />
+        <ellipse cx="98" cy="24" rx="16" ry="3" />
+        <path d="M54 38l-4 8M66 38l4 8M48 46h8M64 46h8" />
+      </g>
+    ),
+  },
+  {
+    name: "VTOL aircraft",
+    w: 150,
+    svg: (
+      <g {...stroke}>
+        <path d="M8 36h92c14 0 24-3 36-10" />
+        <path d="M8 36c0-4 6-6 14-6h78" />
+        <path d="M36 30l-6-14h22l-2 14M110 30l-4-12h14" />
+        <path d="M70 30V16M70 16h26" />
+        <circle cx="30" cy="16" r="3" />
+        <circle cx="120" cy="18" r="3" />
+      </g>
+    ),
+  },
+  {
+    name: "Interceptor missile",
+    w: 150,
+    svg: (
+      <g {...stroke}>
+        <path d="M10 32h98c10 0 18-2 24-6-6-4-14-6-24-6H10z" />
+        <path d="M30 20l-10-8h22l6 8M30 44l-10 8h22l6-8M104 20l10-6M104 44l10 6" />
+        <path d="M10 26v12" />
+        <circle cx="130" cy="26" r="1.5" />
+      </g>
+    ),
+  },
+  {
+    name: "Flight controller",
+    w: 92,
+    svg: (
+      <g {...stroke}>
+        <rect x="16" y="8" width="60" height="60" rx="4" />
+        <rect x="36" y="28" width="20" height="20" rx="2" />
+        <circle cx="22" cy="14" r="2" />
+        <circle cx="70" cy="14" r="2" />
+        <circle cx="22" cy="62" r="2" />
+        <circle cx="70" cy="62" r="2" />
+        <path d="M36 32h-8M36 44h-8M56 32h8M56 44h8M40 28v-8M52 28v-8M40 48v8M52 48v8" />
+      </g>
+    ),
+  },
+];
+
 export default function Footer({ settings }: { settings: Settings }) {
   const company2 = [...companyLinks, { label: "Careers", href: "/careers" }, { label: "Contact", href: "/contact" }];
   const social = [
@@ -10,11 +71,24 @@ export default function Footer({ settings }: { settings: Settings }) {
   ].filter((s) => s.href);
 
   return (
-    <footer className="dark-zone relative overflow-hidden border-t border-white/15 bg-coal">
+    <footer className="relative overflow-hidden border-t border-white/15 bg-coal">
+      {/* A quiet row of what we build */}
+      <div className="border-b border-white/12" aria-hidden="true">
+        <div className="shell flex items-center justify-between gap-6 overflow-hidden py-7 text-gold">
+          {LINE_ART.map((a, i) => (
+            <svg key={a.name} viewBox={`0 0 ${a.w} 76`} className={`h-14 w-auto shrink-0 md:h-[4.5rem] ${i > 1 ? "hidden sm:block" : ""}`}>
+              {a.svg}
+            </svg>
+          ))}
+        </div>
+      </div>
+
       <div className="shell grid grid-cols-1 gap-12 py-20 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.1fr]">
         <div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-full.png" alt={`${company.name} logo`} width={190} height={190} className="-ml-4 h-44 w-auto" />
+          <span className="inline-block rounded-sm bg-[#070708] p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-full.png" alt={`${company.name} logo`} width={160} height={160} className="h-36 w-auto" />
+          </span>
         </div>
 
         <div>
