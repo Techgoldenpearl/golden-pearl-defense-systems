@@ -13,6 +13,9 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const HeroScene = dynamic(() => import("@/three/HeroScene"), { ssr: false });
 
+/** A product name in the hero copy: gold, a little heavier, and kept on one line. */
+const Em = ({ children }: { children: React.ReactNode }) => <span className="whitespace-nowrap font-semibold text-gold-hi">{children}</span>;
+
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -87,7 +90,7 @@ export default function Hero() {
         <div data-hero-rule className="mt-8 h-px w-full max-w-xl origin-left bg-gradient-to-r from-gold to-transparent" />
 
         <p data-hero-fade className="mt-7 max-w-xl text-base leading-relaxed text-bone/95 md:text-lg">
-          We build what flies, and what makes it fly: VTOL aircraft, interceptors and autonomous platforms, together with the flight-critical electronics that command them. One complete aerial defence stack, designed, built and tested in India.
+          We build what flies, and what makes it fly: <Em>VTOL aircraft</Em>, <Em>Interceptors</Em> and <Em>Autonomous platforms</Em>, together with the <Em>Flight-critical electronics</Em> that command them. One complete aerial defence stack, designed, built and tested in India.
         </p>
 
         <div data-hero-fade className="mt-9 flex flex-wrap gap-3">

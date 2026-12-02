@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
@@ -70,8 +70,6 @@ function RadarGround() {
 
 const PEARL_R = 0.95;
 
-/** Shared between the pearl's parts: where the energy sweep is this frame. */
-type Sweep = { k: number; worldY: number; worldW: number };
 
 function mulberry32(seed: number) {
   return () => {
@@ -84,25 +82,19 @@ function mulberry32(seed: number) {
 }
 
 /* ------------------------------------------------------------------ */
-/* The drone inside the pearl                                          */
+/* The drones inside the pearl                                         */
 /* ------------------------------------------------------------------ */
 
 const NAV_RED = new THREE.Color("#ff2a1f");
 const NAV_GREEN = new THREE.Color("#2cff6a");
 
-/**
- * A small quadcopter flying a loop inside the pearl: it banks into the turns,
- * its rotors blur into discs, and its navigation lights blink. The pearl's
- * shell is glass over a dark hollow, so the drone reads through it.
- */
-function DroneInside() {
-  const flight = useRef<THREE.Group>(null);
-  const body = useRef<THREE.Group>(null);
-  const rotors = useRef<(THREE.Group | null)[]>([]);
+/** Shared by both drones: one set of materials, disposed once. */
+function useDroneMaterials() {
   const mats = useMemo(
     () => ({
-      frame: new THREE.MeshStandardMaterial({ color: "#5a5e6b", metalness: 0.6, roughness: 0.42 }),
-      arm: new THREE.MeshStandardMaterial({ color: "#7a7f8c", metalness: 0.75, roughness: 0.35 }),
+      shell: new THREE.MeshStandardMaterial({ color: "#5c606c", metalness: 0.55, roughness: 0.42 }),
+      dark: new THREE.MeshStandardMaterial({ color: "#23252c", metalness: 0.6, roughness: 0.45 }),
+      arm: new THREE.MeshStandardMaterial({ color: "#8a8f9c", metalness: 0.8, roughness: 0.32 }),
       trim: new THREE.MeshStandardMaterial({ color: "#e2b24a", metalness: 1, roughness: 0.25, emissive: "#6b4a10", emissiveIntensity: 0.6 }),
       blade: new THREE.MeshBasicMaterial({ color: "#f1eee4", transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }),
       disc: new THREE.MeshBasicMaterial({ color: "#ffe9b8", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
@@ -114,20 +106,41 @@ function DroneInside() {
     [],
   );
   useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+  useFrame((s) => {
+    const t = s.clock.elapsedTime;
+    const blink = Math.sin(t * 5) > 0.2 ? 1 : 0.15;
+    mats.red.color.copy(NAV_RED).multiplyScalar(0.3 + blink * 3.2);
+    mats.green.color.copy(NAV_GREEN).multiplyScalar(0.3 + blink * 3.2);
+    const sp = t % 1.3;
+    mats.strobe.color.setScalar(sp < 0.06 || (sp > 0.16 && sp < 0.22) ? 7 : 0.12);
+  });
+  return mats;
+}
 
-  const ARMS = useMemo(() => [-1, 1].flatMap((x) => [-1, 1].map((z) => [x, z] as const)), []);
+type DroneMats = ReturnType<typeof useDroneMaterials>;
+type Flight = (t: number, out: THREE.Vector3) => THREE.Vector3;
+
+const ARMS = [-1, 1].flatMap((x) => [-1, 1].map((z) => [x, z] as const));
+
+/**
+ * A small X-frame quadcopter: flat body with a canopy, four arms to the motors,
+ * skids underneath and a camera on a gimbal at the front. It flies the path it
+ * is given, facing the way it goes and banking into the turns.
+ */
+function Quad({ mats, flight, scale, spin }: { mats: DroneMats; flight: Flight; scale: number; spin: number }) {
+  const root = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const rotors = useRef<(THREE.Group | null)[]>([]);
   const prev = useMemo(() => new THREE.Vector3(), []);
   const vel = useMemo(() => new THREE.Vector3(), []);
   const lastVel = useMemo(() => new THREE.Vector3(), []);
-  const pathAt = (t: number, out: THREE.Vector3) => out.set(Math.sin(t * 0.9) * 0.26, 0.0 + Math.sin(t * 1.3 + 0.6) * 0.12, Math.sin(t * 1.8) * 0.18);
 
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
-    const g = flight.current;
+    const g = root.current;
     if (!g) return;
     prev.copy(g.position);
-    pathAt(t, g.position);
-    // Face the way it is going; bank into the turn by how fast the heading changes
+    flight(t, g.position);
     lastVel.copy(vel);
     vel.copy(g.position).sub(prev);
     if (vel.lengthSq() > 1e-8) {
@@ -135,71 +148,109 @@ function DroneInside() {
       g.rotation.y = THREE.MathUtils.damp(g.rotation.y, yaw + Math.round((g.rotation.y - yaw) / (Math.PI * 2)) * Math.PI * 2, 6, dt);
       const turn = (vel.x * lastVel.z - vel.z * lastVel.x) * 900;
       if (body.current) {
-        body.current.rotation.z = THREE.MathUtils.damp(body.current.rotation.z, THREE.MathUtils.clamp(turn, -0.55, 0.55), 4, dt);
-        body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, 0.22 + vel.length() * 14, 4, dt);
+        body.current.rotation.z = THREE.MathUtils.damp(body.current.rotation.z, THREE.MathUtils.clamp(turn, -0.5, 0.5), 4, dt);
+        body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, 0.18 + vel.length() * 12, 4, dt);
       }
     }
     rotors.current.forEach((r, i) => {
-      if (r) r.rotation.y += dt * 58 * (i % 2 ? -1 : 1);
+      if (r) r.rotation.y += dt * spin * (i % 2 ? -1 : 1);
     });
-    const blink = Math.sin(t * 5) > 0.2 ? 1 : 0.15;
-    mats.red.color.copy(NAV_RED).multiplyScalar(0.3 + blink * 3.2);
-    mats.green.color.copy(NAV_GREEN).multiplyScalar(0.3 + blink * 3.2);
-    const sp = t % 1.3;
-    mats.strobe.color.setScalar(sp < 0.06 || (sp > 0.16 && sp < 0.22) ? 7 : 0.12);
   });
 
   return (
-    <group ref={flight} scale={0.66}>
+    <group ref={root} scale={scale}>
       <group ref={body}>
-        {/* Fuselage: a low shell with a gold spine */}
-        <mesh material={mats.frame}>
-          <capsuleGeometry args={[0.16, 0.38, 6, 16]} />
+        {/* Body plate and canopy */}
+        <mesh material={mats.dark}>
+          <boxGeometry args={[0.46, 0.07, 0.46]} />
         </mesh>
-        <mesh position={[0, 0.09, 0]} material={mats.trim}>
-          <boxGeometry args={[0.07, 0.03, 0.52]} />
+        <mesh position={[0, 0.07, 0]} material={mats.shell}>
+          <boxGeometry args={[0.34, 0.1, 0.4]} />
         </mesh>
-        <mesh position={[0, -0.1, 0.1]} material={mats.frame}>
-          <boxGeometry args={[0.22, 0.1, 0.34]} />
+        <mesh position={[0, 0.14, 0.02]} scale={[1, 0.55, 1.15]} material={mats.shell}>
+          <sphereGeometry args={[0.15, 20, 14]} />
         </mesh>
-        {/* Camera under the nose */}
-        <mesh position={[0, -0.14, 0.3]} material={mats.lens}>
-          <sphereGeometry args={[0.07, 16, 12]} />
+        <mesh position={[0, 0.115, 0]} material={mats.trim}>
+          <boxGeometry args={[0.36, 0.012, 0.03]} />
         </mesh>
-        <mesh position={[0, 0, 0.34]} material={mats.strobe}>
-          <sphereGeometry args={[0.025, 8, 6]} />
+        {/* Battery underneath */}
+        <mesh position={[0, -0.07, -0.02]} material={mats.dark}>
+          <boxGeometry args={[0.2, 0.07, 0.3]} />
+        </mesh>
+        {/* Skids */}
+        {[-1, 1].map((x) => (
+          <group key={x} position={[x * 0.16, -0.19, 0]}>
+            <mesh material={mats.arm}>
+              <boxGeometry args={[0.02, 0.02, 0.5]} />
+            </mesh>
+            {[-0.14, 0.14].map((z) => (
+              <mesh key={z} position={[0, 0.07, z]} material={mats.arm}>
+                <boxGeometry args={[0.018, 0.14, 0.018]} />
+              </mesh>
+            ))}
+          </group>
+        ))}
+        {/* Gimbal camera at the front */}
+        <group position={[0, -0.08, 0.26]}>
+          <mesh material={mats.arm}>
+            <boxGeometry args={[0.1, 0.03, 0.03]} />
+          </mesh>
+          <mesh position={[0, -0.05, 0]} material={mats.shell}>
+            <sphereGeometry args={[0.055, 16, 12]} />
+          </mesh>
+          <mesh position={[0, -0.05, 0.05]} material={mats.lens}>
+            <cylinderGeometry args={[0.03, 0.03, 0.03, 14]} />
+          </mesh>
+        </group>
+        <mesh position={[0, 0.2, -0.02]} material={mats.strobe}>
+          <sphereGeometry args={[0.022, 8, 6]} />
         </mesh>
         {/* Arms, motors and rotors */}
         {ARMS.map(([x, z], i) => (
-          <group key={i} position={[x * 0.5, 0.02, z * 0.46]}>
-            <mesh position={[-x * 0.22, 0, -z * 0.2]} rotation={[0, Math.atan2(x, z), 0]} material={mats.arm}>
-              <boxGeometry args={[0.07, 0.045, 0.62]} />
+          <group key={i}>
+            <mesh position={[x * 0.27, 0.01, z * 0.27]} rotation={[0, Math.atan2(x, z), 0]} material={mats.arm}>
+              <boxGeometry args={[0.06, 0.04, 0.64]} />
             </mesh>
-            <mesh material={mats.trim}>
-              <cylinderGeometry args={[0.07, 0.08, 0.1, 18]} />
-            </mesh>
-            <mesh position={[0, -0.07, 0]} material={z > 0 ? mats.red : mats.green}>
-              <sphereGeometry args={[0.028, 8, 6]} />
-            </mesh>
-            <group
-              ref={(el) => {
-                rotors.current[i] = el;
-              }}
-              position={[0, 0.07, 0]}
-            >
-              {[0, Math.PI / 2].map((a) => (
-                <mesh key={a} rotation={[0, a, 0]} material={mats.blade}>
-                  <boxGeometry args={[0.62, 0.008, 0.05]} />
-                </mesh>
-              ))}
-              <mesh rotation={[-Math.PI / 2, 0, 0]} material={mats.disc}>
-                <circleGeometry args={[0.32, 32]} />
+            <group position={[x * 0.52, 0.02, z * 0.52]}>
+              <mesh material={mats.trim}>
+                <cylinderGeometry args={[0.065, 0.075, 0.09, 18]} />
               </mesh>
+              <mesh position={[0, -0.065, 0]} material={z > 0 ? mats.red : mats.green}>
+                <sphereGeometry args={[0.026, 8, 6]} />
+              </mesh>
+              <group
+                ref={(el) => {
+                  rotors.current[i] = el;
+                }}
+                position={[0, 0.065, 0]}
+              >
+                {[0, Math.PI / 2].map((a) => (
+                  <mesh key={a} rotation={[0, a, 0]} material={mats.blade}>
+                    <boxGeometry args={[0.6, 0.008, 0.05]} />
+                  </mesh>
+                ))}
+                <mesh rotation={[-Math.PI / 2, 0, 0]} material={mats.disc}>
+                  <circleGeometry args={[0.31, 32]} />
+                </mesh>
+              </group>
             </group>
           </group>
         ))}
       </group>
     </group>
+  );
+}
+
+/** Two quadcopters inside the pearl: one flies a figure of eight above, the other circles the other way below. */
+function DronesInside() {
+  const mats = useDroneMaterials();
+  const eight: Flight = (t, out) => out.set(Math.sin(t * 0.9) * 0.3, 0.16 + Math.sin(t * 1.3 + 0.6) * 0.08, Math.sin(t * 1.8) * 0.2);
+  const circle: Flight = (t, out) => out.set(Math.cos(-t * 0.75 + 2.2) * 0.34, -0.2 + Math.sin(t * 1.05) * 0.07, Math.sin(-t * 0.75 + 2.2) * 0.3);
+  return (
+    <>
+      <Quad mats={mats} flight={eight} scale={0.46} spin={58} />
+      <Quad mats={mats} flight={circle} scale={0.4} spin={-52} />
+    </>
   );
 }
 
@@ -341,55 +392,6 @@ function Orbits() {
   );
 }
 
-const SWEEP_CYCLE = 4.6; // seconds from one sweep to the next
-
-/**
- * A band of light that climbs the pearl every few seconds and lights a honeycomb on the shell as it passes.
- */
-function EnergySweep({ sweep }: { sweep: RefObject<Sweep> }) {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        uniforms: { uK: { value: 0 }, uColor: { value: new THREE.Color("#ffc258") } },
-        vertexShader: /* glsl */ `
-          varying vec3 vN; varying vec3 vV; varying vec3 vP;
-          void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); vP = position / ${PEARL_R.toFixed(3)}; gl_Position = projectionMatrix * mv; }`,
-        fragmentShader: /* glsl */ `
-          uniform float uK; uniform vec3 uColor; varying vec3 vN; varying vec3 vV; varying vec3 vP;
-          float hexDist(vec2 p){ p = abs(p); return max(dot(p, normalize(vec2(1.0, 1.732))), p.x); }
-          void main(){
-            float y = -1.2 + uK * 2.4;
-            float band = exp(-pow((vP.y - y) / 0.17, 2.0));
-            if (band < 0.01) discard;
-            // Honeycomb laid over longitude and latitude
-            float lon = atan(vP.z, vP.x), lat = asin(clamp(vP.y, -1.0, 1.0));
-            vec2 h = vec2(lon * 5.5, lat * 6.4);
-            vec2 r = vec2(1.0, 1.732);
-            vec2 a = mod(h, r) - r * 0.5, b = mod(h - r * 0.5, r) - r * 0.5;
-            vec2 g = dot(a, a) < dot(b, b) ? a : b;
-            float edge = smoothstep(0.4, 0.5, hexDist(g));
-            float fres = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 1.4);
-            float fade = 1.0 - smoothstep(0.84, 1.0, uK);
-            float al = band * (0.18 + edge * 0.85) * (0.45 + fres) * fade;
-            gl_FragColor = vec4(uColor * al * 2.4, al);
-          }`,
-      }),
-    [],
-  );
-  useEffect(() => () => mat.dispose(), [mat]);
-  useFrame(() => {
-    mat.uniforms.uK.value = sweep.current.k;
-  });
-  return (
-    <mesh material={mat} renderOrder={5}>
-      <sphereGeometry args={[PEARL_R * 1.03, 96, 64]} />
-    </mesh>
-  );
-}
-
 /** Gold motes drifting round the pearl, each twinkling to its own clock; the whole cloud turns slowly. */
 function Motes({ count }: { count: number }) {
   const group = useRef<THREE.Group>(null);
@@ -498,27 +500,15 @@ function Pearl() {
   const outer = useRef<THREE.Mesh>(null);
   const glow = useRef<THREE.PointLight>(null);
   const mats = usePearlMaterials();
-  const sweep = useRef<Sweep>({ k: 0, worldY: 0, worldW: 1 });
-  const world = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((s) => {
     const t = s.clock.elapsedTime;
-    const scale = wide ? 1.22 : 1;
-    if (pearl.current) {
-      pearl.current.position.y = PEARL.y + Math.sin(t * 0.8) * 0.08;
-      pearl.current.getWorldPosition(world);
-    }
+    if (pearl.current) pearl.current.position.y = PEARL.y + Math.sin(t * 0.8) * 0.08;
     if (body.current) body.current.rotation.y = t * 0.07;
     if (reticle.current) reticle.current.rotation.z = t * 0.12;
     if (outer.current) outer.current.rotation.z = -t * 0.2;
-    // The sweep: where its band is, in pearl units and in the world, for the circuit underneath
-    const k = (t % SWEEP_CYCLE) / SWEEP_CYCLE;
-    sweep.current.k = k;
-    sweep.current.worldY = world.y + (-1.2 + k * 2.4) * PEARL_R * scale;
-    sweep.current.worldW = 0.17 * PEARL_R * scale;
-    // A slow breath through the aura and the light it throws on the floor, with a kick as each sweep tops out
-    const kick = Math.exp(-Math.pow((k - 0.92) / 0.05, 2));
-    const breath = 0.85 + Math.sin(t * 1.1) * 0.15 + kick * 0.5;
+    // A slow breath through the aura and the light it throws on the floor
+    const breath = 0.85 + Math.sin(t * 1.1) * 0.15;
     mats.aura.uniforms.uBreath.value = breath;
     mats.rim.uniforms.uBreath.value = 0.8 + breath * 0.2;
     if (glow.current) glow.current.intensity = 11 + breath * 4;
@@ -531,14 +521,13 @@ function Pearl() {
       </mesh>
       <pointLight color="#ffd27a" intensity={7} distance={2.8} position={[0, 0.6, 0.3]} />
       <pointLight color="#ffffff" intensity={3} distance={2.2} position={[-0.4, -0.3, 0.7]} />
-      <DroneInside />
+      <DronesInside />
       <mesh ref={body} material={mats.body} renderOrder={2}>
         <sphereGeometry args={[PEARL_R, 128, 96]} />
       </mesh>
       <mesh material={mats.rim} renderOrder={4}>
         <sphereGeometry args={[PEARL_R * 1.012, 96, 64]} />
       </mesh>
-      <EnergySweep sweep={sweep} />
       <mesh material={mats.aura} renderOrder={1}>
         <sphereGeometry args={[PEARL_R * 1.28, 96, 64]} />
       </mesh>
