@@ -71,7 +71,7 @@ export default function Footer({ settings }: { settings: Settings }) {
   ].filter((s) => s.href);
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/15 bg-coal">
+    <footer className="dark-zone relative overflow-hidden border-t border-white/15 bg-coal">
       {/* A quiet row of what we build */}
       <div className="border-b border-white/12" aria-hidden="true">
         <div className="shell flex items-center justify-between gap-6 overflow-hidden py-7 text-gold">
@@ -85,10 +85,8 @@ export default function Footer({ settings }: { settings: Settings }) {
 
       <div className="shell grid grid-cols-1 gap-12 py-20 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.1fr]">
         <div>
-          <span className="inline-block rounded-sm bg-[#070708] p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-full.png" alt={`${company.name} logo`} width={160} height={160} className="h-36 w-auto" />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-full.png" alt={`${company.name} logo`} width={190} height={190} className="-ml-4 h-44 w-auto" />
         </div>
 
         <div>
