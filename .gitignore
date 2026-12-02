@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+.env*
+.DS_Store
+
+# Content saved from the admin panel while running locally (orders, enquiries, payment keys, uploads).
+# Never committed: live sites keep this in Redis and Blob (see src/server/storage.ts).
+data/
+
+# Editor and agent state
+.claude/
+
+# The example env file is documentation, not a secret
+!.env.example

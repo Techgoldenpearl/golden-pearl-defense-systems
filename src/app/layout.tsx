@@ -1,0 +1,60 @@
+import type { Metadata, Viewport } from "next";
+import { Archivo, JetBrains_Mono, Tiro_Devanagari_Sanskrit } from "next/font/google";
+import "./globals.css";
+import { company } from "@/data/site";
+
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
+// For the Sanskrit motto under the vision headline.
+const tiro = Tiro_Devanagari_Sanskrit({
+  weight: "400",
+  subsets: ["devanagari"],
+  variable: "--font-tiro",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  // Used to build absolute URLs for social previews. Change if the site is hosted on another domain.
+  metadataBase: new URL("https://goldenpearldefensesystems.com"),
+  title: {
+    default: `${company.name} | ${company.tagline}`,
+    template: `%s | ${company.name}`,
+  },
+  description:
+    "Golden Pearl Defense Systems designs and manufactures drones, counter-drone interceptors and the flight-critical electronics that power them.",
+  openGraph: {
+    title: company.name,
+    description: company.tagline,
+    images: ["/logo.jpg"],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#070708",
+};
+
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("gp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+
+/** Shared shell. The public site and the admin panel each add their own chrome in a nested layout. */
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-theme="dark" className={`${archivo.variable} ${jetbrains.variable} ${tiro.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the saved theme before the first paint, so the page never flashes the wrong one. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

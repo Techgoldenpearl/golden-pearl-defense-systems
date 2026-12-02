@@ -1,0 +1,271 @@
+/**
+ * Shapes of everything the admin panel manages, and the form fields used to
+ * edit each one. Shared by the server (to validate what it saves) and the
+ * admin UI (to draw the forms), so the two can never drift apart.
+ */
+
+export type Spec = { label: string; value: string };
+
+export type TeamMember = { id: string; name: string; role: string; group: string; focus: string; photo: string };
+export type Job = { id: string; title: string; team: string; location: string; type: string; summary: string; posted: string; open: boolean };
+export type Org = { id: string; name: string; short: string; city: string; kind: string; url: string; logo: string; image: string; about: string };
+export type SocialPost = { id: string; network: string; url: string; caption: string };
+export type StoreProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  sku: string;
+  price: number;
+  compareAt: number;
+  stock: number;
+  short: string;
+  description: string;
+  specs: Spec[];
+  images: string[];
+  /** Key of a live 3D model to show on the product page (see src/three/models). */
+  model: string;
+  published: boolean;
+  /** Shown in the "Best sellers" row on the store page. */
+  bestSeller: boolean;
+};
+/** One slide of the carousel at the top of the store. Clicking it opens the products of `category`. */
+export type Banner = { id: string; title: string; subtitle: string; category: string; cta: string; image: string; published: boolean };
+
+export type Settings = {
+  email: string;
+  phone: string;
+  phoneDisplay: string;
+  /** Digits only, with country code, e.g. 917999994187. Form submissions are sent here. */
+  whatsapp: string;
+  address: string;
+  instagramUrl: string;
+  instagramHandle: string;
+  instagramProfileEmbed: boolean;
+  linkedinUrl: string;
+  visionTitle: string;
+  vision: string;
+  shippingFlat: number;
+  freeShippingOver: number;
+  /** Heading, line and button of the best sellers row on the store page. */
+  bestSellersTitle: string;
+  bestSellersText: string;
+  bestSellersCta: string;
+};
+
+export type Customer = { name: string; phone: string; email: string; address: string; city: string; state: string; pincode: string; note: string };
+export type OrderItem = { slug: string; name: string; price: number; qty: number };
+export type Order = {
+  id: string;
+  number: string;
+  at: string;
+  status: "awaiting-payment" | "paid" | "whatsapp" | "shipped" | "delivered" | "cancelled";
+  items: OrderItem[];
+  subtotal: number;
+  shipping: number;
+  total: number;
+  customer: Customer;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+};
+export type Submission = { id: string; kind: "enquiry" | "application"; at: string; name: string; phone: string; email: string; fields: Spec[]; read: boolean };
+
+export type Field = {
+  key: string;
+  label: string;
+  type: "text" | "textarea" | "number" | "checkbox" | "select" | "image" | "images" | "specs" | "date" | "url";
+  options?: string[];
+  /** What a select shows for its empty option. */
+  noneLabel?: string;
+  required?: boolean;
+  help?: string;
+};
+
+export type CollectionDef = {
+  title: string;
+  singular: string;
+  note?: string;
+  /** Field shown as each row's heading, and the one beneath it. */
+  titleKey: string;
+  subtitleKey?: string;
+  imageKey?: string;
+  fields: Field[];
+};
+
+export const MODEL_KEYS = ["", "flight-controller-f405", "flight-controller", "flight-controller-x", "esc", "elrs", "gps", "motor", "pdb", "quadcopter", "vtol", "interceptor-drone", "interceptor-missile", "thrust-bench", "test-rig", "indoor-flight-test", "drone-factory"];
+
+const orgFields: Field[] = [
+  { key: "name", label: "Name", type: "text", required: true },
+  { key: "short", label: "Short name / initials", type: "text", help: "Shown when there is no logo." },
+  { key: "kind", label: "Relationship", type: "text", help: "For example: Incubator, Technology partner." },
+  { key: "city", label: "City", type: "text" },
+  { key: "url", label: "Website", type: "url" },
+  { key: "logo", label: "Logo", type: "image" },
+  { key: "image", label: "Photo", type: "image" },
+  { key: "about", label: "About", type: "textarea" },
+];
+
+export const COLLECTIONS = {
+  team: {
+    title: "Team",
+    singular: "team member",
+    note: "Drag-free ordering: use the arrows. The site shows Leadership first, then Engineering; inside each level the order here is the order on the site.",
+    titleKey: "name",
+    subtitleKey: "role",
+    imageKey: "photo",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "role", label: "Role / post", type: "text", required: true },
+      { key: "group", label: "Group", type: "select", options: ["Leadership", "Engineering"], help: "Leadership is the top level of the team hierarchy. Engineering comes under it." },
+      { key: "focus", label: "One-line focus", type: "text" },
+      { key: "photo", label: "Photo", type: "image", help: "Portrait or square, at least 800 px wide, with the face in the upper half." },
+    ],
+  },
+  jobs: {
+    title: "Careers",
+    singular: "job posting",
+    note: "Only postings marked open appear on the Careers page.",
+    titleKey: "title",
+    subtitleKey: "team",
+    fields: [
+      { key: "title", label: "Job title", type: "text", required: true },
+      { key: "team", label: "Team", type: "text" },
+      { key: "location", label: "Location", type: "text" },
+      { key: "type", label: "Type", type: "select", options: ["Full-time", "Part-time", "Internship", "Contract"] },
+      { key: "summary", label: "Summary", type: "textarea" },
+      { key: "posted", label: "Posted on", type: "date" },
+      { key: "open", label: "Open for applications", type: "checkbox" },
+    ],
+  },
+  incubators: { title: "Incubated at", singular: "incubator", titleKey: "name", subtitleKey: "city", imageKey: "logo", fields: orgFields },
+  partners: { title: "Partners & Associates", singular: "partner", titleKey: "name", subtitleKey: "kind", imageKey: "logo", fields: orgFields },
+  social: {
+    title: "Social posts",
+    singular: "post",
+    note: "Paste the link of an Instagram or LinkedIn post. The newest should be first. Posts must be public to appear.",
+    titleKey: "url",
+    subtitleKey: "network",
+    fields: [
+      { key: "network", label: "Network", type: "select", options: ["instagram", "linkedin"] },
+      { key: "url", label: "Post link", type: "url", required: true, help: "Instagram: https://www.instagram.com/p/…  LinkedIn: copy the link from the post's menu." },
+      { key: "caption", label: "Note (not shown)", type: "text" },
+    ],
+  },
+  store: {
+    title: "Store products",
+    singular: "product",
+    note: "Prices are in rupees, inclusive of tax. Unpublished products are hidden from the store.",
+    titleKey: "name",
+    subtitleKey: "category",
+    imageKey: "images",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "slug", label: "URL name", type: "text", help: "Lowercase letters and dashes. Leave empty to make one from the name." },
+      { key: "category", label: "Category", type: "text" },
+      { key: "sku", label: "SKU", type: "text" },
+      { key: "price", label: "Price (₹)", type: "number", required: true },
+      { key: "compareAt", label: "Strike-through price (₹)", type: "number", help: "Optional. Shown crossed out next to the price." },
+      { key: "stock", label: "Stock", type: "number" },
+      { key: "short", label: "Short description", type: "text" },
+      { key: "description", label: "Description", type: "textarea" },
+      { key: "specs", label: "Specifications", type: "specs" },
+      { key: "images", label: "Images", type: "images" },
+      { key: "model", label: "Live 3D model", type: "select", options: MODEL_KEYS, help: "Optional. Shows the interactive model on the product page. flight-controller-f405, flight-controller and flight-controller-x are the Niyantrak F405, H7 and X boards." },
+      { key: "published", label: "Published", type: "checkbox" },
+      { key: "bestSeller", label: "Best seller", type: "checkbox", help: "Shown in the Best sellers row on the store page, in the order of this list." },
+    ],
+  },
+  banners: {
+    title: "Store banners",
+    singular: "banner",
+    note: "The sliding banners at the top of the store. Each one opens the products of its category. The order here is the order they slide in.",
+    titleKey: "title",
+    subtitleKey: "category",
+    imageKey: "image",
+    fields: [
+      { key: "title", label: "Headline", type: "text", required: true },
+      { key: "subtitle", label: "Line under the headline", type: "text" },
+      // The choices are filled in from the categories of the store products (see collectionDef in src/server/store.ts).
+      { key: "category", label: "Opens category", type: "select", options: [""], noneLabel: "All products", help: "Clicking the banner shows every product in this category. Categories come from your store products." },
+      { key: "cta", label: "Button text", type: "text", help: "The button under the product, which opens the category. Leave empty for “View all products”." },
+      { key: "image", label: "Banner image", type: "image", required: true, help: "A wide picture, about 2400 × 1000 px. Keep the product in the middle and the top third plain: the headline is written over it, and phones show only the middle of the picture." },
+      { key: "published", label: "Show on the store", type: "checkbox" },
+    ],
+  },
+} satisfies Record<string, CollectionDef>;
+
+export type CollectionName = keyof typeof COLLECTIONS;
+
+export const SETTINGS_FIELDS: Field[] = [
+  { key: "visionTitle", label: "Vision headline", type: "text", help: "Devanagari text is set in the Sanskrit face, in gold; Latin text in the display face." },
+  { key: "vision", label: "Vision statement", type: "textarea" },
+  { key: "email", label: "Email", type: "text" },
+  { key: "phone", label: "Phone (digits)", type: "text" },
+  { key: "phoneDisplay", label: "Phone (as displayed)", type: "text" },
+  { key: "whatsapp", label: "WhatsApp number", type: "text", help: "Digits with country code, e.g. 917999994187. Enquiries, applications and orders are sent here." },
+  { key: "address", label: "Address", type: "text" },
+  { key: "instagramUrl", label: "Instagram page", type: "url" },
+  { key: "instagramHandle", label: "Instagram handle", type: "text" },
+  { key: "instagramProfileEmbed", label: "Show Instagram's live profile feed", type: "checkbox", help: "Works only if the account is public and professional. Otherwise leave off and add post links under Social posts." },
+  { key: "linkedinUrl", label: "LinkedIn page", type: "url" },
+  { key: "bestSellersTitle", label: "Store: best sellers heading", type: "text", help: "The heading above the best sellers on the store page. The last word is shown in gold." },
+  { key: "bestSellersText", label: "Store: best sellers line", type: "text", help: "The short line beside the heading. Leave empty to hide it." },
+  { key: "bestSellersCta", label: "Store: best sellers button", type: "text", help: "The button that opens the page with every product. Leave empty for “View more”." },
+  { key: "shippingFlat", label: "Shipping charge (₹)", type: "number" },
+  { key: "freeShippingOver", label: "Free shipping above (₹)", type: "number", help: "0 turns free shipping off." },
+];
+
+/** Keeps only the fields a form defines, coerced to the right type. Never trust what a browser sends. */
+export function clean(fields: Field[], input: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const f of fields) {
+    const v = input[f.key];
+    switch (f.type) {
+      case "number": {
+        const n = Number(v);
+        out[f.key] = Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : 0;
+        break;
+      }
+      case "checkbox":
+        out[f.key] = v === true || v === "true" || v === "on";
+        break;
+      case "images":
+        out[f.key] = Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && s.startsWith("/media/")).slice(0, 12) : [];
+        break;
+      case "image":
+        out[f.key] = typeof v === "string" && v.startsWith("/media/") ? v : "";
+        break;
+      case "specs":
+        out[f.key] = Array.isArray(v)
+          ? v
+              .map((s) => ({ label: String((s as Spec)?.label ?? "").slice(0, 80), value: String((s as Spec)?.value ?? "").slice(0, 200) }))
+              .filter((s) => s.label || s.value)
+              .slice(0, 30)
+          : [];
+        break;
+      case "select":
+        out[f.key] = f.options?.includes(String(v ?? "")) ? String(v ?? "") : (f.options?.[0] ?? "");
+        break;
+      case "url": {
+        const s = String(v ?? "").trim();
+        out[f.key] = /^https?:\/\//i.test(s) ? s.slice(0, 500) : "";
+        break;
+      }
+      default:
+        out[f.key] = String(v ?? "").trim().slice(0, f.type === "textarea" ? 4000 : 300);
+    }
+  }
+  return out;
+}
+
+export const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+/** Address of the store page that lists one category. */
+export const categoryHref = (category: string) => `/store/category/${slugify(category)}`;
+
+export const rupees = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");

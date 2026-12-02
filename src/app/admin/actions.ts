@@ -1,0 +1,189 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import sharp from "sharp";
+import { endSession, passwordMatches, requireAdmin, startSession } from "@/server/auth";
+import { collectionDef, getOrders, getPaymentKeys, getSettings, getSubmissions, list, newId, saveList, saveOrders, savePaymentKeys, saveSettings, saveSubmissions, type CollectionKey } from "@/server/store";
+import { checkRazorpayKeys, modeOf, validKeyId } from "@/server/payments";
+import { storeImage } from "@/server/storage";
+import { COLLECTIONS, SETTINGS_FIELDS, clean, slugify, type Order, type Settings, type StoreProduct } from "@/lib/schemas";
+
+/** Every page reads this content, so any change refreshes the whole site. */
+const refresh = () => revalidatePath("/", "layout");
+
+const isCollection = (name: string): name is CollectionKey => Object.prototype.hasOwnProperty.call(COLLECTIONS, name);
+
+/* ------------------------------------------------------------------ */
+/* Session                                                             */
+/* ------------------------------------------------------------------ */
+
+export async function login(_prev: { error: string } | null, form: FormData) {
+  // Slow every attempt a little so the password cannot be guessed quickly.
+  await new Promise((r) => setTimeout(r, 400));
+  if (!passwordMatches(String(form.get("password") ?? ""))) return { error: "That password is not correct." };
+  await startSession();
+  redirect("/admin");
+}
+
+export async function logout() {
+  await endSession();
+  redirect("/admin/login");
+}
+
+/* ------------------------------------------------------------------ */
+/* Collections                                                         */
+/* ------------------------------------------------------------------ */
+
+type Row = { id: string } & Record<string, unknown>;
+
+export async function saveItem(collection: string, input: Record<string, unknown>) {
+  await requireAdmin();
+  if (!isCollection(collection)) throw new Error("Unknown collection");
+  const def = await collectionDef(collection);
+  const values = clean(def.fields, input);
+  const missing = def.fields.find((f) => f.required && !values[f.key]);
+  if (missing) return { error: `${missing.label} is required.` };
+
+  const rows = (await list(collection)) as unknown as Row[];
+  const id = typeof input.id === "string" && rows.some((r) => r.id === input.id) ? input.id : newId();
+
+  if (collection === "store") {
+    // The URL name must be unique, or two products would share one page.
+    const base = slugify(String(values.slug || values.name)) || id.slice(0, 8);
+    let slug = base;
+    for (let n = 2; rows.some((r) => r.id !== id && (r as unknown as StoreProduct).slug === slug); n++) slug = `${base}-${n}`;
+    values.slug = slug;
+  }
+
+  const row: Row = { id, ...values };
+  const at = rows.findIndex((r) => r.id === id);
+  if (at >= 0) rows[at] = row;
+  else rows.push(row);
+  await saveList(collection, rows as never);
+  refresh();
+  return { ok: true as const, id };
+}
+
+export async function deleteItem(collection: string, id: string) {
+  await requireAdmin();
+  if (!isCollection(collection)) throw new Error("Unknown collection");
+  const rows = (await list(collection)) as unknown as Row[];
+  await saveList(collection, rows.filter((r) => r.id !== id) as never);
+  refresh();
+}
+
+export async function moveItem(collection: string, id: string, by: -1 | 1) {
+  await requireAdmin();
+  if (!isCollection(collection)) throw new Error("Unknown collection");
+  const rows = (await list(collection)) as unknown as Row[];
+  const from = rows.findIndex((r) => r.id === id);
+  const to = from + by;
+  if (from < 0 || to < 0 || to >= rows.length) return;
+  [rows[from], rows[to]] = [rows[to], rows[from]];
+  await saveList(collection, rows as never);
+  refresh();
+}
+
+export async function updateSettings(input: Record<string, unknown>) {
+  await requireAdmin();
+  const next = { ...(await getSettings()), ...clean(SETTINGS_FIELDS, input) } as Settings;
+  next.whatsapp = next.whatsapp.replace(/\D/g, "");
+  next.phone = next.phone.replace(/\D/g, "");
+  await saveSettings(next);
+  refresh();
+  return { ok: true as const };
+}
+
+/* ------------------------------------------------------------------ */
+/* Online payment                                                      */
+/* ------------------------------------------------------------------ */
+
+/** Saves Razorpay keys, but only after Razorpay itself has accepted them. */
+export async function savePaymentKeysAction(input: { keyId: string; keySecret: string }) {
+  await requireAdmin();
+  const keyId = String(input?.keyId ?? "").trim();
+  let keySecret = String(input?.keySecret ?? "").trim();
+  if (!validKeyId(keyId)) return { error: "A Razorpay Key ID starts with rzp_test_ (test mode) or rzp_live_ (live mode). Copy it again from the Razorpay dashboard." };
+  // Leaving the secret blank keeps the one already saved for the same Key ID.
+  if (!keySecret) {
+    const saved = await getPaymentKeys();
+    if (saved.keyId === keyId) keySecret = saved.keySecret;
+  }
+  if (!keySecret) return { error: "Enter the Key Secret that Razorpay showed together with this Key ID." };
+
+  const verdict = await checkRazorpayKeys({ keyId, keySecret });
+  if (verdict === "rejected") return { error: "Razorpay did not accept this Key ID and Key Secret. Copy both again from the Razorpay dashboard; they must come from the same pair." };
+  if (verdict === "unreachable") return { error: "Razorpay could not be reached to check the keys. Check the internet connection and try again." };
+
+  await savePaymentKeys({ keyId, keySecret });
+  refresh();
+  return { ok: true as const, mode: modeOf(keyId) };
+}
+
+export async function removePaymentKeysAction() {
+  await requireAdmin();
+  await savePaymentKeys({ keyId: "", keySecret: "" });
+  refresh();
+  return { ok: true as const };
+}
+
+/* ------------------------------------------------------------------ */
+/* Images                                                              */
+/* ------------------------------------------------------------------ */
+
+export async function uploadImage(form: FormData) {
+  await requireAdmin();
+  const file = form.get("file");
+  if (!(file instanceof File) || !file.type.startsWith("image/")) return { error: "Choose an image file." };
+  if (file.size > 8 * 1024 * 1024) return { error: "That image is larger than 8 MB." };
+  let out: Buffer;
+  try {
+    // Re-encode everything: this strips metadata, caps the size and rejects files that are not really images.
+    out = await sharp(Buffer.from(await file.arrayBuffer()))
+      .rotate()
+      .resize(2400, 2400, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 84 })
+      .toBuffer();
+  } catch {
+    return { error: "That file could not be read as an image." };
+  }
+  try {
+    return { url: await storeImage(`${newId()}.webp`, out, "image/webp") };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "The image could not be saved." };
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Orders and inbox                                                    */
+/* ------------------------------------------------------------------ */
+
+const STATUSES: Order["status"][] = ["awaiting-payment", "paid", "whatsapp", "shipped", "delivered", "cancelled"];
+
+export async function setOrderStatus(id: string, status: string) {
+  await requireAdmin();
+  if (!STATUSES.includes(status as Order["status"])) throw new Error("Unknown status");
+  const orders = await getOrders();
+  const order = orders.find((o) => o.id === id);
+  if (!order) return;
+  order.status = status as Order["status"];
+  await saveOrders(orders);
+  revalidatePath("/admin", "layout");
+}
+
+export async function markSubmission(id: string, read: boolean) {
+  await requireAdmin();
+  const all = await getSubmissions();
+  const s = all.find((x) => x.id === id);
+  if (!s) return;
+  s.read = read;
+  await saveSubmissions(all);
+  revalidatePath("/admin", "layout");
+}
+
+export async function deleteSubmission(id: string) {
+  await requireAdmin();
+  await saveSubmissions((await getSubmissions()).filter((s) => s.id !== id));
+  revalidatePath("/admin", "layout");
+}
