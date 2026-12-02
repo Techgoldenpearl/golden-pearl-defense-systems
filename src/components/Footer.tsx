@@ -2,9 +2,9 @@ import Link from "next/link";
 import { categories, company, companyLinks, imageCredits } from "@/data/site";
 import type { Settings } from "@/lib/schemas";
 
-const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" } as const;
+const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" } as const;
 
-/** What we build, in single lines: a quadcopter, a VTOL aircraft, an interceptor missile and a flight controller. */
+/** What we build, in single lines, drawn large and faint into the footer's background. */
 const LINE_ART = [
   {
     name: "Drone",
@@ -72,18 +72,15 @@ export default function Footer({ settings }: { settings: Settings }) {
 
   return (
     <footer className="dark-zone relative overflow-hidden border-t border-white/15 bg-coal">
-      {/* A quiet row of what we build */}
-      <div className="border-b border-white/12" aria-hidden="true">
-        <div className="shell flex items-center justify-between gap-6 overflow-hidden py-7 text-gold">
-          {LINE_ART.map((a, i) => (
-            <svg key={a.name} viewBox={`0 0 ${a.w} 76`} className={`h-14 w-auto shrink-0 md:h-[4.5rem] ${i > 1 ? "hidden sm:block" : ""}`}>
-              {a.svg}
-            </svg>
-          ))}
-        </div>
+      {/* What we build, drawn large and faint behind the columns */}
+      <div className="pointer-events-none absolute inset-0 text-gold/[0.13]" aria-hidden="true">
+        <svg viewBox="0 0 150 76" className="absolute bottom-[26%] left-[-2%] w-[32rem] max-w-[70vw] -rotate-6">{LINE_ART[2].svg}</svg>
+        <svg viewBox="0 0 120 76" className="absolute right-[4%] top-[5%] hidden w-[22rem] rotate-3 lg:block">{LINE_ART[0].svg}</svg>
+        <svg viewBox="0 0 150 76" className="absolute bottom-[24%] right-[-3%] w-[30rem] max-w-[62vw] -rotate-3 md:bottom-[28%]">{LINE_ART[1].svg}</svg>
+        <svg viewBox="0 0 92 76" className="absolute bottom-[10%] left-[38%] hidden w-[11rem] rotate-12 xl:block">{LINE_ART[3].svg}</svg>
       </div>
 
-      <div className="shell grid grid-cols-1 gap-12 py-20 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.1fr]">
+      <div className="shell relative grid grid-cols-1 gap-12 py-20 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.1fr]">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-full.png" alt={`${company.name} logo`} width={190} height={190} className="-ml-4 h-44 w-auto" />
@@ -160,11 +157,11 @@ export default function Footer({ settings }: { settings: Settings }) {
       </div>
 
       {/* Oversized wordmark */}
-      <div className="pointer-events-none select-none overflow-hidden" aria-hidden="true">
+      <div className="pointer-events-none relative select-none overflow-hidden" aria-hidden="true">
         <p className="display -mb-[0.16em] whitespace-nowrap text-center text-[8.6vw] leading-none text-white/[0.04]">Golden Pearl</p>
       </div>
 
-      <div className="border-t border-white/15">
+      <div className="relative border-t border-white/15 bg-coal">
         <div className="shell flex flex-col gap-3 py-6 md:flex-row md:items-center md:justify-between">
           <p className="label text-ash">
             © {company.year} {company.name}. All rights reserved.
