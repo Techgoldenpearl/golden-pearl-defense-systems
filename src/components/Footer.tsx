@@ -77,7 +77,6 @@ export default function Footer({ settings }: { settings: Settings }) {
         <svg viewBox="0 0 150 76" className="absolute bottom-[26%] left-[-2%] w-[32rem] max-w-[70vw] -rotate-6">{LINE_ART[2].svg}</svg>
         <svg viewBox="0 0 120 76" className="absolute right-[4%] top-[5%] hidden w-[22rem] rotate-3 lg:block">{LINE_ART[0].svg}</svg>
         <svg viewBox="0 0 150 76" className="absolute bottom-[24%] right-[-3%] w-[30rem] max-w-[62vw] -rotate-3 md:bottom-[28%]">{LINE_ART[1].svg}</svg>
-        <svg viewBox="0 0 92 76" className="absolute bottom-[10%] left-[38%] hidden w-[11rem] rotate-12 xl:block">{LINE_ART[3].svg}</svg>
       </div>
 
       <div className="shell relative grid grid-cols-1 gap-12 py-20 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.1fr]">
