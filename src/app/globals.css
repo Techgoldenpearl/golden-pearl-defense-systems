@@ -412,6 +412,40 @@ html.lenis body {
   /* Failsafe: never trap the page if scripts do not run. */
   animation: preloader-failsafe 0.6s 7s forwards;
 }
+/* Made in India: the three colours, with a light passing along them */
+.tricolour {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #ff9933 0 33.34%, #ffffff 33.34% 66.67%, #138808 66.67%);
+}
+.tricolour::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+  transform: translateX(-120%);
+  animation: tricolour-sheen 3.2s ease-in-out infinite;
+}
+@keyframes tricolour-sheen {
+  0%,
+  35% {
+    transform: translateX(-120%);
+  }
+  65%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+/* The card's draw-on: the bar grows from the left when it comes into view */
+.tricolour-draw {
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.4s var(--ease-out-expo) 0.2s;
+}
+[data-in="true"] .tricolour-draw {
+  transform: scaleX(1);
+}
+
 /* A ring that widens and fades, for radar contacts */
 @keyframes ping-ring {
   0% {

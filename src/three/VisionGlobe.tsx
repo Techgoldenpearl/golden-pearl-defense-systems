@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, Line, useTexture } from "@react-three/drei";
+import { Line, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import type { Line2 } from "three-stdlib";
 import outline from "@/data/india-outline.json";
@@ -70,19 +70,6 @@ const PERIOD = 5.2; // seconds from one launch of a track to the next
 const FLY = 0.62; // share of each cycle a track spends in flight
 const LAUNCH = 0.34; // when in the cycle the interceptor leaves the ground
 
-/** Names on the map. There is only room for the largest cities at this size; phones show the capital and Indore. */
-type Place = { name: string; p: LonLat; side?: "l" | "r"; kind?: "city" | "capital" | "hq" | "threat"; minor?: boolean };
-const PLACES: Place[] = [
-  { name: "New Delhi", p: [77.21, 28.61], kind: "capital" },
-  { name: "Indore · HQ", p: INDORE, kind: "hq", side: "l" },
-  { name: "Mumbai", p: [72.88, 19.08], side: "l", minor: true },
-  { name: "Kolkata", p: [88.36, 22.57], minor: true },
-  { name: "Chennai", p: [80.27, 13.08], minor: true },
-  // Where the tracks come from
-  { name: "Pakistan", p: [65.8, 29.8], kind: "threat", side: "l" },
-  { name: "China", p: [96.5, 36.2], kind: "threat" },
-];
-
 /** Pointer control shared between the canvas wrapper (which gets the events) and the scene (which moves). */
 type Control = { active: boolean; yaw: number; pitch: number; vYaw: number; vPitch: number; moved: number; lastX: number; lastY: number; scrambleAt: number; releasedAt: number };
 
@@ -145,48 +132,6 @@ function trail(curve: THREE.Curve<THREE.Vector3>, radius: number) {
   return { mesh, mat, curve };
 }
 
-const HALO = "0 0 2px rgba(0,0,0,0.95), 0 0 5px rgba(0,0,0,0.85), 0 1px 1px rgba(0,0,0,0.9)";
-
-/** One name on the map: a dot where the place is, and the name beside it. */
-function PlaceLabel({ place, at, occlude }: { place: Place; at: THREE.Vector3; occlude: RefObject<THREE.Mesh | null> }) {
-  const kind = place.kind ?? "city";
-  const big = kind !== "city";
-  const threat = kind === "threat";
-  return (
-    <Html position={at} zIndexRange={[3, 0]} occlude={[occlude as RefObject<THREE.Object3D>]} className={`pointer-events-none select-none ${place.minor ? "hidden sm:block" : ""}`}>
-      {kind !== "hq" && !threat && (
-        <span
-          className="absolute block rounded-full"
-          style={{
-            width: big ? 5 : 4,
-            height: big ? 5 : 4,
-            transform: "translate(-50%, -50%)",
-            background: "#fff",
-            boxShadow: big ? "0 0 0 1.5px rgba(0,0,0,0.7), 0 0 0 2.5px #fff" : "0 0 0 1px rgba(0,0,0,0.7)",
-          }}
-        />
-      )}
-      <span
-        className="absolute whitespace-nowrap uppercase leading-none"
-        style={{
-          top: 0,
-          ...(place.side === "l" ? { right: big ? 9 : 7 } : { left: big ? 9 : 7 }),
-          transform: "translateY(-50%)",
-          fontFamily: "var(--font-mono)",
-          fontSize: threat ? 9 : big ? 10 : 9,
-          fontWeight: big && !threat ? 700 : 500,
-          letterSpacing: threat ? "0.26em" : "0.08em",
-          color: kind === "hq" ? MAP_GOLD : threat ? "#ff6a52" : "#fff",
-          textShadow: HALO,
-          ...(threat ? { transform: "translate(-50%, -50%)", left: 0, right: "auto" } : {}),
-        }}
-      >
-        {place.name}
-      </span>
-    </Html>
-  );
-}
-
 const UP = new THREE.Vector3(0, 1, 0);
 const OUT = new THREE.Vector3(0, 0, 1);
 const tangent = new THREE.Vector3();
@@ -196,7 +141,6 @@ const flatAt = (p: THREE.Vector3) => new THREE.Quaternion().setFromUnitVectors(O
 function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
   const c = PALETTE[theme];
   const spin = useRef<THREE.Group>(null);
-  const globe = useRef<THREE.Mesh>(null);
   const view = useRef({ x: 0, y: 0 });
   // When each track last launched; a scramble resets them all a moment apart
   const starts = useRef(TRACKS.map((_, i) => (-i / TRACKS.length) * PERIOD));
@@ -284,7 +228,7 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
       return { threat, interceptor, hit, base, origin: onGlobe(t.from, R * 1.006), ripple: new THREE.Quaternion().setFromUnitVectors(OUT, hit.clone().sub(centre).normalize()) };
     });
 
-    return { grid, turn, tilt, land, edge, isles, inner, tracks, centre, indore: onGlobe(INDORE, R * 1.012), batteries: BATTERIES.map((b) => onGlobe(b, R * 1.008)), places: PLACES.map((place) => ({ place, at: onGlobe(place.p, R * 1.012) })) };
+    return { grid, turn, tilt, land, edge, isles, inner, tracks, centre, indore: onGlobe(INDORE, R * 1.012), batteries: BATTERIES.map((b) => onGlobe(b, R * 1.008)) };
   }, [terrain, normal]);
 
   const mats = useMemo(
@@ -486,7 +430,7 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
       <group rotation={[built.tilt, 0, 0]}>
         <group rotation={[0, built.turn, 0]}>
           {/* The body of the globe hides the lines on its far side */}
-          <mesh ref={globe} material={mats.page}>
+          <mesh material={mats.page}>
             <sphereGeometry args={[R * 0.992, 64, 40]} />
           </mesh>
           <lineSegments geometry={built.grid} material={mats.grid} />
@@ -524,10 +468,6 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
               <sphereGeometry args={[DOME, 18, 5, 0, Math.PI * 2, 0, Math.PI / 2]} />
             </mesh>
           </group>
-
-          {built.places.map(({ place, at }) => (
-            <PlaceLabel key={place.name} place={place} at={at} occlude={globe} />
-          ))}
 
           {/* Launch points */}
           {built.batteries.map((b, i) => (
