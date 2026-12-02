@@ -33,7 +33,7 @@ const SEED_SETTINGS: Settings = {
   bestSellersTitle: "Best selling products",
   bestSellersText: "Bench tested and ready to ship.",
   bestSellersCta: "View more",
-  makeInIndiaLogo: "",
+  makeInIndiaLogo: "/images/make-in-india.png",
 };
 
 const SEED_TEAM: TeamMember[] = [

@@ -8,8 +8,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { onReady, prefersReducedMotion } from "@/lib/ready";
 import { Arrow } from "./ui";
-import { useSettings } from "./SiteContext";
-import { MadeInIndiaBadge } from "./MadeInIndia";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -20,7 +18,6 @@ const Em = ({ children }: { children: React.ReactNode }) => <span className="whi
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  const settings = useSettings();
 
   useGSAP(
     () => {
@@ -105,10 +102,6 @@ export default function Hero() {
           </Link>
         </div>
 
-        {/* On phones the hero is already full; the Made in India card below carries it there */}
-        <div data-hero-fade className="mt-9 hidden sm:block">
-          <MadeInIndiaBadge logo={settings.makeInIndiaLogo} />
-        </div>
       </div>
 
       <div data-hero-fade className="pointer-events-none absolute inset-x-0 bottom-7 z-10">
