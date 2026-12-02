@@ -105,7 +105,8 @@ export default function Hero() {
           </Link>
         </div>
 
-        <div data-hero-fade className="mt-9">
+        {/* On phones the hero is already full; the Made in India card below carries it there */}
+        <div data-hero-fade className="mt-9 hidden sm:block">
           <MadeInIndiaBadge logo={settings.makeInIndiaLogo} />
         </div>
       </div>
