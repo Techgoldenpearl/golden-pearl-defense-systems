@@ -22,7 +22,7 @@ export default async function Home() {
       <IncubatedStrip orgs={incubators} index="03" />
       <TeamPreview team={team} index="04" />
       <Social posts={social} index="05" />
-      <CtaBand kicker="Work with us" title={<>Secure what <span className="gold-text">matters.</span></>} text="For capability briefings, partnerships and procurement enquiries, talk to our team." />
+      <CtaBand kicker="Work with us" text="For capability briefings, partnerships and procurement enquiries, talk to our team." />
     </>
   );
 }

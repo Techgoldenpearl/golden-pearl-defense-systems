@@ -72,7 +72,8 @@ export default function PageHero({
 }
 
 /** Closing call-to-action band shared by inner pages. */
-export function CtaBand({ kicker, title, text, href = "/contact", cta = "Request Briefing" }: { kicker: string; title: ReactNode; text: string; href?: string; cta?: string }) {
+/** The closing band. Without a `title`, the kicker itself becomes the headline, in gold. */
+export function CtaBand({ kicker, title, text, href = "/contact", cta = "Request Briefing" }: { kicker: string; title?: ReactNode; text: string; href?: string; cta?: string }) {
   const s = useSettings();
   const icon = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
   const reach = [
@@ -112,7 +113,6 @@ export function CtaBand({ kicker, title, text, href = "/contact", cta = "Request
       ),
     },
   ].filter((r) => r.v);
-  const topics = ["Capability briefings", "Partnerships", "Procurement"];
 
   return (
     // Dark in both themes, so the page closes on one continuous band into the footer.
@@ -147,18 +147,17 @@ export function CtaBand({ kicker, title, text, href = "/contact", cta = "Request
           <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--color-coal)_0%,var(--color-coal)_38%,transparent_78%)] max-lg:bg-[linear-gradient(90deg,var(--color-coal)_0%,rgba(15,16,20,0.82)_100%)]" />
 
           <div className="relative px-6 py-14 md:px-12 md:py-20 lg:px-16">
-            <p className="label flex items-center gap-3 text-gold">
-              <span className="dot" /> {`// ${kicker}`}
-            </p>
-            <MaskedHeading className="display mt-7 max-w-4xl text-[clamp(2.2rem,5.4vw,4.75rem)]" lines={[title]} />
+            {title ? (
+              <>
+                <p className="label flex items-center gap-3 text-gold">
+                  <span className="dot" /> {`// ${kicker}`}
+                </p>
+                <MaskedHeading className="display mt-7 max-w-4xl text-[clamp(2.2rem,5.4vw,4.75rem)]" lines={[title]} />
+              </>
+            ) : (
+              <MaskedHeading className="display max-w-4xl text-[clamp(2.4rem,6vw,5.5rem)]" lines={[<span key="k" className="gold-text">{kicker}</span>]} />
+            )}
             <Reveal className="mt-7 max-w-xl text-lg leading-relaxed text-bone">{text}</Reveal>
-            <Reveal delay={80} className="mt-6 flex flex-wrap gap-2">
-              {topics.map((t) => (
-                <span key={t} className="label border border-gold/40 px-3 py-1.5 !text-[0.68rem] text-gold">
-                  {t}
-                </span>
-              ))}
-            </Reveal>
             <Reveal delay={150} className="mt-10 flex flex-wrap gap-3">
               <Link href={href} className="btn btn-gold">
                 {cta} <Arrow />
