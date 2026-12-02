@@ -79,7 +79,7 @@ export default function Preloader() {
   return (
     <div
       ref={root}
-      className="preloader dark-zone"
+      className="preloader"
       aria-hidden="true"
       style={
         {
@@ -115,12 +115,12 @@ export default function Preloader() {
             {/* Bezel: a slow ring of ticks */}
             <g style={{ transformOrigin: "120px 120px", animation: "spin 48s linear infinite" }}>
               {Array.from({ length: 60 }, (_, i) => (
-                <line key={i} x1="120" y1={i % 5 ? 9.5 : 6} x2="120" y2="13" stroke="var(--color-gold)" strokeOpacity={i % 5 ? 0.3 : 0.75} strokeWidth="1" transform={`rotate(${i * 6} 120 120)`} />
+                <line key={i} x1="120" y1={i % 5 ? 9.5 : 6} x2="120" y2="13" stroke="var(--color-gold)" strokeOpacity={i % 5 ? 0.4 : 0.85} strokeWidth="1" transform={`rotate(${i * 6} 120 120)`} />
               ))}
             </g>
 
             {/* The ring that closes as the page loads */}
-            <circle cx="120" cy="120" r={RING} stroke="var(--color-white)" strokeOpacity="0.12" strokeWidth="1" />
+            <circle cx="120" cy="120" r={RING} stroke="var(--color-white)" strokeOpacity="0.14" strokeWidth="1" />
             <circle ref={ring} cx="120" cy="120" r={RING} stroke="var(--color-gold)" strokeWidth="1.6" strokeLinecap="round" strokeDasharray={TURN} strokeDashoffset={TURN} transform="rotate(-90 120 120)" />
 
             {/* Two tracks circling the mark, one each way */}
