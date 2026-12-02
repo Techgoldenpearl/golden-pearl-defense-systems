@@ -217,6 +217,12 @@ html.lenis body {
   overflow: hidden;
   padding-bottom: 0.06em;
 }
+/* Scripts with marks above the headline (Devanagari) need room over the line, or the mask clips them */
+.line-mask-tall {
+  padding-top: 0.3em;
+  margin-top: -0.3em;
+  padding-bottom: 0.16em;
+}
 .line-mask > span {
   display: block;
   transform: translate3d(0, 110%, 0);

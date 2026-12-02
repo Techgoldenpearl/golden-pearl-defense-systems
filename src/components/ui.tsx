@@ -31,17 +31,20 @@ export function MaskedHeading({
   className = "",
   as: Tag = "h2",
   stagger = 90,
+  tall = false,
 }: {
   lines: ReactNode[];
   className?: string;
   as?: "h1" | "h2" | "h3";
   stagger?: number;
+  /** Extra room above each line, for scripts with marks over the letters. */
+  tall?: boolean;
 }) {
   const [ref, inView] = useInView<HTMLHeadingElement>({ once: true, margin: "0px 0px -10% 0px" });
   return (
     <Tag ref={ref} data-in={inView} className={className}>
       {lines.map((line, i) => (
-        <span key={i} className="line-mask" style={{ "--d": `${i * stagger}ms` } as CSSProperties}>
+        <span key={i} className={tall ? "line-mask line-mask-tall" : "line-mask"} style={{ "--d": `${i * stagger}ms` } as CSSProperties}>
           <span>{line}</span>
         </span>
       ))}

@@ -21,7 +21,7 @@ export function Vision({ settings, index = "01" }: { settings: Settings; index?:
             <SectionLabel index={index}>Our vision</SectionLabel>
             {/* The headline is the motto, राष्ट्ररक्षायै समर्पितम् ("dedicated to the defence of the nation"), set in the Sanskrit face; a Latin headline from the admin panel gets the display face. */}
             {devanagari ? (
-              <MaskedHeading className="gold-text mt-8 font-[family-name:var(--font-tiro)] text-[clamp(2.6rem,5.4vw,5.2rem)] leading-[1.25] tracking-[0.01em]" lines={[<span key="m" lang="sa">{settings.visionTitle}</span>]} />
+              <MaskedHeading tall className="gold-text mt-8 font-[family-name:var(--font-tiro)] text-[clamp(2.6rem,5.4vw,5.2rem)] leading-[1.25] tracking-[0.01em]" lines={[<span key="m" lang="sa">{settings.visionTitle}</span>]} />
             ) : (
               <MaskedHeading className="display mt-8 text-[clamp(2rem,3.9vw,3.75rem)] text-bone" lines={[settings.visionTitle]} />
             )}

@@ -1,6 +1,6 @@
 /** The marks the company carries, in a moving strip under the hero. White versions, so the strip stays dark in both themes. */
 const BADGES = [
-  { src: "/images/badges/msme.png", alt: "MSME", size: "h-10 md:h-12" },
+  { src: "/images/badges/msme.png", alt: "MSME", size: "h-8 md:h-10" },
   { src: "/images/badges/make-in-india.png", alt: "Make in India", size: "h-10 md:h-12" },
   { src: "/images/badges/startup-india.png", alt: "Startup India", size: "h-6 md:h-7" },
 ];
