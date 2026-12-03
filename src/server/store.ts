@@ -41,7 +41,7 @@ const SEED_TEAM: TeamMember[] = [
   {
     id: "t1",
     name: "Bharat Agrawal",
-    role: "Founder & Director",
+    role: "Founder & CEO",
     group: "Founder",
     experience: "15+ years",
     education: "B.E. Mechanical Engineering, 2010",
