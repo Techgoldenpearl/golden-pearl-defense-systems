@@ -103,6 +103,19 @@ export type Analytics = {
 
 const fmtDay = (yyyymmdd: string) => `${yyyymmdd.slice(6, 8)}/${yyyymmdd.slice(4, 6)}`;
 
+export type Glance = { days: number; now: number; users: number; pageViews: number; purchases: number; topSource: string };
+
+/** The few numbers the admin Overview shows: two API calls rather than the full report. */
+export async function readGlance(days: number): Promise<Glance> {
+  const [now, totals, sources] = await Promise.all([
+    call("runRealtimeReport", { metrics: [{ name: "activeUsers" }] }),
+    report(days, [], ["activeUsers", "screenPageViews", "ecommercePurchases"]),
+    report(days, ["sessionSource"], ["sessions"], 1),
+  ]);
+  const t = totals[0]?.nums ?? [];
+  return { days, now: num(now[0]?.metricValues?.[0]?.value), users: t[0] ?? 0, pageViews: t[1] ?? 0, purchases: t[2] ?? 0, topSource: sources[0]?.dims[0] ?? "" };
+}
+
 /** Everything the admin Analytics page shows, for the last `days` days. Throws with a readable message when Google refuses. */
 export async function readAnalytics(days: number): Promise<Analytics> {
   const [now, totals, daily, pages, sources, landing, cities, products] = await Promise.all([
