@@ -21,16 +21,22 @@ const LINE_ART = [
     ),
   },
   {
+    // A quad-plane seen from above: slim fuselage, a swept main wing, two booms with a lift rotor at each end, a tail.
     name: "VTOL aircraft",
-    w: 150,
+    w: 160,
     svg: (
       <g {...stroke}>
-        <path d="M8 36h92c14 0 24-3 36-10" />
-        <path d="M8 36c0-4 6-6 14-6h78" />
-        <path d="M36 30l-6-14h22l-2 14M110 30l-4-12h14" />
-        <path d="M70 30V16M70 16h26" />
-        <circle cx="30" cy="16" r="3" />
-        <circle cx="120" cy="18" r="3" />
+        <path d="M152 38c-10-5-22-8-38-8H30c-7 0-11 3-13 8 2 5 6 8 13 8h84c16 0 28-3 38-8z" />
+        <path d="M60 30L52 4h28l-5 26M60 46l-8 26h28l-5-26" />
+        <path d="M24 30l-6-14h16l-2 14M24 46l-6 14h16l-2-14" />
+        <path d="M36 11h74M36 65h74" />
+        <circle cx="36" cy="11" r="7" />
+        <circle cx="110" cy="11" r="7" />
+        <circle cx="36" cy="65" r="7" />
+        <circle cx="110" cy="65" r="7" />
+        <path d="M31 6l10 10M105 16l10-10M31 70l10-10M105 60l10 10" />
+        <circle cx="122" cy="38" r="2" />
+        <path d="M152 38h5" />
       </g>
     ),
   },
@@ -61,6 +67,41 @@ const LINE_ART = [
       </g>
     ),
   },
+  {
+    // Flight software: a code window with a few lines and the </> mark.
+    name: "Flight software",
+    w: 96,
+    svg: (
+      <g {...stroke}>
+        <rect x="8" y="10" width="80" height="56" rx="3" />
+        <path d="M8 21h80" />
+        <circle cx="15" cy="15.5" r="1.3" />
+        <circle cx="21" cy="15.5" r="1.3" />
+        <circle cx="27" cy="15.5" r="1.3" />
+        <path d="M16 30h10M30 30h22M20 37h18M42 37h12M20 44h8M16 58h14M34 58h22" />
+        <path d="M58 46l-6 5 6 5M74 46l6 5-6 5M70 44l-6 14" />
+      </g>
+    ),
+  },
+  {
+    // Ground control: a screen with a map grid, a planned route through waypoints and the aircraft on it.
+    name: "Ground control",
+    w: 124,
+    svg: (
+      <g {...stroke}>
+        <rect x="6" y="6" width="112" height="64" rx="3" />
+        <path d="M6 27h112M6 48h112M43 6v64M80 6v64" strokeOpacity="0.45" />
+        <path d="M18 60l20-16 16 6 14-22 18 10 16-14" strokeDasharray="3 3" />
+        <circle cx="18" cy="60" r="2.2" />
+        <circle cx="38" cy="44" r="2.2" />
+        <circle cx="54" cy="50" r="2.2" />
+        <circle cx="68" cy="28" r="2.2" />
+        <path d="M86 32l3 7-4-1-4 1z" />
+        <circle cx="102" cy="24" r="2.2" />
+        <path d="M98 12h12M98 16h8" />
+      </g>
+    ),
+  },
 ];
 
 export default function Footer({ settings }: { settings: Settings }) {
@@ -76,7 +117,7 @@ export default function Footer({ settings }: { settings: Settings }) {
       <div className="pointer-events-none absolute inset-0 text-gold/[0.13]" aria-hidden="true">
         <svg viewBox="0 0 150 76" className="absolute bottom-[26%] left-[-2%] w-[32rem] max-w-[70vw] -rotate-6">{LINE_ART[2].svg}</svg>
         <svg viewBox="0 0 120 76" className="absolute right-[4%] top-[5%] hidden w-[22rem] rotate-3 lg:block">{LINE_ART[0].svg}</svg>
-        <svg viewBox="0 0 150 76" className="absolute bottom-[24%] right-[-3%] w-[30rem] max-w-[62vw] -rotate-3 md:bottom-[28%]">{LINE_ART[1].svg}</svg>
+        <svg viewBox="0 0 160 76" className="absolute bottom-[18%] right-[1%] w-[22rem] max-w-[62vw] -rotate-6 2xl:w-[28rem]">{LINE_ART[1].svg}</svg>
       </div>
 
       <div className="shell relative grid grid-cols-1 gap-12 py-20 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1fr_1.1fr]">
@@ -139,6 +180,10 @@ export default function Footer({ settings }: { settings: Settings }) {
               </li>
             ))}
           </ul>
+          {/* The code window, in the room under this column */}
+          <svg viewBox="0 0 96 76" className="mt-8 hidden w-[8.5rem] -rotate-6 text-gold/[0.13] lg:block" aria-hidden="true">
+            {LINE_ART[4].svg}
+          </svg>
         </div>
 
         <div>
@@ -156,6 +201,10 @@ export default function Footer({ settings }: { settings: Settings }) {
               </a>
             </li>
           </ul>
+          {/* The ground-control screen, in the room under this column */}
+          <svg viewBox="0 0 124 76" className="mt-8 hidden w-[11rem] rotate-3 text-gold/[0.13] lg:block" aria-hidden="true">
+            {LINE_ART[5].svg}
+          </svg>
         </div>
       </div>
 
