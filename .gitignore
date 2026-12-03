@@ -8,7 +8,8 @@ next-env.d.ts
 
 # Content saved from the admin panel while running locally (orders, enquiries, payment keys, uploads).
 # Never committed: live sites keep this in Redis and Blob (see src/server/storage.ts).
-data/
+# Root folder only: src/data holds source files that must ship.
+/data/
 
 # Editor and agent state
 .claude/
