@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import Image from "next/image";
 import { TEAM_GROUPS, type Org, type TeamMember } from "@/lib/schemas";
 import { Arrow, Reveal } from "./ui";
 
@@ -48,12 +49,14 @@ export function PersonCard({ m, i, lead = false, drop, nameAs: Name = "h3" }: { 
     <>
       <div className="relative aspect-[4/5] overflow-hidden">
         {m.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          // Resized by next/image to the card's width: a browser shrinking a 1000 px portrait itself leaves
+          // fine textures (shirts, hair) looking pixelated.
+          <Image
             src={m.photo}
             alt={m.name}
-            loading="lazy"
-            className="h-full w-full object-cover object-[50%_20%] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
+            fill
+            sizes={lead ? "(min-width: 1024px) 18.5rem, 50vw" : "(min-width: 1024px) 17rem, 50vw"}
+            className="object-cover object-[50%_20%] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_30%_25%,rgba(246,217,138,0.22),rgba(212,164,55,0.06)_60%,transparent)]">

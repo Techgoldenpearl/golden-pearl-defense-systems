@@ -12,6 +12,11 @@ const moved: Record<string, string> = {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  images: {
+    // Photos uploaded in the admin panel on Vercel live in the project's Blob store; next/image resizes
+    // them to the size each card needs, so a 1000 px portrait is not downscaled by the browser.
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/uploads/**" }],
+  },
   experimental: {
     // Admin image uploads go through a server action; the default limit is 1 MB.
     serverActions: { bodySizeLimit: "10mb" },
