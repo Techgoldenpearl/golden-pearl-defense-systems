@@ -1,6 +1,5 @@
 import Link from "next/link";
-import type { Org, Settings, TeamMember } from "@/lib/schemas";
-import { TeamHierarchy } from "./People";
+import type { Org, Settings } from "@/lib/schemas";
 import VisionVisual from "./VisionVisual";
 import { Arrow, MaskedHeading, Reveal, SectionLabel } from "./ui";
 
@@ -48,29 +47,6 @@ export function Vision({ settings, index = "01" }: { settings: Settings; index?:
             <VisionVisual />
           </Reveal>
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function TeamPreview({ team, index = "03" }: { team: TeamMember[]; index?: string }) {
-  if (!team.length) return null;
-  return (
-    <section className="border-t border-white/15 bg-ink py-24 md:py-32">
-      <div className="shell">
-        {/* Centred, because the chart below it is built around a centre line. */}
-        <div className="flex flex-col items-center text-center">
-          <SectionLabel index={index}>Our team</SectionLabel>
-          <MaskedHeading className="display mt-8 text-[clamp(1.9rem,4.2vw,3.6rem)]" lines={["The people", <span key="g" className="gold-text">behind the system</span>]} />
-        </div>
-        <div className="mt-12 md:mt-14">
-          <TeamHierarchy team={team} level={3} />
-        </div>
-        <Reveal className="mt-12 flex justify-center md:mt-14">
-          <Link href="/team" className="btn btn-ghost">
-            Meet the team <Arrow />
-          </Link>
-        </Reveal>
       </div>
     </section>
   );

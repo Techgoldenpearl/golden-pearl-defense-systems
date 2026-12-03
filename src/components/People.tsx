@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
-import type { Org, TeamMember } from "@/lib/schemas";
+import type { CSSProperties, ReactNode } from "react";
+import { TEAM_GROUPS, type Org, type TeamMember } from "@/lib/schemas";
 import { Arrow, Reveal } from "./ui";
 
 const initials = (name: string) =>
@@ -10,46 +10,92 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-/** The team split into tiers, top of the company first: Leadership, then the other groups in the order they first appear. */
+/** The team split into the levels of the chart, top of the company first (TEAM_GROUPS order); any other group after them. */
 export function tiersOf(team: TeamMember[]) {
   const groupOf = (m: TeamMember) => m.group || "Team";
-  const names = [...new Set(team.map(groupOf))].sort((a, b) => Number(b === "Leadership") - Number(a === "Leadership"));
+  const rank = (g: string) => (TEAM_GROUPS.includes(g) ? TEAM_GROUPS.indexOf(g) : TEAM_GROUPS.length);
+  const names = [...new Set(team.map(groupOf))].sort((a, b) => rank(a) - rank(b));
   return names.map((name) => ({ name, members: team.filter((m) => groupOf(m) === name) }));
 }
 
 const LINE = "bg-gold/55";
 
+function LinkedInMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3zM9.5 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21h-4z" />
+    </svg>
+  );
+}
+
+/** A line of the card's facts: a short label and the value. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <p className="flex gap-3 text-[0.8rem] leading-snug md:text-[0.85rem]">
+      <span className="label w-[4.6rem] shrink-0 !text-[0.6rem] !tracking-[0.14em] text-ash/80 md:!text-[0.62rem]">{label}</span>
+      <span className="text-bone/90">{children}</span>
+    </p>
+  );
+}
+
 /**
- * A person in the chart: portrait photo (or initials when none is uploaded) over a caption with name, post and focus.
+ * A person in the chart: portrait photo (or initials when none is uploaded), then name, post, experience, education and
+ * focus. With a LinkedIn profile the whole card is a link to it and carries the mark in the corner.
  * `drop` draws the short line from the rail above down to this card: "all" at every width, "wide" on desktop only.
  */
 export function PersonCard({ m, i, lead = false, drop, nameAs: Name = "h3" }: { m: TeamMember; i: number; lead?: boolean; drop?: "all" | "wide"; nameAs?: "h3" | "h4" }) {
+  const body = (
+    <>
+      <div className="relative aspect-[4/5] overflow-hidden">
+        {m.photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={m.photo}
+            alt={m.name}
+            loading="lazy"
+            className="h-full w-full object-cover object-[50%_20%] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
+          />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_30%_25%,rgba(246,217,138,0.22),rgba(212,164,55,0.06)_60%,transparent)]">
+            <span className="display gold-text text-5xl">{initials(m.name)}</span>
+          </span>
+        )}
+        {m.linkedin && (
+          <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center bg-ink/80 text-bone ring-1 ring-white/20 backdrop-blur transition-colors duration-500 group-hover:bg-gold group-hover:text-black" title="LinkedIn profile">
+            <LinkedInMark className="h-4 w-4" />
+          </span>
+        )}
+        <span className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
+      </div>
+      <div className="flex flex-1 flex-col border-t border-white/14 p-3.5 md:p-5">
+        <Name className={`display leading-[1.1] ${lead ? "text-[1rem] md:text-[1.15rem]" : "text-[0.9rem] md:text-[1.02rem]"}`}>{m.name}</Name>
+        <p className="label mt-2.5 !text-[0.66rem] leading-relaxed !tracking-[0.12em] text-gold md:!text-[0.72rem]">{m.role}</p>
+        {(m.experience || m.education) && (
+          <div className="mt-3.5 space-y-1.5 border-t border-white/10 pt-3.5">
+            {m.experience && <Fact label="Experience">{m.experience}</Fact>}
+            {m.education && <Fact label="Education">{m.education}</Fact>}
+          </div>
+        )}
+        {m.focus && <p className="mt-3 text-[0.82rem] leading-snug text-ash md:text-sm">{m.focus}</p>}
+        {m.linkedin && (
+          <span className="label mt-auto inline-flex items-center gap-2 pt-4 !text-[0.62rem] text-bone/80 transition-colors group-hover:text-gold">
+            <LinkedInMark className="h-3.5 w-3.5" /> View profile <Arrow className="h-3 w-4" />
+          </span>
+        )}
+      </div>
+    </>
+  );
+  const card = "bracket flex flex-1 flex-col bg-coal ring-1 ring-white/14 transition-shadow duration-500 group-hover:ring-gold/60";
   return (
     <Reveal as="li" delay={(i % 4) * 90} className="group relative flex flex-col">
       {drop && <span aria-hidden="true" className={`absolute -top-6 left-1/2 h-6 w-px lg:-top-8 lg:h-8 ${LINE} ${drop === "wide" ? "hidden lg:block" : ""}`} />}
-      <div className="bracket flex flex-1 flex-col bg-coal ring-1 ring-white/14 transition-shadow duration-500 group-hover:ring-gold/60">
-        <div className="relative aspect-[4/5] overflow-hidden">
-          {m.photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={m.photo}
-              alt={m.name}
-              loading="lazy"
-              className="h-full w-full object-cover object-[50%_20%] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] group-hover:scale-[1.05]"
-            />
-          ) : (
-            <span className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_30%_25%,rgba(246,217,138,0.22),rgba(212,164,55,0.06)_60%,transparent)]">
-              <span className="display gold-text text-5xl">{initials(m.name)}</span>
-            </span>
-          )}
-          <span className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-gold transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
-        </div>
-        <div className="flex flex-1 flex-col border-t border-white/14 p-3.5 md:p-5">
-          <Name className={`display leading-[1.1] ${lead ? "text-[0.95rem] md:text-[1.1rem]" : "text-[0.9rem] md:text-[1.02rem]"}`}>{m.name}</Name>
-          <p className="label mt-2.5 !text-[0.66rem] leading-relaxed !tracking-[0.12em] text-gold md:!text-[0.72rem]">{m.role}</p>
-          {m.focus && <p className="mt-2 text-[0.82rem] leading-snug text-ash md:text-sm">{m.focus}</p>}
-        </div>
-      </div>
+      {m.linkedin ? (
+        <a href={m.linkedin} target="_blank" rel="noopener noreferrer" className={card} aria-label={`${m.name}, ${m.role}: LinkedIn profile`}>
+          {body}
+        </a>
+      ) : (
+        <div className={card}>{body}</div>
+      )}
     </Reveal>
   );
 }

@@ -17,7 +17,7 @@ export default async function TeamPage() {
         crumbs={[{ label: "Company" }, { label: "Our Team" }]}
         label="Our team"
         lines={["The people", <span key="g" className="gold-text">behind the system</span>]}
-        intro="Every board, airframe and line of code on this site was designed by the people on this page."
+        intro="Every board, airframe and line of code on this site was designed by the people on this page. Click a person to open their LinkedIn profile."
       />
 
       {team.length > 0 && (

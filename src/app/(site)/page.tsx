@@ -1,17 +1,17 @@
 import { getSettings, list } from "@/server/store";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
-import { IncubatedStrip, TeamPreview, Vision } from "@/components/HomeSections";
+import { IncubatedStrip, Vision } from "@/components/HomeSections";
 import WhatWeBuild from "@/components/WhatWeBuild";
 import Social from "@/components/Social";
 import { CtaBand } from "@/components/PageHero";
 
 /**
- * The home page introduces the company: what it stands for, who is behind it
- * and where to go next. Product detail lives on the product pages.
+ * The home page introduces the company: what it builds, what it stands for and
+ * where to go next. Product detail lives on the product pages, the people on /team.
  */
 export default async function Home() {
-  const [settings, team, incubators, social] = await Promise.all([getSettings(), list("team"), list("incubators"), list("social")]);
+  const [settings, incubators, social] = await Promise.all([getSettings(), list("incubators"), list("social")]);
 
   return (
     <>
@@ -20,8 +20,7 @@ export default async function Home() {
       <WhatWeBuild index="01" />
       <Vision settings={settings} index="02" />
       <IncubatedStrip orgs={incubators} index="03" />
-      <TeamPreview team={team} index="04" />
-      <Social posts={social} index="05" />
+      <Social posts={social} index="04" />
       <CtaBand kicker="Work with us" text="For capability briefings, partnerships and procurement enquiries, talk to our team." />
     </>
   );

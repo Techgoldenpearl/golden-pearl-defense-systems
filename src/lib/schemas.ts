@@ -6,7 +6,24 @@
 
 export type Spec = { label: string; value: string };
 
-export type TeamMember = { id: string; name: string; role: string; group: string; focus: string; photo: string };
+export type TeamMember = {
+  id: string;
+  name: string;
+  role: string;
+  /** The level of the organisation chart this person sits on; see TEAM_GROUPS. */
+  group: string;
+  /** Years in the field, e.g. "3+ years". */
+  experience: string;
+  /** Degree and institution. */
+  education: string;
+  focus: string;
+  /** Public LinkedIn profile; the card on the team page opens it. */
+  linkedin: string;
+  photo: string;
+};
+
+/** The levels of the team chart, top of the company first. */
+export const TEAM_GROUPS = ["Founder", "Core team", "Engineering"];
 export type Job = { id: string; title: string; team: string; location: string; type: string; summary: string; posted: string; open: boolean };
 export type Org = { id: string; name: string; short: string; city: string; kind: string; url: string; logo: string; image: string; about: string };
 export type SocialPost = { id: string; network: string; url: string; caption: string };
@@ -110,15 +127,18 @@ export const COLLECTIONS = {
   team: {
     title: "Team",
     singular: "team member",
-    note: "Drag-free ordering: use the arrows. The site shows Leadership first, then Engineering; inside each level the order here is the order on the site.",
+    note: "The team page is an organisation chart: Founder on top, then the Core team, then Engineering. Inside each level the order here is the order on the site; use the arrows to move people.",
     titleKey: "name",
     subtitleKey: "role",
     imageKey: "photo",
     fields: [
       { key: "name", label: "Name", type: "text", required: true },
       { key: "role", label: "Role / post", type: "text", required: true },
-      { key: "group", label: "Group", type: "select", options: ["Leadership", "Engineering"], help: "Leadership is the top level of the team hierarchy. Engineering comes under it." },
-      { key: "focus", label: "One-line focus", type: "text" },
+      { key: "group", label: "Level in the chart", type: "select", options: TEAM_GROUPS, help: "Founder is the top level, Core team the second, Engineering the third." },
+      { key: "experience", label: "Experience", type: "text", help: "For example: 3+ years" },
+      { key: "education", label: "Education", type: "text", help: "Degree and institution, for example: B.Tech Aerospace Engineering, Centurion University, Bhubaneswar" },
+      { key: "focus", label: "One-line focus", type: "text", help: "What this person works on, in one line." },
+      { key: "linkedin", label: "LinkedIn profile", type: "url", help: "Clicking the person's card on the team page opens this. Leave empty for no link." },
       { key: "photo", label: "Photo", type: "image", help: "Portrait or square, at least 800 px wide, with the face in the upper half." },
     ],
   },
