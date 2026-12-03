@@ -34,6 +34,7 @@ const SEED_SETTINGS: Settings = {
   bestSellersText: "Bench tested and ready to ship.",
   bestSellersCta: "View more",
   favicon: "",
+  gaId: "",
 };
 
 const SEED_TEAM: TeamMember[] = [

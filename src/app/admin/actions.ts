@@ -7,7 +7,7 @@ import { endSession, passwordMatches, requireAdmin, startSession } from "@/serve
 import { collectionDef, getOrders, getPaymentKeys, getSettings, getSubmissions, list, newId, saveList, saveOrders, savePaymentKeys, saveSettings, saveSubmissions, type CollectionKey } from "@/server/store";
 import { checkRazorpayKeys, modeOf, validKeyId } from "@/server/payments";
 import { storeImage } from "@/server/storage";
-import { COLLECTIONS, SETTINGS_FIELDS, clean, slugify, type Order, type Settings, type StoreProduct } from "@/lib/schemas";
+import { COLLECTIONS, SETTINGS_FIELDS, clean, gaMeasurementId, slugify, type Order, type Settings, type StoreProduct } from "@/lib/schemas";
 
 /** Every page reads this content, so any change refreshes the whole site. */
 const refresh = () => revalidatePath("/", "layout");
@@ -90,6 +90,8 @@ export async function updateSettings(input: Record<string, unknown>) {
   const next = { ...(await getSettings()), ...clean(SETTINGS_FIELDS, input) } as Settings;
   next.whatsapp = next.whatsapp.replace(/\D/g, "");
   next.phone = next.phone.replace(/\D/g, "");
+  // The ID is written into a script tag on every page, so only the exact G- form is accepted.
+  next.gaId = gaMeasurementId(next.gaId);
   await saveSettings(next);
   refresh();
   return { ok: true as const };

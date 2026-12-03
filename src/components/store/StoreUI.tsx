@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { confirmPayment, placeOrder } from "@/app/(site)/actions";
 import { rupees, type StoreProduct } from "@/lib/schemas";
+import { trackAddToCart, trackBeginCheckout, trackPurchase, trackViewItem } from "@/lib/analytics";
 import { useCart } from "../SiteContext";
 import { Arrow, Reveal } from "../ui";
 import { Qty, type CartProduct } from "./CartDrawer";
@@ -20,6 +21,9 @@ declare global {
 }
 
 const stockLabel = (n: number) => (n <= 0 ? "Out of stock" : n <= 5 ? `Only ${n} left` : "In stock");
+
+/** What analytics needs to know about a product. */
+const tracked = (p: { slug: string; name: string; price: number }, qty: number) => ({ slug: p.slug, name: p.name, price: p.price, qty });
 
 /* ------------------------------------------------------------------ */
 /* Listing                                                             */
@@ -57,7 +61,16 @@ export function ProductCard({ p, delay = 0 }: { p: StoreProduct; delay?: number 
             <span className="display text-2xl text-bone">{rupees(p.price)}</span>
             {p.compareAt > p.price && <span className="ml-2 text-ash line-through">{rupees(p.compareAt)}</span>}
           </p>
-          <button type="button" disabled={out} onClick={() => cart.add(p.slug)} className="btn btn-gold !px-4 !py-3 disabled:cursor-not-allowed disabled:opacity-40" aria-label={`Add ${p.name} to cart`}>
+          <button
+            type="button"
+            disabled={out}
+            onClick={() => {
+              cart.add(p.slug);
+              trackAddToCart(tracked(p, 1));
+            }}
+            className="btn btn-gold !px-4 !py-3 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label={`Add ${p.name} to cart`}
+          >
             {out ? "Sold out" : "Add"}
           </button>
         </div>
@@ -150,6 +163,12 @@ export function BuyBox({ p }: { p: StoreProduct }) {
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const out = p.stock <= 0;
+  // The buy box only appears on the product's own page, so mounting it is the product being viewed.
+  useEffect(() => trackViewItem(tracked(p, 1)), [p]);
+  const add = () => {
+    cart.add(p.slug, qty);
+    trackAddToCart(tracked(p, qty));
+  };
   return (
     <div>
       <p className="flex flex-wrap items-baseline gap-3">
@@ -162,14 +181,14 @@ export function BuyBox({ p }: { p: StoreProduct }) {
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <Qty value={qty} max={Math.max(1, p.stock)} onChange={setQty} label="Quantity" />
-        <button type="button" disabled={out} onClick={() => cart.add(p.slug, qty)} className="btn btn-gold disabled:cursor-not-allowed disabled:opacity-40">
+        <button type="button" disabled={out} onClick={add} className="btn btn-gold disabled:cursor-not-allowed disabled:opacity-40">
           Add to cart <Arrow />
         </button>
         <button
           type="button"
           disabled={out}
           onClick={() => {
-            cart.add(p.slug, qty);
+            add();
             cart.setOpen(false);
             router.push("/store/checkout");
           }}
@@ -214,6 +233,8 @@ export function Checkout({ catalogue, shippingFlat, freeShippingOver, payment }:
     if (!online) return;
     setBusy(true);
     setError("");
+    const bought = rows.map((r) => tracked(r.product, r.line.qty));
+    trackBeginCheckout(bought);
     const fail = (msg: string) => {
       setError(msg);
       setBusy(false);
@@ -246,6 +267,7 @@ export function Checkout({ catalogue, shippingFlat, freeShippingOver, payment }:
         try {
           const v = await confirmPayment({ orderId: order.orderId, razorpayOrderId: r.razorpay_order_id, razorpayPaymentId: r.razorpay_payment_id, razorpaySignature: r.razorpay_signature });
           if ("error" in v && v.error) return fail(v.error);
+          trackPurchase(order.number, bought, shipping, order.amount);
           cart.clear();
           router.push(`/store/order/${order.orderId}`);
         } catch {

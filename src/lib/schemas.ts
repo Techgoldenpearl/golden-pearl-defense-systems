@@ -69,6 +69,8 @@ export type Settings = {
   bestSellersText: string;
   bestSellersCta: string;
   favicon: string;
+  /** Google Analytics measurement ID (G-XXXXXXX). Empty turns tracking off. */
+  gaId: string;
 };
 
 export type Customer = { name: string; phone: string; email: string; address: string; city: string; state: string; pincode: string; note: string };
@@ -235,7 +237,19 @@ export const SETTINGS_FIELDS: Field[] = [
   { key: "favicon", label: "Browser tab icon (favicon)", type: "image", help: "A square image, 512 × 512 px or larger, PNG with a transparent background. Used for the browser tab, phone home screens and search results. Clear it to go back to the shield. Browsers keep the old icon for a while; a hard refresh shows the new one." },
   { key: "shippingFlat", label: "Shipping charge (₹)", type: "number" },
   { key: "freeShippingOver", label: "Free shipping above (₹)", type: "number", help: "0 turns free shipping off." },
+  {
+    key: "gaId",
+    label: "Google Analytics measurement ID",
+    type: "text",
+    help: "Looks like G-XXXXXXXXXX: Google Analytics → Admin → Data streams → your web stream. Visits, pages and store purchases are then reported to Google Analytics and shown under Analytics here. Leave empty to turn tracking off.",
+  },
 ];
+
+/** A Google Analytics 4 measurement ID, upper-cased, or empty when the text is not one. */
+export const gaMeasurementId = (s: string) => {
+  const id = s.trim().toUpperCase();
+  return /^G-[A-Z0-9]{4,20}$/.test(id) ? id : "";
+};
 
 /** Keeps only the fields a form defines, coerced to the right type. Never trust what a browser sends. */
 export function clean(fields: Field[], input: Record<string, unknown>): Record<string, unknown> {

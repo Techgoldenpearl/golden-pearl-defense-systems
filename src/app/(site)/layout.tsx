@@ -5,6 +5,7 @@ import Preloader from "@/components/Preloader";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/store/CartDrawer";
+import Analytics from "@/components/Analytics";
 
 /** Chrome for the public site: preloader, navigation, cart and footer around every page. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main>{children}</main>
       <Footer settings={settings} />
       <CartDrawer catalogue={catalogue} />
+      <Analytics id={settings.gaId} />
     </SiteProvider>
   );
 }
