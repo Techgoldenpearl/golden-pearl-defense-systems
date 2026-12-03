@@ -37,7 +37,7 @@ const SEED_SETTINGS: Settings = {
 };
 
 const SEED_TEAM: TeamMember[] = [
-  // LinkedIn profiles are added from the admin panel.
+  // LinkedIn profiles as entered in the admin panel; change them there.
   {
     id: "t1",
     name: "Bharat Agrawal",
@@ -46,7 +46,7 @@ const SEED_TEAM: TeamMember[] = [
     experience: "15+ years",
     education: "B.E. Mechanical Engineering, 2010",
     focus: "",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/bharat-agrawal-mhow/",
     photo: "/media/cb4729b6-c81f-4ae9-9552-9f3dd8a28276.webp",
   },
   {
@@ -57,7 +57,7 @@ const SEED_TEAM: TeamMember[] = [
     experience: "10+ years",
     education: "B.Tech & M.Tech, Electronics & Communication",
     focus: "",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/vivek-kumar-41915bb9/",
     photo: "/media/a1704986-be01-4264-b620-73131818b218.webp",
   },
   {
@@ -68,7 +68,7 @@ const SEED_TEAM: TeamMember[] = [
     experience: "3+ years",
     education: "B.Tech Aerospace Engineering, Centurion University of Technology & Management, Bhubaneswar",
     focus: "",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/prithwijit-bose/",
     photo: "/media/236bf1cd-45dd-4bdc-8d6d-7ff8e91f9384.webp",
   },
   {
@@ -79,29 +79,29 @@ const SEED_TEAM: TeamMember[] = [
     experience: "2+ years",
     education: "BCA, ITM University, Gwalior",
     focus: "",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/pankaj-patidar-519a0930a/",
     photo: "/media/8a04a193-ac8d-455a-b75b-d93e2615522d.webp",
   },
   {
     id: "t5",
     name: "Jayesh Patel",
     role: "Electronics Engineer",
-    group: "Engineering",
+    group: "Core team",
     experience: "1+ year",
     education: "B.Tech Electronics & Communication, SVVV Indore",
     focus: "",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/jayesh045/",
     photo: "/media/4bac0a74-98c1-4071-a343-7a589fbc4a1f.webp",
   },
   {
     id: "t6",
     name: "Anik Rathore",
     role: "Electronics Engineer",
-    group: "Engineering",
+    group: "Core team",
     experience: "1+ year",
     education: "B.Tech Electronics & Communication, SVVV Indore",
     focus: "",
-    linkedin: "",
+    linkedin: "https://www.linkedin.com/in/anik-rathore/",
     photo: "/media/7bb2a8ed-51ab-4b32-90da-85cf55831879.webp",
   },
 ];

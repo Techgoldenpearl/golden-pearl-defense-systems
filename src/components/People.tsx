@@ -112,7 +112,7 @@ export function TeamHierarchy({ team, level = 2 }: { team: TeamMember[]; level?:
     <div>
       {tiers.map((tier, t) => {
         const n = tier.members.length;
-        const wide = Math.min(n, 4); // columns on desktop
+        const wide = n === 5 ? 5 : Math.min(n, 4); // columns on desktop: five people share one row rather than leaving one below
         const narrow = Math.min(n, 2); // columns on phones and tablets
         // The rail runs from the middle of the first card to the middle of the last one on the row.
         const inset = (cols: number, gapRem: number) => `calc((100% - ${(cols - 1) * gapRem}rem) / ${2 * cols})`;
@@ -128,7 +128,7 @@ export function TeamHierarchy({ team, level = 2 }: { team: TeamMember[]; level?:
             </div>
             <div
               className="relative mx-auto w-full max-w-[calc(var(--narrow)*16rem)] pt-6 lg:max-w-[calc(var(--wide)*var(--unit))] lg:pt-8"
-              style={{ "--narrow": narrow, "--wide": wide, "--unit": t === 0 ? "18.5rem" : "17rem" } as CSSProperties}
+              style={{ "--narrow": narrow, "--wide": wide, "--unit": t === 0 ? "18.5rem" : wide === 5 ? "16rem" : "17rem" } as CSSProperties}
             >
               {narrow > 1 && <span aria-hidden="true" className={`absolute top-0 h-px lg:hidden ${LINE}`} style={{ left: inset(narrow, 0.75), right: inset(narrow, 0.75) }} />}
               {wide > 1 && <span aria-hidden="true" className={`absolute top-0 hidden h-px lg:block ${LINE}`} style={{ left: inset(wide, 1.5), right: inset(wide, 1.5) }} />}
