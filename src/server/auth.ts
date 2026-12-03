@@ -1,6 +1,6 @@
 /**
- * Admin sign-in. One password, set in the ADMIN_PASSWORD environment variable.
- * A signed, http-only cookie keeps the session for eight hours.
+ * Admin sign-in. One username and one password, set in the ADMIN_USERNAME and ADMIN_PASSWORD environment
+ * variables. A signed, http-only cookie keeps the session for eight hours.
  */
 
 import { createHmac, timingSafeEqual } from "crypto";
@@ -18,12 +18,17 @@ const same = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
-/** True when a password has been configured at all. Without one the panel stays locked. */
-export const adminConfigured = () => Boolean(process.env.ADMIN_PASSWORD);
+/** True when both a username and a password have been configured. Without them the panel stays locked. */
+export const adminConfigured = () => Boolean(process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD);
 
-export function passwordMatches(candidate: string) {
-  const real = process.env.ADMIN_PASSWORD;
-  return Boolean(real) && same(candidate, real as string);
+/** Both must match. Each is compared in constant time, and both are always compared, so a wrong username costs the same as a wrong password. */
+export function credentialsMatch(username: string, password: string) {
+  const user = process.env.ADMIN_USERNAME;
+  const pass = process.env.ADMIN_PASSWORD;
+  if (!user || !pass) return false;
+  const userOk = same(username.trim(), user);
+  const passOk = same(password, pass);
+  return userOk && passOk;
 }
 
 export async function startSession() {

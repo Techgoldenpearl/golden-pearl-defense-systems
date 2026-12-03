@@ -31,7 +31,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </div>
         <nav aria-label="Period" className="flex gap-1 rounded-sm border border-white/20 p-1">
           {RANGES.map((d) => (
-            <Link key={d} href={`/admin/analytics?days=${d}`} className={`rounded-sm px-3 py-1.5 text-sm ${d === days ? "bg-gold font-semibold text-black" : "text-bone/80 hover:text-gold"}`}>
+            <Link key={d} href={`/defense/analytics?days=${d}`} className={`rounded-sm px-3 py-1.5 text-sm ${d === days ? "bg-gold font-semibold text-black" : "text-bone/80 hover:text-gold"}`}>
               Last {d} days
             </Link>
           ))}
@@ -43,7 +43,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       {!settings.gaId && (
         <Notice tone="amber">
           Tracking is off: no Google Analytics measurement ID is saved.{" "}
-          <Link href="/admin/settings" className="font-semibold underline hover:text-white">
+          <Link href="/defense/settings" className="font-semibold underline hover:text-white">
             Add it in Settings
           </Link>{" "}
           and visits start being counted from then on.

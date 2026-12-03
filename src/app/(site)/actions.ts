@@ -31,7 +31,7 @@ export async function submitForm(input: FormInput) {
   const kind = input.kind === "application" ? "application" : "enquiry";
   const record: Submission = { id: newId(), kind, at: new Date().toISOString(), name, phone, email, fields, read: false };
   await saveSubmissions([record, ...(await getSubmissions())].slice(0, 2000));
-  revalidatePath("/admin", "layout");
+  revalidatePath("/defense", "layout");
 
   const settings = await getSettings();
   const message = waMessage(kind === "application" ? "New job application" : "New website enquiry", [{ label: "Name", value: name }, { label: "Phone", value: phone }, { label: "Email", value: email }, ...fields], "Sent from goldenpearldefensesystems.com");
@@ -109,7 +109,7 @@ export async function placeOrder(cart: { slug: string; qty: number }[], customer
     return { error: "The payment gateway could not be reached. Please try again in a moment." };
   }
   await saveOrders([order, ...(await getOrders())]);
-  revalidatePath("/admin", "layout");
+  revalidatePath("/defense", "layout");
   return {
     ok: true as const,
     orderId: order.id,

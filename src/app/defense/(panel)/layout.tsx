@@ -11,32 +11,32 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 export const dynamic = "force-dynamic";
 
 const LINKS = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/inbox", label: "Inbox" },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/analytics", label: "Analytics" },
-  { href: "/admin/store", label: "Store products" },
-  { href: "/admin/banners", label: "Store banners" },
-  { href: "/admin/team", label: "Team" },
-  { href: "/admin/jobs", label: "Careers" },
-  { href: "/admin/incubators", label: "Incubated at" },
-  { href: "/admin/partners", label: "Partners" },
-  { href: "/admin/social", label: "Social posts" },
-  { href: "/admin/settings", label: "Settings" },
+  { href: "/defense", label: "Overview" },
+  { href: "/defense/inbox", label: "Inbox" },
+  { href: "/defense/orders", label: "Orders" },
+  { href: "/defense/analytics", label: "Analytics" },
+  { href: "/defense/store", label: "Store products" },
+  { href: "/defense/banners", label: "Store banners" },
+  { href: "/defense/team", label: "Team" },
+  { href: "/defense/jobs", label: "Careers" },
+  { href: "/defense/incubators", label: "Incubated at" },
+  { href: "/defense/partners", label: "Partners" },
+  { href: "/defense/social", label: "Social posts" },
+  { href: "/defense/settings", label: "Settings" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  if (!(await isAdmin())) redirect("/admin/login");
+  if (!(await isAdmin())) redirect("/defense/login");
   const [orders, inbox, payment] = await Promise.all([getOrders(), getSubmissions(), paymentStatus()]);
   const badge: Record<string, number> = {
-    "/admin/inbox": inbox.filter((s) => !s.read).length,
-    "/admin/orders": orders.filter((o) => o.status === "paid" || o.status === "whatsapp").length,
+    "/defense/inbox": inbox.filter((s) => !s.read).length,
+    "/defense/orders": orders.filter((o) => o.status === "paid" || o.status === "whatsapp").length,
   };
 
   return (
     <div className="dark-zone min-h-screen bg-ink text-bone lg:grid lg:grid-cols-[16rem_1fr]">
       <aside className="border-b border-white/15 bg-coal p-5 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
-        <Link href="/admin" className="flex items-center gap-3">
+        <Link href="/defense" className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-mark.png" alt="" className="h-10 w-auto" />
           <span className="leading-tight">
@@ -67,7 +67,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         {!payment.ready && (
           <p className="mb-8 rounded-sm border border-amber-400/50 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
             Online payment is not connected, so the store cannot take orders yet.{" "}
-            <Link href="/admin/settings#payment" className="font-semibold underline hover:text-white">
+            <Link href="/defense/settings#payment" className="font-semibold underline hover:text-white">
               Add your Razorpay keys in Settings
             </Link>
             .
@@ -76,7 +76,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         {payment.ready && payment.mode === "test" && (
           <p className="mb-8 rounded-sm border border-white/20 bg-white/[0.04] px-4 py-3 text-sm text-white/75">
             Razorpay is in <span className="font-semibold text-amber-300">test mode</span>: checkout works but no real money moves.{" "}
-            <Link href="/admin/settings#payment" className="underline hover:text-white">
+            <Link href="/defense/settings#payment" className="underline hover:text-white">
               Switch to live keys
             </Link>{" "}
             before selling.

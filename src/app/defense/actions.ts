@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
-import { endSession, passwordMatches, requireAdmin, startSession } from "@/server/auth";
+import { credentialsMatch, endSession, requireAdmin, startSession } from "@/server/auth";
 import { collectionDef, getOrders, getPaymentKeys, getSettings, getSubmissions, list, newId, saveList, saveOrders, savePaymentKeys, saveSettings, saveSubmissions, type CollectionKey } from "@/server/store";
 import { checkRazorpayKeys, modeOf, validKeyId } from "@/server/payments";
 import { storeImage } from "@/server/storage";
@@ -19,16 +19,16 @@ const isCollection = (name: string): name is CollectionKey => Object.prototype.h
 /* ------------------------------------------------------------------ */
 
 export async function login(_prev: { error: string } | null, form: FormData) {
-  // Slow every attempt a little so the password cannot be guessed quickly.
+  // Slow every attempt a little so the credentials cannot be guessed quickly.
   await new Promise((r) => setTimeout(r, 400));
-  if (!passwordMatches(String(form.get("password") ?? ""))) return { error: "That password is not correct." };
+  if (!credentialsMatch(String(form.get("username") ?? ""), String(form.get("password") ?? ""))) return { error: "That username or password is not correct." };
   await startSession();
-  redirect("/admin");
+  redirect("/defense");
 }
 
 export async function logout() {
   await endSession();
-  redirect("/admin/login");
+  redirect("/defense/login");
 }
 
 /* ------------------------------------------------------------------ */
@@ -171,7 +171,7 @@ export async function setOrderStatus(id: string, status: string) {
   if (!order) return;
   order.status = status as Order["status"];
   await saveOrders(orders);
-  revalidatePath("/admin", "layout");
+  revalidatePath("/defense", "layout");
 }
 
 export async function markSubmission(id: string, read: boolean) {
@@ -181,11 +181,11 @@ export async function markSubmission(id: string, read: boolean) {
   if (!s) return;
   s.read = read;
   await saveSubmissions(all);
-  revalidatePath("/admin", "layout");
+  revalidatePath("/defense", "layout");
 }
 
 export async function deleteSubmission(id: string) {
   await requireAdmin();
   await saveSubmissions((await getSubmissions()).filter((s) => s.id !== id));
-  revalidatePath("/admin", "layout");
+  revalidatePath("/defense", "layout");
 }

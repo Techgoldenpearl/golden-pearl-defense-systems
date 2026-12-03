@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteSubmission, login, markSubmission, removePaymentKeysAction, savePaymentKeysAction, setOrderStatus, updateSettings } from "@/app/admin/actions";
+import { deleteSubmission, login, markSubmission, removePaymentKeysAction, savePaymentKeysAction, setOrderStatus, updateSettings } from "@/app/defense/actions";
 import { SETTINGS_FIELDS, rupees, type Order, type Settings, type Submission } from "@/lib/schemas";
 import { waLink } from "@/lib/whatsapp";
 import { FieldInput, btnDanger, btnGhost, btnGold, inputCls } from "./Fields";
@@ -14,10 +14,16 @@ export function LoginForm() {
   return (
     <form action={action} className="w-full max-w-sm space-y-5">
       <div>
-        <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-bone">
-          Admin password
+        <label htmlFor="username" className="mb-1.5 block text-sm font-semibold text-bone">
+          Username
         </label>
-        <input id="password" name="password" type="password" required autoFocus autoComplete="current-password" className={inputCls} />
+        <input id="username" name="username" type="text" required autoFocus autoComplete="username" autoCapitalize="none" spellCheck={false} className={inputCls} />
+      </div>
+      <div>
+        <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-bone">
+          Password
+        </label>
+        <input id="password" name="password" type="password" required autoComplete="current-password" className={inputCls} />
       </div>
       {state?.error && <p className="rounded-sm border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm text-red-200">{state.error}</p>}
       <button type="submit" className={`${btnGold} w-full`} disabled={pending}>

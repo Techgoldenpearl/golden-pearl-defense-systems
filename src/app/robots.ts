@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
 
-/** Crawlers may read the whole public site; the admin panel, checkout and order receipts are private. */
+/**
+ * Crawlers may read the whole public site; checkout and order receipts are private. The admin panel is not
+ * listed here on purpose (robots.txt is public and would give its address away): its pages carry noindex.
+ */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/store/checkout", "/store/order/"],
+      disallow: ["/store/checkout", "/store/order/"],
     },
     sitemap: "https://goldenpearldefensesystems.com/sitemap.xml",
   };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { uploadImage } from "@/app/admin/actions";
+import { uploadImage } from "@/app/defense/actions";
 import type { Field, Spec } from "@/lib/schemas";
 
 export const inputCls = "w-full rounded-sm border border-white/20 bg-black/40 px-3 py-2.5 text-[0.95rem] text-bone placeholder:text-white/35 focus:border-gold focus:outline-none";

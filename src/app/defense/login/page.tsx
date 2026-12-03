@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/admin/Panels";
 export const metadata: Metadata = { title: "Admin sign-in", robots: { index: false, follow: false } };
 
 export default async function LoginPage() {
-  if (await isAdmin()) redirect("/admin");
+  if (await isAdmin()) redirect("/defense");
   return (
     <main className="dark-zone grid-bg flex min-h-screen flex-col items-center justify-center bg-ink px-6">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -17,7 +17,8 @@ export default async function LoginPage() {
         <LoginForm />
       ) : (
         <p className="max-w-md rounded-sm border border-amber-400/50 bg-amber-400/10 p-5 text-amber-100">
-          No admin password is set. Add <code className="font-mono">ADMIN_PASSWORD=your-password</code> to the <code className="font-mono">.env.local</code> file and restart the site.
+          The admin sign-in is not set up: both <code className="font-mono">ADMIN_USERNAME</code> and <code className="font-mono">ADMIN_PASSWORD</code> must be set. On Vercel, add them under the project&apos;s Environment Variables and redeploy;
+          locally, put them in <code className="font-mono">.env.local</code> and restart the site.
         </p>
       )}
     </main>

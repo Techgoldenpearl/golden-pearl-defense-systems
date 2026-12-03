@@ -9,14 +9,14 @@ export default async function AdminHome() {
   const [orders, inbox, store, banners, team, jobs, social, settings] = await Promise.all([getOrders(), getSubmissions(), list("store"), list("banners"), list("team"), list("jobs"), list("social"), getSettings()]);
   const paid = orders.filter((o) => ["paid", "shipped", "delivered"].includes(o.status));
   const cards = [
-    { href: "/admin/inbox", label: "Unread messages", value: inbox.filter((s) => !s.read).length, sub: `${inbox.length} in total` },
-    { href: "/admin/orders", label: "Orders to handle", value: orders.filter((o) => o.status === "paid" || o.status === "whatsapp").length, sub: `${orders.length} in total` },
-    { href: "/admin/orders", label: "Paid sales", value: rupees(paid.reduce((n, o) => n + o.total, 0)), sub: `${paid.length} paid orders` },
-    { href: "/admin/store", label: "Store products", value: store.filter((p) => p.published).length, sub: `${store.filter((p) => p.stock <= 0).length} out of stock` },
-    { href: "/admin/banners", label: "Store banners", value: banners.filter((b) => b.published).length, sub: `${store.filter((p) => p.bestSeller).length} best sellers marked` },
-    { href: "/admin/team", label: "Team members", value: team.length, sub: `${team.filter((m) => !m.photo).length} without a photo` },
-    { href: "/admin/jobs", label: "Open positions", value: jobs.filter((j) => j.open).length, sub: `${jobs.length} postings` },
-    { href: "/admin/social", label: "Social posts shown", value: social.length, sub: "Instagram and LinkedIn" },
+    { href: "/defense/inbox", label: "Unread messages", value: inbox.filter((s) => !s.read).length, sub: `${inbox.length} in total` },
+    { href: "/defense/orders", label: "Orders to handle", value: orders.filter((o) => o.status === "paid" || o.status === "whatsapp").length, sub: `${orders.length} in total` },
+    { href: "/defense/orders", label: "Paid sales", value: rupees(paid.reduce((n, o) => n + o.total, 0)), sub: `${paid.length} paid orders` },
+    { href: "/defense/store", label: "Store products", value: store.filter((p) => p.published).length, sub: `${store.filter((p) => p.stock <= 0).length} out of stock` },
+    { href: "/defense/banners", label: "Store banners", value: banners.filter((b) => b.published).length, sub: `${store.filter((p) => p.bestSeller).length} best sellers marked` },
+    { href: "/defense/team", label: "Team members", value: team.length, sub: `${team.filter((m) => !m.photo).length} without a photo` },
+    { href: "/defense/jobs", label: "Open positions", value: jobs.filter((j) => j.open).length, sub: `${jobs.length} postings` },
+    { href: "/defense/social", label: "Social posts shown", value: social.length, sub: "Instagram and LinkedIn" },
   ];
 
   // Google Analytics, when the panel can read it. A failure here must never take the Overview down.
@@ -56,7 +56,7 @@ function Visitors({ glance, error, tracking }: { glance: Glance | null; error: s
   const head = (
     <div className="flex flex-wrap items-baseline justify-between gap-3">
       <h2 className="text-xl font-bold">Visitors</h2>
-      <Link href="/admin/analytics" className="text-sm font-semibold text-gold hover:underline">
+      <Link href="/defense/analytics" className="text-sm font-semibold text-gold hover:underline">
         Full analytics →
       </Link>
     </div>
@@ -66,7 +66,7 @@ function Visitors({ glance, error, tracking }: { glance: Glance | null; error: s
     return (
       <section className="mt-10">
         {head}
-        <Link href="/admin/analytics" className="mt-4 block border border-dashed border-white/25 p-6 transition-colors hover:border-gold">
+        <Link href="/defense/analytics" className="mt-4 block border border-dashed border-white/25 p-6 transition-colors hover:border-gold">
           {error ? (
             <p className="text-sm text-red-200">{error}</p>
           ) : (
@@ -91,7 +91,7 @@ function Visitors({ glance, error, tracking }: { glance: Glance | null; error: s
       {head}
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map((t) => (
-          <Link key={t.label} href="/admin/analytics" className="border border-white/15 bg-white/[0.03] p-6 transition-colors hover:border-gold">
+          <Link key={t.label} href="/defense/analytics" className="border border-white/15 bg-white/[0.03] p-6 transition-colors hover:border-gold">
             <p className="flex items-center gap-2 text-sm text-white/65">
               {t.live && <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" aria-hidden="true" />}
               {t.label}

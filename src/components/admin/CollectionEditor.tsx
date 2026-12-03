@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteItem, moveItem, saveItem } from "@/app/admin/actions";
+import { deleteItem, moveItem, saveItem } from "@/app/defense/actions";
 import type { CollectionDef } from "@/lib/schemas";
 import { FieldInput, btnDanger, btnGhost, btnGold } from "./Fields";
 
