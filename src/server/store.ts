@@ -104,17 +104,6 @@ const SEED_TEAM: TeamMember[] = [
     linkedin: "",
     photo: "/media/7bb2a8ed-51ab-4b32-90da-85cf55831879.webp",
   },
-  {
-    id: "t7",
-    name: "Piyush Kaushal",
-    role: "Intern, Electronics",
-    group: "Engineering",
-    experience: "",
-    education: "B.Tech, SD Bansal College, Indore",
-    focus: "Electronics.",
-    linkedin: "",
-    photo: "",
-  },
 ];
 
 /** The incubators, as named by the company. Logos, links and descriptions are added from Admin → Incubators. */
