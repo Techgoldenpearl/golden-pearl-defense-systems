@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { categories, company, companyLinks, productHref, productsOf, softwareProjects } from "@/data/site";
 import { useReady } from "@/lib/ready";
 import { useCart, useSettings } from "./SiteContext";
-import ThemeToggle from "./ThemeToggle";
 import { Arrow } from "./ui";
 
 type Menu = "products" | "company" | null;
@@ -141,7 +140,6 @@ export default function Nav() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <ThemeToggle />
             <button type="button" onClick={() => cart.setOpen(true)} className="relative flex h-11 w-11 items-center justify-center text-bone transition-colors hover:text-gold" aria-label={`Open cart, ${cart.count} ${cart.count === 1 ? "item" : "items"}`}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M3 4h2.5l2.2 11h10.6L20.5 7H7" />

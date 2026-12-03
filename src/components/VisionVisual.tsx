@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 
 // The WebGL scene must only load in the browser.
-// VisionGlobe is the wireframe globe with India on it; VisionMap (same folder) is the flat close-up map, kept as an alternative.
 const VisionGlobe = dynamic(() => import("@/three/VisionGlobe"), { ssr: false });
 
 /** The globe beside the vision statement, with a small key so the picture explains itself. */

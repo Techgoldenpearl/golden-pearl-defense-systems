@@ -8,13 +8,12 @@ import type { Line2 } from "three-stdlib";
 import outline from "@/data/india-outline.json";
 import states from "@/data/india-states.json";
 import { useInView } from "@/lib/useInView";
-import { useTheme, type Theme } from "@/lib/useTheme";
 
 /**
  * The vision in one picture: a wireframe globe turned to India, the country drawn on it from real imagery, a
  * protective dome over it, inbound tracks from the west and the north-east that are met on the dome by our
  * interceptors, and a satellite in orbit. Drag turns the globe, moving the pointer tilts it, and a click or tap
- * scrambles a fresh wave. Drawn on a transparent canvas so it sits on whichever theme the page is using.
+ * scrambles a fresh wave. Drawn on a transparent canvas, so the page shows through around it.
  *
  * The map of India (the images are pre-built and live in /public/images/map):
  *  - world-land.png: a land mask of the whole world (Natural Earth, land only, no borders) for the faint continents.
@@ -74,10 +73,7 @@ const LAUNCH = 0.34; // when in the cycle the interceptor leaves the ground
 /** Pointer control shared between the canvas wrapper (which gets the events) and the scene (which moves). */
 type Control = { active: boolean; yaw: number; pitch: number; vYaw: number; vPitch: number; moved: number; lastX: number; lastY: number; scrambleAt: number; releasedAt: number };
 
-const PALETTE: Record<Theme, { line: string; bright: string; threat: string; page: string; lineOpacity: number }> = {
-  dark: { line: "#d4a437", bright: "#ffd76a", threat: "#ff4530", page: "#070708", lineOpacity: 0.34 },
-  light: { line: "#8a640c", bright: "#6b4e09", threat: "#d92c12", page: "#f6f4ee", lineOpacity: 0.42 },
-};
+const COLORS = { line: "#d4a437", bright: "#ffd76a", threat: "#ff4530", page: "#070708", lineOpacity: 0.34 };
 
 /** The ground: the satellite picture, lit by a low sun from the north-west, under slow cloud shadows. */
 const landMaterial = () =>
@@ -139,8 +135,8 @@ const tangent = new THREE.Vector3();
 /** Turns a flat ring or disc so that it lies on the globe at `p`. */
 const flatAt = (p: THREE.Vector3) => new THREE.Quaternion().setFromUnitVectors(OUT, p.clone().normalize());
 
-function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
-  const c = PALETTE[theme];
+function Scene({ ctl }: { ctl: RefObject<Control> }) {
+  const c = COLORS;
   const spin = useRef<THREE.Group>(null);
   const view = useRef({ x: 0, y: 0 });
   // When each track last launched; a scramble resets them all a moment apart
@@ -274,7 +270,7 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
     [],
   );
 
-  // Re-colour for the active theme.
+  // Colour the materials once the textures are in.
   useEffect(() => {
     mats.grid.color.set(c.line);
     mats.grid.opacity = c.lineOpacity;
@@ -285,7 +281,7 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
     mats.air.uniforms.uColor.value.set(c.bright);
     mats.world.uniforms.uMask.value = worldLand;
     mats.world.uniforms.uColor.value.set(c.line);
-    mats.world.uniforms.uStrength.value = theme === "dark" ? 0.13 : 0.22;
+    mats.world.uniforms.uStrength.value = 0.13;
     mats.gold.color.set(MAP_GOLD);
     mats.goldGlow.color.set(MAP_GOLD);
     mats.red.color.set(c.threat);
@@ -298,7 +294,7 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
       t.threat.mat.uniforms.uColor.value.set(c.threat);
       t.interceptor.mat.uniforms.uColor.value.set(MAP_GOLD);
     });
-  }, [c, mats, built, terrain, normal, worldLand, theme]);
+  }, [c, mats, built, terrain, normal, worldLand]);
 
   useEffect(
     () => () => {
@@ -585,7 +581,6 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
 }
 
 export default function VisionGlobe() {
-  const theme = useTheme();
   const [ref, inView] = useInView<HTMLDivElement>({ margin: "150px" });
   const ctl = useRef<Control>({ active: false, yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, moved: 0, lastX: 0, lastY: 0, scrambleAt: -1, releasedAt: 0 });
   const [grabbing, setGrabbing] = useState(false);
@@ -629,7 +624,7 @@ export default function VisionGlobe() {
       title="Drag to turn the globe. Click to scramble the interceptors."
     >
       <Canvas dpr={[1, 2]} frameloop={inView ? "always" : "never"} flat camera={{ position: [0, 0, 6.5], fov: 36 }} gl={{ alpha: true, antialias: true }}>
-        <Scene theme={theme} ctl={ctl} />
+        <Scene ctl={ctl} />
       </Canvas>
     </div>
   );
