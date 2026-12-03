@@ -5,8 +5,10 @@
  *   uploaded images in /data/uploads, served by /media/[name].
  * - On Vercel (serverless, read-only disk): the JSON in Upstash Redis and the
  *   images in Vercel Blob. Both come from the Vercel marketplace and set their
- *   own environment variables: KV_REST_API_URL + KV_REST_API_TOKEN (Redis) and
- *   BLOB_READ_WRITE_TOKEN (Blob). With those set, nothing else changes.
+ *   own environment variables: KV_REST_API_URL + KV_REST_API_TOKEN (Redis) and,
+ *   for Blob, either BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID (newer stores
+ *   connect with Vercel's OIDC token, which the SDK picks up by itself).
+ *   With those set, nothing else changes.
  *
  * Images that ship with the site (seed product renders, banners, the team's
  * photos) live in /public/media, so they deploy with the code everywhere.
@@ -26,6 +28,8 @@ const redis = () => {
 };
 /** A host whose disk does not keep what we write: never fall back to files there. */
 const serverless = () => Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+/** A Vercel Blob store is connected: by read-write token, or by store id with the OIDC token Vercel provides. */
+const blob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
 /** One command against the Upstash REST API. Left uncached, so a static page reads fresh data when it is revalidated. */
 async function command<T>(args: string[]): Promise<T> {
@@ -75,12 +79,12 @@ export async function writeDoc<T>(name: string, value: T): Promise<void> {
 
 /** Saves an uploaded image and returns the URL to show it from. */
 export async function storeImage(name: string, data: Buffer, contentType: string): Promise<string> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (blob()) {
     const { put } = await import("@vercel/blob");
-    const blob = await put(`uploads/${name}`, data, { access: "public", contentType, addRandomSuffix: false, cacheControlMaxAge: 31536000 });
-    return blob.url;
+    const stored = await put(`uploads/${name}`, data, { access: "public", contentType, addRandomSuffix: false, cacheControlMaxAge: 31536000 });
+    return stored.url;
   }
-  if (serverless()) throw new Error("Image storage is not set up on this host: connect a Vercel Blob store (BLOB_READ_WRITE_TOKEN).");
+  if (serverless()) throw new Error("Image storage is not set up on this host: connect a Vercel Blob store (BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID).");
   await fs.mkdir(UPLOADS, { recursive: true });
   await fs.writeFile(path.join(UPLOADS, name), data);
   return `/media/${name}`;
