@@ -37,19 +37,21 @@
 html[data-theme="light"] {
   --color-ink: #f6f4ee;
   --color-coal: #ece9e1;
-  --gold-rgb: 138, 100, 12;
+  /* Washes and hairlines use a warmer, brighter gold than the text, so faint tints read as gold rather than brown. */
+  --gold-rgb: 196, 146, 32;
   --coal-rgb: 236, 233, 225;
   --color-panel: #ffffff;
   --color-bone: #15161a;
   --color-ash: #4f4d48;
   --color-gold: #8a640c;
   --color-gold-hi: #6b4e09;
-  --color-gold-lo: #b88a1e;
+  --color-gold-lo: #c4921f;
   --color-threat: #b8301a;
   /* "white" utilities are hairlines and washes over the page, so on a light page they turn dark. */
   --color-white: #000000;
   --tint: 0, 0, 0;
-  --gold-gradient: linear-gradient(100deg, #8a640c 0%, #a87a12 45%, #6b4e09 100%);
+  /* Display text: a real sheen, from bright antique gold through the text gold and back. */
+  --gold-gradient: linear-gradient(100deg, #c4921f 0%, #8f680c 38%, #6b4e09 68%, #b8871c 100%);
   --placeholder: #77746d;
   --scrollbar: #b9b5ab;
   color-scheme: light;
