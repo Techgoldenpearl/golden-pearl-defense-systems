@@ -12,11 +12,6 @@ export type TeamMember = {
   role: string;
   /** The level of the organisation chart this person sits on; see TEAM_GROUPS. */
   group: string;
-  /** Years in the field, e.g. "3+ years". */
-  experience: string;
-  /** Degree and institution. */
-  education: string;
-  focus: string;
   /** Public LinkedIn profile; the card on the team page opens it. */
   linkedin: string;
   photo: string;
@@ -137,9 +132,6 @@ export const COLLECTIONS = {
       { key: "name", label: "Name", type: "text", required: true },
       { key: "role", label: "Role / post", type: "text", required: true },
       { key: "group", label: "Level in the chart", type: "select", options: TEAM_GROUPS, help: "Founder is the top level, Core team the second, Engineering the third." },
-      { key: "experience", label: "Experience", type: "text", help: "For example: 3+ years" },
-      { key: "education", label: "Education", type: "text", help: "Degree and institution, for example: B.Tech Aerospace Engineering, Centurion University, Bhubaneswar" },
-      { key: "focus", label: "One-line focus", type: "text", help: "What this person works on, in one line." },
       { key: "linkedin", label: "LinkedIn profile", type: "url", help: "Clicking the person's card on the team page opens this. Leave empty for no link." },
       { key: "photo", label: "Photo", type: "image", help: "Portrait or square, at least 800 px wide, with the face in the upper half." },
     ],

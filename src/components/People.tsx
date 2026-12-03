@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { TEAM_GROUPS, type Org, type TeamMember } from "@/lib/schemas";
 import { Arrow, Reveal } from "./ui";
@@ -29,19 +29,9 @@ function LinkedInMark({ className = "" }: { className?: string }) {
   );
 }
 
-/** A line of the card's facts: a short label and the value. */
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <p className="flex gap-3 text-[0.8rem] leading-snug md:text-[0.85rem]">
-      <span className="label w-[4.6rem] shrink-0 !text-[0.6rem] !tracking-[0.14em] text-ash/80 md:!text-[0.62rem]">{label}</span>
-      <span className="text-bone/90">{children}</span>
-    </p>
-  );
-}
-
 /**
- * A person in the chart: portrait photo (or initials when none is uploaded), then name, post, experience, education and
- * focus. With a LinkedIn profile the whole card is a link to it and carries the mark in the corner.
+ * A person in the chart: portrait photo (or initials when none is uploaded), name and post. With a LinkedIn
+ * profile the whole card is a link to it and carries the mark in the corner.
  * `drop` draws the short line from the rail above down to this card: "all" at every width, "wide" on desktop only.
  */
 export function PersonCard({ m, i, lead = false, drop, nameAs: Name = "h3" }: { m: TeamMember; i: number; lead?: boolean; drop?: "all" | "wide"; nameAs?: "h3" | "h4" }) {
@@ -73,13 +63,6 @@ export function PersonCard({ m, i, lead = false, drop, nameAs: Name = "h3" }: { 
       <div className="flex flex-1 flex-col border-t border-white/14 p-3.5 md:p-5">
         <Name className={`display leading-[1.1] ${lead ? "text-[1rem] md:text-[1.15rem]" : "text-[0.9rem] md:text-[1.02rem]"}`}>{m.name}</Name>
         <p className="label mt-2.5 !text-[0.66rem] leading-relaxed !tracking-[0.12em] text-gold md:!text-[0.72rem]">{m.role}</p>
-        {(m.experience || m.education) && (
-          <div className="mt-3.5 space-y-1.5 border-t border-white/10 pt-3.5">
-            {m.experience && <Fact label="Experience">{m.experience}</Fact>}
-            {m.education && <Fact label="Education">{m.education}</Fact>}
-          </div>
-        )}
-        {m.focus && <p className="mt-3 text-[0.82rem] leading-snug text-ash md:text-sm">{m.focus}</p>}
         {m.linkedin && (
           <span className="label mt-auto inline-flex items-center gap-2 pt-4 !text-[0.62rem] text-bone/80 transition-colors group-hover:text-gold">
             <LinkedInMark className="h-3.5 w-3.5" /> View profile <Arrow className="h-3 w-4" />
