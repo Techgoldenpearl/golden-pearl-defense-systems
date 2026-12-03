@@ -70,7 +70,7 @@ const SEED_TEAM: TeamMember[] = [
     education: "B.Tech Aerospace Engineering, Centurion University of Technology & Management, Bhubaneswar",
     focus: "",
     linkedin: "https://www.linkedin.com/in/prithwijit-bose/",
-    photo: "/media/236bf1cd-45dd-4bdc-8d6d-7ff8e91f9384.webp",
+    photo: "/media/9815eca8-6fb9-4bc3-bea6-7f88577bb054.webp",
   },
   {
     id: "t4",
@@ -81,7 +81,7 @@ const SEED_TEAM: TeamMember[] = [
     education: "BCA, ITM University, Gwalior",
     focus: "",
     linkedin: "https://www.linkedin.com/in/pankaj-patidar-519a0930a/",
-    photo: "/media/8a04a193-ac8d-455a-b75b-d93e2615522d.webp",
+    photo: "/media/eb430790-07f1-4dfc-8363-4eaead15e5bd.webp",
   },
   {
     id: "t5",
@@ -92,7 +92,7 @@ const SEED_TEAM: TeamMember[] = [
     education: "B.Tech Electronics & Communication, SVVV Indore",
     focus: "",
     linkedin: "https://www.linkedin.com/in/jayesh045/",
-    photo: "/media/4bac0a74-98c1-4071-a343-7a589fbc4a1f.webp",
+    photo: "/media/fdf19f38-3931-49f1-9b53-4e4213bdb224.webp",
   },
   {
     id: "t6",
@@ -103,7 +103,7 @@ const SEED_TEAM: TeamMember[] = [
     education: "B.Tech Electronics & Communication, SVVV Indore",
     focus: "",
     linkedin: "https://www.linkedin.com/in/anik-rathore/",
-    photo: "/media/7bb2a8ed-51ab-4b32-90da-85cf55831879.webp",
+    photo: "/media/e93c47ea-8a14-4add-b17a-b86b909aadfc.webp",
   },
 ];
 
