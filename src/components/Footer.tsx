@@ -41,14 +41,19 @@ const LINE_ART = [
     ),
   },
   {
+    // An interceptor in profile: ogive nose with a seeker, canards, swept tail fins on the body, a nozzle and its exhaust.
     name: "Interceptor missile",
-    w: 150,
+    w: 160,
     svg: (
       <g {...stroke}>
-        <path d="M10 32h98c10 0 18-2 24-6-6-4-14-6-24-6H10z" />
-        <path d="M30 20l-10-8h22l6 8M30 44l-10 8h22l6-8M104 20l10-6M104 44l10 6" />
-        <path d="M10 26v12" />
-        <circle cx="130" cy="26" r="1.5" />
+        <path d="M18 31h96c14 0 26 3 36 7-10 4-22 7-36 7H18z" />
+        <path d="M18 32l-6 2v8l6 2" />
+        <path d="M22 31l7-16h14l-3 16M22 45l7 16h14l-3-16" />
+        <path d="M24 38h20" />
+        <path d="M100 31l4-7h8l-2 7M100 45l4 7h8l-2-7" />
+        <path d="M46 31v14M112 31v14" strokeOpacity="0.6" />
+        <circle cx="147" cy="38" r="1.3" />
+        <path d="M10 35H6M9 38H2M10 41H6" />
       </g>
     ),
   },
@@ -115,7 +120,7 @@ export default function Footer({ settings }: { settings: Settings }) {
     <footer className="dark-zone relative overflow-hidden border-t border-white/15 bg-coal">
       {/* What we build, drawn large and faint behind the columns */}
       <div className="pointer-events-none absolute inset-0 text-gold/[0.13]" aria-hidden="true">
-        <svg viewBox="0 0 150 76" className="absolute bottom-[26%] left-[-2%] w-[32rem] max-w-[70vw] -rotate-6">{LINE_ART[2].svg}</svg>
+        <svg viewBox="0 0 160 76" className="absolute bottom-[26%] left-[1%] w-[28rem] max-w-[70vw] -rotate-6 2xl:w-[33rem]">{LINE_ART[2].svg}</svg>
         <svg viewBox="0 0 120 76" className="absolute right-[4%] top-[5%] hidden w-[22rem] rotate-3 lg:block">{LINE_ART[0].svg}</svg>
         <svg viewBox="0 0 160 76" className="absolute bottom-[18%] right-[1%] w-[22rem] max-w-[62vw] -rotate-6 2xl:w-[28rem]">{LINE_ART[1].svg}</svg>
       </div>

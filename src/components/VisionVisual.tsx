@@ -13,9 +13,6 @@ export default function VisionVisual() {
       <div className="absolute inset-0">
         <VisionGlobe />
       </div>
-      <p className="label pointer-events-none absolute left-0 top-0 flex items-center gap-2 text-gold">
-        <span className="dot" /> Protected airspace
-      </p>
       <ul className="label pointer-events-none absolute bottom-0 left-0 space-y-1.5 text-bone">
         <li className="flex items-center gap-2.5">
           <span className="h-0.5 w-5 bg-gold" /> Our interceptor
