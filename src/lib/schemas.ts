@@ -243,6 +243,9 @@ export const gaMeasurementId = (s: string) => {
   return /^G-[A-Z0-9]{4,20}$/.test(id) ? id : "";
 };
 
+/** An image the site may show: one of its own under /media/, or an upload in the project's Vercel Blob store (see storeImage). */
+const isImageUrl = (v: unknown): v is string => typeof v === "string" && (v.startsWith("/media/") || /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/uploads\/[^?#\s]+$/.test(v));
+
 /** Keeps only the fields a form defines, coerced to the right type. Never trust what a browser sends. */
 export function clean(fields: Field[], input: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -258,10 +261,10 @@ export function clean(fields: Field[], input: Record<string, unknown>): Record<s
         out[f.key] = v === true || v === "true" || v === "on";
         break;
       case "images":
-        out[f.key] = Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && s.startsWith("/media/")).slice(0, 12) : [];
+        out[f.key] = Array.isArray(v) ? v.filter(isImageUrl).slice(0, 12) : [];
         break;
       case "image":
-        out[f.key] = typeof v === "string" && v.startsWith("/media/") ? v : "";
+        out[f.key] = isImageUrl(v) ? v : "";
         break;
       case "specs":
         out[f.key] = Array.isArray(v)
