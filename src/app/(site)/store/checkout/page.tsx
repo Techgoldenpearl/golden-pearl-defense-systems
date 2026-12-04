@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getSettings, publishedProducts } from "@/server/store";
+import { buyableProducts, getSettings } from "@/server/store";
 import { paymentStatus } from "@/server/payments";
 import { Checkout } from "@/components/store/StoreUI";
 import { MaskedHeading } from "@/components/ui";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Checkout", robots: { index: false } 
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
-  const [settings, products, payment] = await Promise.all([getSettings(), publishedProducts(), paymentStatus()]);
+  const [settings, products, payment] = await Promise.all([getSettings(), buyableProducts(), paymentStatus()]);
   const catalogue = products.map((p) => ({ slug: p.slug, name: p.name, price: p.price, stock: p.stock, image: p.images[0] ?? "" }));
   return (
     <section className="min-h-screen bg-ink pb-24 pt-[72px]">

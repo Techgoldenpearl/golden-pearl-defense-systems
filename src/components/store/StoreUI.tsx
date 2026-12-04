@@ -44,9 +44,9 @@ export function ProductCard({ p, delay = 0 }: { p: StoreProduct; delay?: number 
         <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-coal via-transparent to-transparent" />
         <span className="absolute left-4 top-4 flex flex-col items-start gap-2">
           {p.bestSeller && <span className="label border border-gold/70 bg-black/75 px-2 py-1 text-gold">Best seller</span>}
-          {p.compareAt > p.price && <span className="label bg-gold px-2 py-1 !text-black">Save {Math.round((1 - p.price / p.compareAt) * 100)}%</span>}
+          {!p.comingSoon && p.compareAt > p.price && <span className="label bg-gold px-2 py-1 !text-black">Save {Math.round((1 - p.price / p.compareAt) * 100)}%</span>}
         </span>
-        {out && <span className="label absolute right-4 top-4 border border-white/40 bg-black/70 px-2 py-1 text-bone">Sold out</span>}
+        {!p.comingSoon && out && <span className="label absolute right-4 top-4 border border-white/40 bg-black/70 px-2 py-1 text-bone">Sold out</span>}
       </Link>
       <div className="flex flex-1 flex-col p-6">
         <p className="label text-gold">{p.category}</p>
@@ -56,24 +56,30 @@ export function ProductCard({ p, delay = 0 }: { p: StoreProduct; delay?: number 
           </Link>
         </h3>
         <p className="mt-3 flex-1 text-bone/95">{p.short}</p>
-        <div className="mt-6 flex items-end justify-between gap-4">
-          <p>
-            <span className="display text-2xl text-bone">{rupees(p.price)}</span>
-            {p.compareAt > p.price && <span className="ml-2 text-ash line-through">{rupees(p.compareAt)}</span>}
+        {p.comingSoon ? (
+          <p className="label mt-6 flex items-center gap-2 text-gold">
+            <span className="dot" /> Coming soon
           </p>
-          <button
-            type="button"
-            disabled={out}
-            onClick={() => {
-              cart.add(p.slug);
-              trackAddToCart(tracked(p, 1));
-            }}
-            className="btn btn-gold !px-4 !py-3 disabled:cursor-not-allowed disabled:opacity-40"
-            aria-label={`Add ${p.name} to cart`}
-          >
-            {out ? "Sold out" : "Add"}
-          </button>
-        </div>
+        ) : (
+          <div className="mt-6 flex items-end justify-between gap-4">
+            <p>
+              <span className="display text-2xl text-bone">{rupees(p.price)}</span>
+              {p.compareAt > p.price && <span className="ml-2 text-ash line-through">{rupees(p.compareAt)}</span>}
+            </p>
+            <button
+              type="button"
+              disabled={out}
+              onClick={() => {
+                cart.add(p.slug);
+                trackAddToCart(tracked(p, 1));
+              }}
+              className="btn btn-gold !px-4 !py-3 disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label={`Add ${p.name} to cart`}
+            >
+              {out ? "Sold out" : "Add"}
+            </button>
+          </div>
+        )}
       </div>
     </Reveal>
   );
@@ -164,11 +170,20 @@ export function BuyBox({ p }: { p: StoreProduct }) {
   const [qty, setQty] = useState(1);
   const out = p.stock <= 0;
   // The buy box only appears on the product's own page, so mounting it is the product being viewed.
-  useEffect(() => trackViewItem(tracked(p, 1)), [p]);
+  // A product that is coming soon has no price to report yet.
+  useEffect(() => trackViewItem(tracked(p.comingSoon ? { ...p, price: 0 } : p, 1)), [p]);
   const add = () => {
     cart.add(p.slug, qty);
     trackAddToCart(tracked(p, qty));
   };
+  if (p.comingSoon) {
+    return (
+      <div>
+        <p className="display gold-text text-4xl md:text-5xl">Coming soon</p>
+        <p className="mt-3 text-sm text-ash">Price and availability will be announced here.</p>
+      </div>
+    );
+  }
   return (
     <div>
       <p className="flex flex-wrap items-baseline gap-3">

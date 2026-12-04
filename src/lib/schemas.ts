@@ -29,6 +29,8 @@ export type StoreProduct = {
   category: string;
   sku: string;
   price: number;
+  /** Shown as "Coming soon" in place of the price, and cannot be bought, until this is switched off in the admin panel. */
+  comingSoon: boolean;
   compareAt: number;
   stock: number;
   short: string;
@@ -169,7 +171,7 @@ export const COLLECTIONS = {
   store: {
     title: "Store products",
     singular: "product",
-    note: "Prices are in rupees, inclusive of tax. Unpublished products are hidden from the store.",
+    note: "Prices are in rupees, inclusive of tax. Unpublished products are hidden from the store. A product marked Coming soon is shown without its price and cannot be bought.",
     titleKey: "name",
     subtitleKey: "category",
     imageKey: "images",
@@ -179,6 +181,7 @@ export const COLLECTIONS = {
       { key: "category", label: "Category", type: "text" },
       { key: "sku", label: "SKU", type: "text" },
       { key: "price", label: "Price (₹)", type: "number", required: true },
+      { key: "comingSoon", label: "Coming soon", type: "checkbox", help: "While ticked, the store shows “Coming soon” instead of the price and the product cannot be bought. Untick it once the price and details are final." },
       { key: "compareAt", label: "Strike-through price (₹)", type: "number", help: "Optional. Shown crossed out next to the price." },
       { key: "stock", label: "Stock", type: "number" },
       { key: "short", label: "Short description", type: "text" },

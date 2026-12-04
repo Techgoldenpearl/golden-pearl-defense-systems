@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getOrders, getSettings, getSubmissions, list, newId, saveList, saveOrders, saveSubmissions } from "@/server/store";
+import { buyableProducts, getOrders, getSettings, getSubmissions, list, newId, saveList, saveOrders, saveSubmissions } from "@/server/store";
 import { createRazorpayOrder, modeOf, razorpayKeys, signatureValid } from "@/server/payments";
 import { notifyWhatsApp } from "@/server/notify";
 import { waLink, waMessage } from "@/lib/whatsapp";
@@ -87,7 +87,7 @@ export async function placeOrder(cart: { slug: string; qty: number }[], customer
   if (!customer.name || !customer.phone || !customer.address || !customer.city || !customer.pincode) return { error: "Please fill in your name, phone and full delivery address." };
   if (!/^\d{6}$/.test(customer.pincode)) return { error: "Please enter a six-digit PIN code." };
 
-  const catalogue = (await list("store")).filter((p) => p.published);
+  const catalogue = await buyableProducts();
   const items = [];
   for (const line of Array.isArray(cart) ? cart.slice(0, 40) : []) {
     const product = catalogue.find((p) => p.slug === line?.slug);

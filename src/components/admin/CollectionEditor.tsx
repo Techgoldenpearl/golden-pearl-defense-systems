@@ -95,6 +95,7 @@ export default function CollectionEditor({ name, def, rows }: { name: string; de
                   <p className="truncate text-sm text-white/60">
                     {def.subtitleKey ? String(row[def.subtitleKey] ?? "") : ""}
                     {typeof row.price === "number" ? ` · ₹${row.price.toLocaleString("en-IN")} · ${row.stock} in stock` : ""}
+                    {row.comingSoon === true ? " · coming soon" : ""}
                     {hidden ? " · hidden" : ""}
                   </p>
                 </div>

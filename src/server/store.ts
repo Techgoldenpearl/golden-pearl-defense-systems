@@ -98,6 +98,7 @@ const SEED_INCUBATORS: Org[] = [
 const storeSeed = (p: Partial<StoreProduct> & Pick<StoreProduct, "slug" | "name" | "category" | "price" | "short" | "description" | "specs" | "model">): StoreProduct => ({
   id: `s-${p.slug}`,
   sku: `GP-${p.slug.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)}`,
+  comingSoon: true,
   compareAt: 0,
   stock: 25,
   images: [`/media/store-${p.slug}.webp`],
@@ -261,7 +262,10 @@ export type CollectionKey = keyof Listed;
 /* Reads and writes                                                    */
 /* ------------------------------------------------------------------ */
 
-export const list = <K extends CollectionKey>(name: K) => readDoc<Listed[K][]>(name, SEEDS[name] as Listed[K][]);
+/** A product saved before the Coming soon switch existed has no value for it: it stays coming soon until someone unticks it. */
+const withDefaults = <K extends CollectionKey>(name: K, rows: Listed[K][]): Listed[K][] => (name === "store" ? ((rows as StoreProduct[]).map((p) => ({ ...p, comingSoon: p.comingSoon ?? true })) as Listed[K][]) : rows);
+
+export const list = async <K extends CollectionKey>(name: K) => withDefaults(name, await readDoc<Listed[K][]>(name, SEEDS[name] as Listed[K][]));
 export const saveList = <K extends CollectionKey>(name: K, items: Listed[K][]) => writeDoc(name, items);
 
 export const getSettings = async (): Promise<Settings> => ({ ...SEED_SETTINGS, ...(await readDoc<Partial<Settings>>("settings", {})) });
@@ -281,6 +285,11 @@ export const newId = () => randomUUID();
 /** Products visible in the store. */
 export async function publishedProducts() {
   return (await list("store")).filter((p) => p.published);
+}
+
+/** Products that can go in a cart and be paid for: visible, and no longer coming soon. */
+export async function buyableProducts() {
+  return (await publishedProducts()).filter((p) => !p.comingSoon);
 }
 
 export type StoreCategory = { name: string; slug: string; href: string; count: number; image: string };

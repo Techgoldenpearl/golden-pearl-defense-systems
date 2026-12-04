@@ -1,4 +1,4 @@
-import { getSettings, publishedProducts } from "@/server/store";
+import { buyableProducts, getSettings } from "@/server/store";
 import { SiteProvider } from "@/components/SiteContext";
 import SmoothScroll from "@/components/SmoothScroll";
 import Preloader from "@/components/Preloader";
@@ -9,7 +9,7 @@ import Analytics from "@/components/Analytics";
 
 /** Chrome for the public site: preloader, navigation, cart and footer around every page. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, products] = await Promise.all([getSettings(), publishedProducts()]);
+  const [settings, products] = await Promise.all([getSettings(), buyableProducts()]);
   // The cart only needs what it displays.
   const catalogue = products.map((p) => ({ slug: p.slug, name: p.name, price: p.price, stock: p.stock, image: p.images[0] ?? "" }));
 
