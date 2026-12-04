@@ -22,7 +22,7 @@ export default async function CareersPage() {
       <PageHero
         crumbs={[{ label: "Careers" }]}
         label="Careers"
-        lines={["Build what", <span key="g" className="gold-text">protects.</span>]}
+        lines={["Build what", <span key="g" className="gold-text">protects</span>]}
       >
         <a href="#apply" className="btn btn-gold">
           {jobs.length ? `${jobs.length} open ${jobs.length === 1 ? "position" : "positions"}` : "Apply now"} <Arrow />
@@ -34,7 +34,7 @@ export default async function CareersPage() {
         <div className="shell relative">
           <SectionLabel index="02">Open positions</SectionLabel>
           <div className="mt-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <MaskedHeading className="display text-[clamp(2rem,4.6vw,4rem)]" lines={jobs.length ? ["Now", <span key="g" className="gold-text">hiring.</span>] : ["Nothing listed", <span key="g" className="gold-text">right now.</span>]} />
+            <MaskedHeading className="display text-[clamp(2rem,4.6vw,4rem)]" lines={jobs.length ? ["Now", <span key="g" className="gold-text">hiring</span>] : ["Nothing listed", <span key="g" className="gold-text">right now</span>]} />
             <Reveal className="label flex items-center gap-2 text-gold">
               <span className="dot" /> {jobs.length ? `${jobs.length} open` : "Open applications welcome"}
             </Reveal>
@@ -72,7 +72,7 @@ export default async function CareersPage() {
         <div className="shell grid grid-cols-1 gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div>
             <SectionLabel index="03">Apply</SectionLabel>
-            <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Tell us", <span key="g" className="gold-text">about you.</span>]} />
+            <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Tell us", <span key="g" className="gold-text">about you</span>]} />
             <Reveal className="mt-7 max-w-md text-bone/95">
               Your application goes straight to our team through this form, so a person reads it, not a filter.
               {email && (
