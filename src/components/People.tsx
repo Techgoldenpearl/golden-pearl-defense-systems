@@ -157,9 +157,11 @@ export function OrgCard({ o, i, detailed = false }: { o: Org; i: number; detaile
         <h3 className="display mt-3 text-2xl leading-tight md:text-[1.75rem]">{o.name}</h3>
         {detailed && o.about && <p className="mt-4 leading-relaxed text-bone/95">{o.about}</p>}
         {o.url && (
-          <a href={o.url} target="_blank" rel="noopener noreferrer" className="label mt-auto inline-flex items-center gap-2 pt-8 text-bone hover:text-gold">
-            Visit website <Arrow />
-          </a>
+          <div className="mt-auto pt-8">
+            <a href={o.url} target="_blank" rel="noopener noreferrer" className="btn btn-gold" aria-label={`Visit the ${o.name} website`}>
+              Visit website <Arrow />
+            </a>
+          </div>
         )}
       </div>
     </Reveal>

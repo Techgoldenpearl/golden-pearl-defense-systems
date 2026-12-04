@@ -89,10 +89,10 @@ const SEED_TEAM: TeamMember[] = [
   },
 ];
 
-/** The incubators, as named by the company. Logos, links and descriptions are added from Admin → Incubators. */
+/** The incubators, as named by the company. Logos, links and descriptions are changed from Admin → Incubated at. */
 const SEED_INCUBATORS: Org[] = [
-  { id: "i1", name: "AIC Prestige", short: "AIC Prestige", city: "Indore", kind: "Incubator", url: "", logo: "/media/seed-aic-prestige-logo.png", image: "", about: "" },
-  { id: "i2", name: "Medicaps Innovation & Incubation Foundation", short: "MII Foundation", city: "Indore", kind: "Incubator", url: "", logo: "/media/seed-mii-foundation-logo.png", image: "", about: "" },
+  { id: "i1", name: "AIC Prestige", short: "AIC Prestige", city: "Indore", kind: "Incubator", url: "https://aic-prestigeinspirefoundation.in/", logo: "/media/seed-aic-prestige-logo.png", image: "", about: "" },
+  { id: "i2", name: "Medicaps Innovation & Incubation Foundation", short: "MII Foundation", city: "Indore", kind: "Incubator", url: "https://www.miifoundation.com/", logo: "/media/seed-mii-foundation-logo.png", image: "", about: "" },
 ];
 
 const storeSeed = (p: Partial<StoreProduct> & Pick<StoreProduct, "slug" | "name" | "category" | "price" | "short" | "description" | "specs" | "model">): StoreProduct => ({
