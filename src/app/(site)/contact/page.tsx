@@ -16,7 +16,7 @@ export default function ContactPage() {
         lines={["Request a", <span key="g" className="gold-text">briefing.</span>]}
         intro="For capability briefings, partnerships, procurement and careers, reach us by phone, email or the form below."
       />
-      <Contact index="01" />
+      <Contact />
     </>
   );
 }

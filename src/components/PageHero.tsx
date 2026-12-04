@@ -19,7 +19,7 @@ export default function PageHero({
   crumbs: { label: string; href?: string }[];
   label: string;
   lines: ReactNode[];
-  intro: string;
+  intro?: string;
   /** Optional extra content under the intro, e.g. buttons or key figures. */
   children?: ReactNode;
 }) {
@@ -58,9 +58,11 @@ export default function PageHero({
         </div>
 
         <MaskedHeading as="h1" className="display mt-6 text-[clamp(2.3rem,6.4vw,5.75rem)]" lines={lines} />
-        <Reveal delay={220} className="mt-7 max-w-2xl text-lg leading-relaxed text-bone/95">
-          {intro}
-        </Reveal>
+        {intro && (
+          <Reveal delay={220} className="mt-7 max-w-2xl text-lg leading-relaxed text-bone/95">
+            {intro}
+          </Reveal>
+        )}
         {children && (
           <Reveal delay={320} className="mt-9">
             {children}

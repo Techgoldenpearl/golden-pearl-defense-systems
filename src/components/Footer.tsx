@@ -110,7 +110,7 @@ const LINE_ART = [
 ];
 
 export default function Footer({ settings }: { settings: Settings }) {
-  const company2 = [...companyLinks, { label: "Careers", href: "/careers" }, { label: "Contact", href: "/contact" }];
+  const company2: { label: string; href: string; disabled?: boolean }[] = [...companyLinks, { label: "Careers", href: "/careers" }, { label: "Contact", href: "/contact" }];
   const social = [
     { label: "LinkedIn", href: settings.linkedinUrl },
     { label: "Instagram", href: settings.instagramUrl },
@@ -179,9 +179,13 @@ export default function Footer({ settings }: { settings: Settings }) {
           <ul className="mt-6 space-y-3">
             {company2.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="text-bone/95 transition-colors hover:text-gold">
-                  {n.label}
-                </Link>
+                {n.disabled ? (
+                  <span className="text-bone/95">{n.label}</span>
+                ) : (
+                  <Link href={n.href} className="text-bone/95 transition-colors hover:text-gold">
+                    {n.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

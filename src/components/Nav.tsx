@@ -226,13 +226,24 @@ export default function Nav() {
           onMouseEnter={() => open("company")}
         >
           <div className="shell grid grid-cols-4 gap-px py-10">
-            {companyLinks.map((l, i) => (
-              <Link key={l.href} href={l.href} className="bracket group block p-6 transition-colors hover:bg-gold/[0.05]" tabIndex={menu === "company" ? 0 : -1}>
-                <span className="label text-gold">0{i + 1}</span>
-                <span className="display mt-6 block text-lg text-bone transition-colors group-hover:text-gold-hi">{l.label}</span>
-                <span className="mt-2 block text-sm text-ash">{l.note}</span>
-              </Link>
-            ))}
+            {companyLinks.map((l, i) => {
+              const body = (
+                <>
+                  <span className="label text-gold">0{i + 1}</span>
+                  <span className="display mt-6 block text-lg text-bone transition-colors group-hover:text-gold-hi">{l.label}</span>
+                  <span className="mt-2 block text-sm text-ash">{l.note}</span>
+                </>
+              );
+              return l.disabled ? (
+                <div key={l.href} className="bracket block cursor-default p-6">
+                  {body}
+                </div>
+              ) : (
+                <Link key={l.href} href={l.href} className="bracket group block p-6 transition-colors hover:bg-gold/[0.05]" tabIndex={menu === "company" ? 0 : -1}>
+                  {body}
+                </Link>
+              );
+            })}
           </div>
         </div>
       </header>
@@ -300,9 +311,13 @@ export default function Nav() {
               <ul className="space-y-3 border-b border-white/16 py-6 pl-10">
                 {companyLinks.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="display text-base text-bone" tabIndex={mobile && section === "company" ? 0 : -1}>
-                      {l.label}
-                    </Link>
+                    {l.disabled ? (
+                      <span className="display text-base text-bone">{l.label}</span>
+                    ) : (
+                      <Link href={l.href} className="display text-base text-bone" tabIndex={mobile && section === "company" ? 0 : -1}>
+                        {l.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

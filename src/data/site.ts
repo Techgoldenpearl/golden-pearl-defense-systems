@@ -799,8 +799,9 @@ export function productHref(productSlug: string) {
 export const companyLinks = [
   { label: "About Us", href: "/about", note: "Who we are and how we build" },
   { label: "Our Team", href: "/team", note: "The people behind the systems" },
-  { label: "Incubation", href: "/incubation", note: "Where the company was incubated" },
-  { label: "Partners & Associates", href: "/partners", note: "Organisations we work with" },
+  // `disabled` shows the entry in the menus without a link, until its page is ready.
+  { label: "Incubation", href: "/incubation", note: "Where the company was incubated", disabled: true },
+  { label: "Partners & Associates", href: "/partners", note: "Organisations we work with", disabled: true },
   { label: "Our Customers", href: "/customers", note: "Who we build for" },
 ];
 

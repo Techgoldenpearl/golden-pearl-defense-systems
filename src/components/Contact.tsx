@@ -4,10 +4,10 @@ import { categories } from "@/data/site";
 import { waLink } from "@/lib/whatsapp";
 import { useSettings } from "./SiteContext";
 import { EnquiryForm } from "./forms";
-import { MaskedHeading, Reveal, SectionLabel } from "./ui";
+import { Reveal } from "./ui";
 
 /** Contact details and the enquiry form. Submissions are saved for the admin inbox and sent to WhatsApp. */
-export default function Contact({ index = "06" }: { /** Section number shown in the label. */ index?: string } = {}) {
+export default function Contact() {
   const s = useSettings();
   const rows = [
     { k: "Address", v: s.address, href: undefined },
@@ -26,11 +26,7 @@ export default function Contact({ index = "06" }: { /** Section number shown in 
 
       <div className="shell relative grid grid-cols-1 gap-16 lg:grid-cols-[1fr_1.05fr] lg:gap-24">
         <div className="min-w-0">
-          <SectionLabel index={index}>Contact</SectionLabel>
-          <MaskedHeading className="display mt-8 text-[clamp(2rem,4.1vw,3.75rem)]" lines={["Secure what", <span key="g" className="gold-text">matters.</span>]} />
-          <Reveal className="mt-8 max-w-md text-bone/95">For capability briefings, partnerships and procurement enquiries, write to us or call. We work with government, defence and industry partners.</Reveal>
-
-          <Reveal delay={120} className="mt-12 border-t border-white/15">
+          <Reveal className="border-t border-white/15">
             <dl>
               {rows.map((row) => (
                 <div key={row.k} className="grid grid-cols-[6.5rem_1fr] items-baseline gap-4 border-b border-white/15 py-5">

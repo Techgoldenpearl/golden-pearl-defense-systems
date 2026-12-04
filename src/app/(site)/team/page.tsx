@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { list } from "@/server/store";
-import PageHero, { CtaBand } from "@/components/PageHero";
+import PageHero from "@/components/PageHero";
 import { TeamHierarchy } from "@/components/People";
 
 export const metadata: Metadata = {
@@ -17,7 +17,6 @@ export default async function TeamPage() {
         crumbs={[{ label: "Company" }, { label: "Our Team" }]}
         label="Our team"
         lines={["The people", <span key="g" className="gold-text">behind the system</span>]}
-        intro="Every board, airframe and line of code on this site was designed by the people on this page. Click a person to open their LinkedIn profile."
       />
 
       {team.length > 0 && (
@@ -28,8 +27,6 @@ export default async function TeamPage() {
           </div>
         </section>
       )}
-
-      <CtaBand kicker="Careers" title={<>Build it <span className="gold-text">with us.</span></>} text="We hire engineers who want to see their work fly. See what is open, or write to us anyway." href="/careers" cta="Careers" />
     </>
   );
 }
