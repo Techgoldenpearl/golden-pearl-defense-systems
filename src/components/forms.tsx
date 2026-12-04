@@ -10,13 +10,14 @@ type State = { status: "idle" | "sending" | "done" | "error"; message?: string; 
 /**
  * Sends a form to the server (which keeps it in the admin inbox) and then
  * opens WhatsApp with the same message addressed to the company number.
+ * With `whatsapp` off the visitor stays on the page and the form only goes to the inbox.
  */
-export function useWhatsAppSubmit() {
+export function useWhatsAppSubmit({ whatsapp = true }: { whatsapp?: boolean } = {}) {
   const [state, setState] = useState<State>({ status: "idle" });
 
   const send = async (input: FormInput) => {
     // Browsers only allow a new tab while the click is still being handled, so open it first and point it at WhatsApp afterwards.
-    const tab = window.open("", "_blank");
+    const tab = whatsapp ? window.open("", "_blank") : null;
     setState({ status: "sending" });
     try {
       const res = await submitForm(input);
@@ -25,7 +26,7 @@ export function useWhatsAppSubmit() {
         setState({ status: "error", message: res.error });
         return false;
       }
-      const wa = "wa" in res ? res.wa : "";
+      const wa = whatsapp && "wa" in res ? res.wa : "";
       if (wa && tab) tab.location.href = wa;
       else tab?.close();
       setState({ status: "done", wa });
@@ -50,12 +51,12 @@ function Label({ children, text }: { children: ReactNode; text: string }) {
 }
 
 /** Shown in place of the form once it has been sent. */
-function Sent({ title, wa, onAgain }: { title: string; wa?: string; onAgain: () => void }) {
+function Sent({ title, text = "We have your details. WhatsApp should have opened with your message ready: press send there to reach us directly.", wa, onAgain }: { title: string; text?: string; wa?: string; onAgain: () => void }) {
   return (
     <div className="py-6 text-center" role="status">
       <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-gold text-2xl text-gold">✓</span>
       <p className="display mt-6 text-2xl">{title}</p>
-      <p className="mx-auto mt-3 max-w-sm text-bone/95">We have your details. WhatsApp should have opened with your message ready: press send there to reach us directly.</p>
+      <p className="mx-auto mt-3 max-w-sm text-bone/95">{text}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         {wa && (
           <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
@@ -70,14 +71,14 @@ function Sent({ title, wa, onAgain }: { title: string; wa?: string; onAgain: () 
   );
 }
 
-function Footer({ state, cta }: { state: State; cta: string }) {
+function Footer({ state, cta, note = "Sent to our team and to WhatsApp" }: { state: State; cta: string; note?: string }) {
   return (
     <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
       <button type="submit" className="btn btn-gold" disabled={state.status === "sending"}>
         {state.status === "sending" ? "Sending…" : cta} <Arrow />
       </button>
       <p className={`label ${state.status === "error" ? "text-threat" : "text-ash"}`} role="status">
-        {state.status === "error" ? state.message : "Sent to our team and to WhatsApp"}
+        {state.status === "error" ? state.message : note}
       </p>
     </div>
   );
@@ -146,8 +147,8 @@ export function EnquiryForm({ interests }: { interests: string[] }) {
 }
 
 export function ApplicationForm({ roles }: { roles: string[] }) {
-  const { state, send, reset } = useWhatsAppSubmit();
-  if (state.status === "done") return <Sent title="Application sent" wa={state.wa} onAgain={reset} />;
+  const { state, send, reset } = useWhatsAppSubmit({ whatsapp: false });
+  if (state.status === "done") return <Sent title="Application sent" text="We have your application. Our team will review it and get back to you by email or phone." onAgain={reset} />;
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -192,17 +193,17 @@ export function ApplicationForm({ roles }: { roles: string[] }) {
           <input name="city" autoComplete="address-level2" className="field" placeholder="City" />
         </Label>
         <div className="sm:col-span-2">
-          <Label text="Résumé or portfolio link">
-            <input name="link" type="url" className="field" placeholder="Google Drive, LinkedIn or GitHub link" />
+          <Label text="Résumé or portfolio link *">
+            <input name="link" type="url" required className="field" placeholder="https://… Google Drive, LinkedIn or GitHub link" />
           </Label>
         </div>
         <div className="sm:col-span-2">
-          <Label text="Why you">
-            <textarea name="message" rows={4} className="field resize-none" placeholder="What have you built, and what do you want to work on?" />
+          <Label text="Why you *">
+            <textarea name="message" required rows={4} className="field resize-none" placeholder="What have you built, and what do you want to work on?" />
           </Label>
         </div>
       </div>
-      <Footer state={state} cta="Send application" />
+      <Footer state={state} cta="Send application" note="Sent straight to our team" />
     </form>
   );
 }
