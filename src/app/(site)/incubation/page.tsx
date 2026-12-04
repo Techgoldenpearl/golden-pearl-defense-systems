@@ -20,7 +20,7 @@ export default async function IncubationPage() {
         intro="Where we started."
       />
 
-      <section className="bg-ink py-24 md:py-32">
+      <section className="bg-ink pb-24 pt-12 md:pb-32 md:pt-16">
         <div className="shell">
           <SectionLabel index="01">Our incubators</SectionLabel>
           {orgs.length > 0 ? (
