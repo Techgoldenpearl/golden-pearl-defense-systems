@@ -302,6 +302,17 @@ html.lenis body {
   outline-offset: 3px;
 }
 
+/* An element drawn for one theme only (a logo with white or black lettering). */
+.theme-light-only {
+  display: none;
+}
+html[data-theme="light"] .theme-light-only {
+  display: block;
+}
+html[data-theme="light"] .theme-dark-only {
+  display: none;
+}
+
 /* ---------- Marquee ---------- */
 @keyframes marquee {
   to {
