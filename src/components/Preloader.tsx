@@ -2,13 +2,18 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
-import { markReady, prefersReducedMotion } from "@/lib/ready";
+import { markHold, markReady, prefersReducedMotion, scenesDrawn } from "@/lib/ready";
 
 const LINES = ["Sensors online", "Fire control linked", "Effectors standing by", "System ready"];
 
 const RING = 104; // radius of the progress ring, in SVG units
 const TURN = 2 * Math.PI * RING;
 const ORBIT = 116;
+/** The two orbiting points: the tilt and flattening of each track, seconds per turn, and which way round. */
+const ORBITS = [
+  { id: "pre-tail-a", tilt: -24, flat: 0.36, turn: 2.6, dir: 1 },
+  { id: "pre-tail-b", tilt: 34, flat: 0.42, turn: 3.4, dir: -1 },
+] as const;
 /** The tail of an orbiting point: seventy degrees of arc behind it. */
 const tail = (dir: 1 | -1) => `M ${ORBIT} 0 A ${ORBIT} ${ORBIT} 0 0 ${dir === 1 ? 0 : 1} ${(ORBIT * Math.cos((70 * Math.PI) / 180)).toFixed(1)} ${(-dir * ORBIT * Math.sin((70 * Math.PI) / 180)).toFixed(1)}`;
 
@@ -16,6 +21,11 @@ const tail = (dir: 1 | -1) => `M ${ORBIT} 0 A ${ORBIT} ${ORBIT} 0 0 ${dir === 1 
  * The intro: the mark in the middle of a dark screen, two tracks circling it, a ring that closes as the page
  * loads and a counter under it. When it reaches 100 the screen opens from the centre like an iris.
  * The counter runs on a clock up to 86 and waits there for the page to finish loading, so it never lies for long.
+ *
+ * That wait is also when the first screen's 3D scene is built (see lib/ready). Building it stops the page for a
+ * moment, so everything that moves during the wait, the bezel and the two orbiting points, is a plain element turned
+ * by a CSS animation: the browser keeps those going on its own while the page is busy. Animated inside the SVG they
+ * froze with it.
  */
 export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
@@ -52,7 +62,8 @@ export default function Preloader() {
     // The mark fades in with CSS (see .preloader-mark), so it is already moving before this script has loaded.
     tl.to(state, { v: 86, duration: 1.5, ease: "power2.inOut", onUpdate: show }, 0.1)
       .addPause(">", () => {
-        loaded.then(() => tl.play());
+        markHold();
+        Promise.all([loaded, scenesDrawn(3500)]).then(() => tl.play());
       })
       .to(state, { v: 100, duration: 0.5, ease: "power2.out", onUpdate: show })
       // Locked: the mark kicks once, the words leave, and the screen opens from the centre.
@@ -100,45 +111,40 @@ export default function Preloader() {
       <div className="absolute inset-0 grid place-items-center">
         <div ref={emblem} className="relative aspect-square w-[min(64vw,17rem)]">
           <div className="preloader-mark absolute inset-0">
+          {/* Bezel: a slow ring of ticks */}
+          <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full overflow-visible will-change-transform" fill="none" style={{ animation: "spin 48s linear infinite" }}>
+            {Array.from({ length: 60 }, (_, i) => (
+              <line key={i} x1="120" y1={i % 5 ? 9.5 : 6} x2="120" y2="13" stroke="var(--color-gold)" strokeOpacity={i % 5 ? 0.4 : 0.85} strokeWidth="1" transform={`rotate(${i * 6} 120 120)`} />
+            ))}
+          </svg>
+
           <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full overflow-visible" fill="none">
-            <defs>
-              <linearGradient id="pre-tail-a" gradientUnits="userSpaceOnUse" x1={ORBIT} y1="0" x2="40" y2="-109">
-                <stop offset="0" stopColor="var(--color-gold-hi)" />
-                <stop offset="1" stopColor="var(--color-gold)" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="pre-tail-b" gradientUnits="userSpaceOnUse" x1={ORBIT} y1="0" x2="40" y2="109">
-                <stop offset="0" stopColor="var(--color-gold-hi)" />
-                <stop offset="1" stopColor="var(--color-gold)" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-
-            {/* Bezel: a slow ring of ticks */}
-            <g style={{ transformOrigin: "120px 120px", animation: "spin 48s linear infinite" }}>
-              {Array.from({ length: 60 }, (_, i) => (
-                <line key={i} x1="120" y1={i % 5 ? 9.5 : 6} x2="120" y2="13" stroke="var(--color-gold)" strokeOpacity={i % 5 ? 0.4 : 0.85} strokeWidth="1" transform={`rotate(${i * 6} 120 120)`} />
-              ))}
-            </g>
-
             {/* The ring that closes as the page loads */}
             <circle cx="120" cy="120" r={RING} stroke="var(--color-white)" strokeOpacity="0.14" strokeWidth="1" />
             <circle ref={ring} cx="120" cy="120" r={RING} stroke="var(--color-gold)" strokeWidth="1.6" strokeLinecap="round" strokeDasharray={TURN} strokeDashoffset={TURN} transform="rotate(-90 120 120)" />
 
-            {/* Two tracks circling the mark, one each way */}
-            <g transform="translate(120 120) rotate(-24) scale(1 0.36)">
-              <circle r={ORBIT} stroke="var(--color-gold)" strokeOpacity="0.22" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-              <g style={{ animation: "spin 2.6s linear infinite" }}>
-                <path d={tail(1)} stroke="url(#pre-tail-a)" strokeWidth="1.6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                <circle cx={ORBIT} r="4" fill="var(--color-gold-hi)" />
-              </g>
-            </g>
-            <g transform="translate(120 120) rotate(34) scale(1 0.42)">
-              <circle r={ORBIT} stroke="var(--color-gold)" strokeOpacity="0.22" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-              <g style={{ animation: "spin 3.4s linear infinite reverse" }}>
-                <path d={tail(-1)} stroke="url(#pre-tail-b)" strokeWidth="1.6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-                <circle cx={ORBIT} r="4" fill="var(--color-gold-hi)" />
-              </g>
-            </g>
+            {/* The two tracks the points run on */}
+            <circle r={ORBIT} transform="translate(120 120) rotate(-24) scale(1 0.36)" stroke="var(--color-gold)" strokeOpacity="0.22" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <circle r={ORBIT} transform="translate(120 120) rotate(34) scale(1 0.42)" stroke="var(--color-gold)" strokeOpacity="0.22" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           </svg>
+
+          {/* A point and its tail on each track, one each way. Each is its own element so that the browser can keep
+              it turning without the page: the outer one tilts and flattens the circle, the inner one spins. */}
+          {ORBITS.map((o) => (
+            <div key={o.id} className="absolute inset-0" style={{ transform: `rotate(${o.tilt}deg) scaleY(${o.flat})` }}>
+              <svg viewBox="-120 -120 240 240" className="absolute inset-0 h-full w-full overflow-visible will-change-transform" fill="none" style={{ animation: `spin ${o.turn}s linear infinite ${o.dir === 1 ? "" : "reverse"}` }}>
+                <defs>
+                  <linearGradient id={o.id} gradientUnits="userSpaceOnUse" x1={ORBIT} y1="0" x2="40" y2={-o.dir * 109}>
+                    <stop offset="0" stopColor="var(--color-gold-hi)" />
+                    <stop offset="1" stopColor="var(--color-gold)" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {/* Drawn a little heavier than it reads: the flattening thins the stroke where the track runs level */}
+                <path d={tail(o.dir)} stroke={`url(#${o.id})`} strokeWidth="2.1" strokeLinecap="round" />
+                <circle cx={ORBIT} r="4" fill="var(--color-gold-hi)" />
+              </svg>
+            </div>
+          ))}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-mark.png" alt="" width={120} height={125} className="absolute left-1/2 top-1/2 h-[42%] w-auto -translate-x-1/2 -translate-y-1/2" />
           </div>

@@ -9,6 +9,7 @@ import outline from "@/data/india-outline.json";
 import states from "@/data/india-states.json";
 import { useInView } from "@/lib/useInView";
 import { useTheme, type Theme } from "@/lib/useTheme";
+import { Precompile, usePrecompiled } from "./Rig";
 
 /**
  * The vision in one picture: a wireframe globe turned to India, the country drawn on it from real imagery, a
@@ -587,6 +588,7 @@ function Scene({ theme, ctl }: { theme: Theme; ctl: RefObject<Control> }) {
 export default function VisionGlobe() {
   const theme = useTheme();
   const [ref, inView] = useInView<HTMLDivElement>({ margin: "150px" });
+  const [ready, onReady] = usePrecompiled();
   const ctl = useRef<Control>({ active: false, yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, moved: 0, lastX: 0, lastY: 0, scrambleAt: -1, releasedAt: 0 });
   const [grabbing, setGrabbing] = useState(false);
 
@@ -628,8 +630,9 @@ export default function VisionGlobe() {
       onPointerCancel={up}
       title="Drag to turn the globe. Click to scramble the interceptors."
     >
-      <Canvas dpr={[1, 2]} frameloop={inView ? "always" : "never"} flat camera={{ position: [0, 0, 6.5], fov: 36 }} gl={{ alpha: true, antialias: true }}>
+      <Canvas dpr={[1, 2]} frameloop={inView && ready ? "always" : "never"} flat camera={{ position: [0, 0, 6.5], fov: 36 }} gl={{ alpha: true, antialias: true }}>
         <Scene theme={theme} ctl={ctl} />
+        <Precompile onReady={onReady} offscreen={false} />
       </Canvas>
     </div>
   );

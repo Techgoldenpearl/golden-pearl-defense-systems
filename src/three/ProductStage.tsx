@@ -4,7 +4,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { Displayed } from "./models";
-import { Effects, StudioLights } from "./Rig";
+import { Effects, Precompile, StudioLights, usePrecompiled } from "./Rig";
 import { M } from "./materials";
 import { useInView } from "@/lib/useInView";
 
@@ -83,12 +83,13 @@ function PointerTilt({ children }: { children: React.ReactNode }) {
 
 export default function ProductStage({ slugs, active }: { slugs: string[]; active: number }) {
   const [ref, inView] = useInView<HTMLDivElement>({ margin: "200px" });
+  const [ready, onReady] = usePrecompiled();
 
   return (
     <div ref={ref} className="h-full w-full">
       <Canvas
         dpr={[1, 1.75]}
-        frameloop={inView ? "always" : "never"}
+        frameloop={inView && ready ? "always" : "never"}
         camera={{ position: [0, 0.4, 6.2], fov: 34 }}
         gl={{ antialias: false, powerPreference: "high-performance" }}
         eventSource={typeof document !== "undefined" ? document.body : undefined}
@@ -104,6 +105,7 @@ export default function ProductStage({ slugs, active }: { slugs: string[]; activ
           <Turntable />
         </PointerTilt>
         <Effects bloom={0.85} vignette={0.6} />
+        <Precompile onReady={onReady} />
       </Canvas>
     </div>
   );

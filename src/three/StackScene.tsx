@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject, type ReactNode } fro
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
-import { Effects, StudioLights } from "./Rig";
+import { Effects, Precompile, StudioLights, usePrecompiled } from "./Rig";
 import { M, gridGeometry, roundedRect } from "./materials";
 import Esc from "./models/Esc";
 import FlightController from "./models/FlightController";
@@ -311,16 +311,18 @@ export default function StackScene(props: { progress: MutableRefObject<number>; 
   // Build the scene the first time it nears the viewport, then only render while it is on screen.
   const [mountRef, near] = useInView<HTMLDivElement>({ once: true, margin: "700px" });
   const [viewRef, inView] = useInView<HTMLDivElement>({ margin: "120px" });
+  const [ready, onReady] = usePrecompiled();
 
   return (
     <div ref={mountRef} className="h-full w-full">
       <div ref={viewRef} className="h-full w-full">
         {near && (
-          <Canvas dpr={[1, 1.6]} frameloop={inView ? "always" : "never"} camera={{ position: [0, 6.6, 15], fov: 30, near: 0.1, far: 80 }} gl={{ antialias: false, powerPreference: "high-performance" }}>
+          <Canvas dpr={[1, 1.6]} frameloop={inView && ready ? "always" : "never"} camera={{ position: [0, 6.6, 15], fov: 30, near: 0.1, far: 80 }} gl={{ antialias: false, powerPreference: "high-performance" }}>
             <color attach="background" args={["#0f1014"]} />
             <StudioLights />
             <Scene {...props} />
             <Effects bloom={0.8} vignette={0.5} />
+            <Precompile onReady={onReady} />
           </Canvas>
         )}
       </div>

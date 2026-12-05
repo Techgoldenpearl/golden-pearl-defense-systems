@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { onReady, prefersReducedMotion } from "@/lib/ready";
+import SceneSlot from "./SceneSlot";
 import { Arrow } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -62,7 +63,9 @@ export default function Hero() {
     <section ref={root} className="dark-zone relative h-[100svh] min-h-[680px] overflow-hidden bg-ink">
       {/* 3D scene */}
       <div data-hero-scene className="absolute inset-0">
-        <HeroScene />
+        <SceneSlot name="hero" lead warm={() => import("@/three/HeroScene")}>
+          <HeroScene />
+        </SceneSlot>
       </div>
 
       {/* Legibility gradients */}

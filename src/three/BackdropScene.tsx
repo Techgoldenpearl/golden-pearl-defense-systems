@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useInView } from "@/lib/useInView";
+import { Precompile, usePrecompiled } from "./Rig";
 
 /**
  * Lightweight animated backdrop for inner-page headers: a slow radar field
@@ -83,11 +84,12 @@ function Field() {
 
 export default function BackdropScene() {
   const [ref, inView] = useInView<HTMLDivElement>({ margin: "100px" });
+  const [ready, onReady] = usePrecompiled();
   return (
     <div ref={ref} className="h-full w-full">
       <Canvas
         dpr={[1, 1.5]}
-        frameloop={inView ? "always" : "never"}
+        frameloop={inView && ready ? "always" : "never"}
         camera={{ position: [0, 4.2, 15], fov: 42, near: 0.1, far: 120 }}
         gl={{ antialias: true, powerPreference: "low-power" }}
         eventSource={typeof document !== "undefined" ? document.body : undefined}
@@ -96,6 +98,7 @@ export default function BackdropScene() {
         <color attach="background" args={["#070708"]} />
         <fog attach="fog" args={["#070708", 16, 44]} />
         <Field />
+        <Precompile onReady={onReady} offscreen={false} name="backdrop" />
       </Canvas>
     </div>
   );

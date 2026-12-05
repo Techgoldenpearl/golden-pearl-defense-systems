@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
-import { Effects, StudioLights } from "./Rig";
+import { Effects, Precompile, StudioLights, usePrecompiled } from "./Rig";
 import { M } from "./materials";
 import { useInView } from "@/lib/useInView";
 
@@ -873,6 +873,22 @@ function CameraRig() {
   const { camera, size } = useThree();
   const look = useMemo(() => new THREE.Vector3(), []);
   const ptr = useRef({ x: 0, y: 0 });
+  const scrolled = useRef(0);
+
+  // How far down the first screen the page is. Kept from the scroll event: asking the window on every frame makes
+  // the browser finish its layout first, each frame.
+  useEffect(() => {
+    const read = () => {
+      scrolled.current = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1.2);
+    };
+    read();
+    window.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", read);
+    return () => {
+      window.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+    };
+  }, []);
 
   // Shift the frame so the pearl sits beside the headline on wide screens and above it on narrow ones.
   useEffect(() => {
@@ -884,7 +900,7 @@ function CameraRig() {
 
   useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
-    const scroll = Math.min(window.scrollY / Math.max(window.innerHeight, 1), 1.2);
+    const scroll = scrolled.current;
     ptr.current.x = THREE.MathUtils.damp(ptr.current.x, s.pointer.x, 2, dt);
     ptr.current.y = THREE.MathUtils.damp(ptr.current.y, s.pointer.y, 2, dt);
     const narrow = size.width < 1024;
@@ -899,13 +915,14 @@ function CameraRig() {
 
 export default function HeroScene() {
   const [ref, inView] = useInView<HTMLDivElement>({ margin: "100px" });
+  const [ready, onReady] = usePrecompiled();
   const small = typeof window !== "undefined" && window.innerWidth < 768;
 
   return (
     <div ref={ref} className="h-full w-full">
       <Canvas
         dpr={[1, 1.6]}
-        frameloop={inView ? "always" : "never"}
+        frameloop={inView && ready ? "always" : "never"}
         camera={{ position: [0, 4.4, 16.5], fov: 42, near: 0.1, far: 120 }}
         gl={{ antialias: false, powerPreference: "high-performance" }}
         eventSource={typeof document !== "undefined" ? document.body : undefined}
@@ -921,6 +938,7 @@ export default function HeroScene() {
         <Engagements count={small ? 4 : 6} />
         <Dust count={small ? 350 : 800} />
         <Effects bloom={1.15} vignette={0.85} />
+        <Precompile onReady={onReady} name="hero" />
       </Canvas>
     </div>
   );

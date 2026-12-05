@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { confirmPayment, placeOrder } from "@/app/(site)/actions";
 import { rupees, type StoreProduct } from "@/lib/schemas";
 import { trackAddToCart, trackBeginCheckout, trackPurchase, trackViewItem } from "@/lib/analytics";
+import SceneSlot from "../SceneSlot";
 import { useCart } from "../SiteContext";
 import { Arrow, Reveal } from "../ui";
 import { Qty, type CartProduct } from "./CartDrawer";
@@ -132,7 +133,9 @@ export function Gallery({ p }: { p: StoreProduct }) {
         {view === -1 && p.model ? (
           <>
             <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_60%,transparent_100%)]">
-              <ProductViewer slug={p.model} />
+              <SceneSlot name="viewer" lead warm={() => import("@/three/ProductViewer")}>
+                <ProductViewer slug={p.model} />
+              </SceneSlot>
             </div>
             <span className="label pointer-events-none absolute left-5 top-5 flex items-center gap-2 text-gold">
               <span className="dot" /> Live 3D · drag to rotate

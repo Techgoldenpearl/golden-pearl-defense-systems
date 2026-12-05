@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { Spec } from "@/data/site";
+import SceneSlot from "./SceneSlot";
 import { Arrow, MaskedHeading, Reveal, Scramble, SectionLabel, Telemetry } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -83,7 +84,9 @@ export default function Showcase({
         <div className="dark-zone sticky top-0 z-10 h-[46svh] overflow-hidden border-b border-white/15 bg-ink lg:order-2 lg:h-screen lg:border-b-0 lg:border-l">
           <div className="grid-bg absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_72%)]" />
           <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]">
-            <ProductStage slugs={models} active={active} />
+            <SceneSlot name="stage">
+              <ProductStage slugs={models} active={active} />
+            </SceneSlot>
           </div>
 
           <div className="pointer-events-none absolute inset-0 p-4 md:p-8">

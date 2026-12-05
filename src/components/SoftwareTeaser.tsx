@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { softwareProjects, type Category } from "@/data/site";
 import { CtaBand } from "./PageHero";
+import SceneSlot from "./SceneSlot";
 import { Arrow, MaskedHeading, Reveal, Scramble, SectionLabel, Telemetry } from "./ui";
 
 const ProductViewer = dynamic(() => import("@/three/ProductViewer"), { ssr: false });
@@ -59,7 +60,9 @@ export default function SoftwareTeaser({ category }: { category: Category }) {
 
           <div className="relative h-[58svh] min-h-[380px] border-t border-white/15 lg:h-auto lg:border-l lg:border-t-0">
             <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]">
-              <ProductViewer slug="software" />
+              <SceneSlot name="viewer" lead warm={() => import("@/three/ProductViewer")}>
+                <ProductViewer slug="software" />
+              </SceneSlot>
             </div>
             <div className="pointer-events-none absolute inset-0 p-5 md:p-8">
               <span className="label flex items-center gap-2 text-gold">

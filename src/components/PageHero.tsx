@@ -3,6 +3,7 @@
 import { type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import SceneSlot from "./SceneSlot";
 import { useSettings } from "./SiteContext";
 import { Arrow, MaskedHeading, Reveal, Scramble } from "./ui";
 
@@ -26,7 +27,9 @@ export default function PageHero({
   return (
     <section className="dark-zone relative overflow-hidden bg-ink pt-[72px]">
       <div className="absolute inset-0">
-        <BackdropScene />
+        <SceneSlot name="backdrop" lead warm={() => import("@/three/BackdropScene")}>
+          <BackdropScene />
+        </SceneSlot>
       </div>
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(7,7,8,0.9)_0%,rgba(7,7,8,0.55)_50%,rgba(7,7,8,0.15)_100%)]" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink to-transparent" />

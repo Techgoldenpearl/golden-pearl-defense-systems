@@ -5,7 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { PresentationControls } from "@react-three/drei";
 import * as THREE from "three";
 import { Displayed } from "./models";
-import { Effects, StudioLights } from "./Rig";
+import { Effects, Precompile, StudioLights, usePrecompiled } from "./Rig";
 import { M } from "./materials";
 import { useInView } from "@/lib/useInView";
 
@@ -30,12 +30,13 @@ function Turning({ slug }: { slug: string }) {
 /** Single-product viewer for the detail pages. Drag to rotate. */
 export default function ProductViewer({ slug }: { slug: string }) {
   const [ref, inView] = useInView<HTMLDivElement>({ margin: "200px" });
+  const [ready, onReady] = usePrecompiled();
 
   return (
     <div ref={ref} className="h-full w-full cursor-grab touch-pan-y active:cursor-grabbing">
       <Canvas
         dpr={[1, 1.75]}
-        frameloop={inView ? "always" : "never"}
+        frameloop={inView && ready ? "always" : "never"}
         camera={{ position: [0, 0.4, 6.6], fov: 34 }}
         gl={{ antialias: false, powerPreference: "high-performance" }}
       >
@@ -57,6 +58,7 @@ export default function ProductViewer({ slug }: { slug: string }) {
           </mesh>
         </group>
         <Effects bloom={0.85} vignette={0.6} />
+        <Precompile onReady={onReady} name="viewer" />
       </Canvas>
     </div>
   );

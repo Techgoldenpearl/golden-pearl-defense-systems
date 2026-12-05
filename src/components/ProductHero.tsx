@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { Product } from "@/data/site";
 import { categoryOf, products } from "@/data/site";
+import SceneSlot from "./SceneSlot";
 import { Arrow, MaskedHeading, Reveal, Scramble, Telemetry } from "./ui";
 
 const ProductViewer = dynamic(() => import("@/three/ProductViewer"), { ssr: false });
@@ -59,7 +60,9 @@ export default function ProductHero({ product }: { product: Product }) {
         {/* Viewer */}
         <div className="relative h-[58svh] min-h-[380px] border-t border-white/15 lg:h-auto lg:border-l lg:border-t-0">
           <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]">
-            <ProductViewer slug={product.slug} />
+            <SceneSlot name="viewer" lead warm={() => import("@/three/ProductViewer")}>
+              <ProductViewer slug={product.slug} />
+            </SceneSlot>
           </div>
           <div className="pointer-events-none absolute inset-0 p-5 md:p-8">
             <div className="flex items-start justify-between">
