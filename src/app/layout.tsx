@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   // Used to build absolute URLs for social previews. Change if the site is hosted on another domain.
-  metadataBase: new URL("https://goldenpearldefensesystems.com"),
+  metadataBase: new URL("https://www.goldenpearldefensesystems.com"),
   title: {
     default: `${company.name} | ${company.tagline}`,
     template: `%s | ${company.name}`,

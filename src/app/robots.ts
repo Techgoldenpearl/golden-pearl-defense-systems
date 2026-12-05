@@ -11,6 +11,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/store/checkout", "/store/order/"],
     },
-    sitemap: "https://goldenpearldefensesystems.com/sitemap.xml",
+    sitemap: "https://www.goldenpearldefensesystems.com/sitemap.xml",
   };
 }

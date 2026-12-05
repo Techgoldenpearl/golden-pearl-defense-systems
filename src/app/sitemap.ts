@@ -3,7 +3,7 @@ import { categories } from "@/data/site";
 import { categoriesOf, publishedProducts } from "@/server/store";
 
 /** The public origin of the site, matching metadataBase in the root layout. */
-const ORIGIN = "https://goldenpearldefensesystems.com";
+const ORIGIN = "https://www.goldenpearldefensesystems.com";
 
 // Store products change from the admin panel, so the sitemap is built on each request rather than at deploy time.
 export const dynamic = "force-dynamic";
