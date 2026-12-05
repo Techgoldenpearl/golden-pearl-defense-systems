@@ -146,7 +146,7 @@ export default function Preloader() {
             </div>
           ))}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark.png" alt="" width={120} height={125} className="absolute left-1/2 top-1/2 h-[42%] w-auto -translate-x-1/2 -translate-y-1/2" />
+          <img src="/logo-mark.png" alt="" width={108} height={125} className="absolute left-1/2 top-1/2 h-[42%] w-auto -translate-x-1/2 -translate-y-1/2" />
           </div>
         </div>
       </div>
