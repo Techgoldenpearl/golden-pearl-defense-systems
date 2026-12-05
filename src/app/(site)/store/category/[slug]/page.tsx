@@ -56,7 +56,7 @@ export default async function StoreCategoryPage({ params }: Props) {
             <span className="dot" />
             <Scramble text="// Store category" />
           </div>
-          <MaskedHeading as="h1" className="display mt-5 max-w-3xl text-[clamp(2.2rem,5.6vw,5rem)]" lines={[category.name]} />
+          <MaskedHeading as="h1" className="display mt-5 max-w-3xl text-[clamp(min(2.2rem,8.4vw),5.6vw,5rem)]" lines={[category.name]} />
           {banner?.subtitle && (
             <Reveal delay={200} className="mt-5 max-w-xl text-lg font-semibold text-bone md:text-xl">
               {banner.subtitle}

@@ -25,7 +25,7 @@ export default async function PartnersPage() {
           <SectionLabel index="01">Our partners</SectionLabel>
           {partners.length > 0 ? (
             <>
-              <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Who we", <span key="g" className="gold-text">work with.</span>]} />
+              <MaskedHeading className="display mt-8 text-[clamp(min(2rem,8.4vw),4.6vw,4rem)]" lines={["Who we", <span key="g" className="gold-text">work with.</span>]} />
               <div className="mt-14 grid grid-cols-1 gap-px bg-white/14 lg:grid-cols-2">
                 {partners.map((p, i) => (
                   <OrgCard key={p.id} o={p} i={i} detailed />
@@ -34,7 +34,7 @@ export default async function PartnersPage() {
             </>
           ) : (
             <>
-              <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Partnerships", <span key="g" className="gold-text">in the making.</span>]} />
+              <MaskedHeading className="display mt-8 text-[clamp(min(2rem,8.4vw),4.6vw,4rem)]" lines={["Partnerships", <span key="g" className="gold-text">in the making.</span>]} />
               <Reveal className="mt-8 max-w-2xl text-lg leading-relaxed text-bone/95">
                 We are building our network of technology, manufacturing and integration partners, and will list them here as each relationship is announced. If your organisation wants to build Indian defence technology with us, we would like to hear from you.
               </Reveal>

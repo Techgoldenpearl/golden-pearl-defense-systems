@@ -133,6 +133,8 @@ html.lenis body {
   text-transform: uppercase;
   line-height: 0.95;
   letter-spacing: -0.015em;
+  /* A word wider than its box wraps instead of running out of it (long names on phones) */
+  overflow-wrap: break-word;
 }
 
 .label {

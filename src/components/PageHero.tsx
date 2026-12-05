@@ -57,7 +57,7 @@ export default function PageHero({
           <Scramble text={`// ${label}`} />
         </div>
 
-        <MaskedHeading as="h1" className="display mt-6 text-[clamp(2.3rem,6.4vw,5.75rem)]" lines={lines} />
+        <MaskedHeading as="h1" className="display mt-6 text-[clamp(min(2.3rem,9vw),6.4vw,5.75rem)]" lines={lines} />
         {intro && (
           <Reveal delay={220} className="mt-7 max-w-2xl text-lg leading-relaxed text-bone/95">
             {intro}

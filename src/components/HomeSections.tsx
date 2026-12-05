@@ -74,7 +74,7 @@ export function IncubatedStrip({ orgs, index = "04" }: { orgs: Org[]; index?: st
         <div className={`mt-12 grid grid-cols-1 gap-4 md:gap-6 ${orgs.length > 1 ? "sm:grid-cols-2" : "max-w-xl"}`}>
           {orgs.map((o, i) => (
             <Reveal key={o.id} delay={i * 120} className="flex min-w-0">
-              <Link href="/incubation" className="bracket group flex w-full items-center gap-5 bg-ink p-5 ring-1 ring-white/14 transition-[box-shadow,transform] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:ring-gold/60 md:gap-7 md:p-6">
+              <Link href="/incubation" className="bracket group flex w-full flex-col items-start gap-5 bg-ink p-5 ring-1 ring-white/14 transition-[box-shadow,transform] duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:ring-gold/60 md:gap-7 md:p-6 xl:flex-row xl:items-center">
                 {/* Logos are drawn for white, so they sit on a light plate */}
                 <span className="flex h-24 w-[11rem] shrink-0 items-center justify-center rounded-sm bg-[#fff] px-5 py-3 sm:w-[12rem] md:h-28 md:w-[14rem]">
                   {o.logo ? (
@@ -84,7 +84,7 @@ export function IncubatedStrip({ orgs, index = "04" }: { orgs: Org[]; index?: st
                     <span className="display text-center text-xl leading-tight text-black">{o.short || o.name}</span>
                   )}
                 </span>
-                <span className="min-w-0">
+                <span className="min-w-0 max-w-full">
                   <span className="label block text-gold">{[o.kind || "Incubator", o.city].filter(Boolean).join(" · ")}</span>
                   <span className="display mt-2 block text-xl leading-tight text-bone transition-colors duration-300 group-hover:text-gold md:text-2xl">{o.name}</span>
                 </span>
