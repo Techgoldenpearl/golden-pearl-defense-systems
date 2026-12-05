@@ -132,7 +132,7 @@ export default function Showcase({
                 <p className="mt-5 max-w-lg leading-relaxed text-bone/95">{p.summary}</p>
 
                 {p.highlights && (
-                  <dl className="mt-9 grid max-w-lg grid-cols-1 border-t border-white/16 sm:grid-cols-3 sm:border-l sm:border-t-0">
+                  <dl className="mt-9 grid max-w-lg grid-cols-1 border-t border-white/16 sm:grid-cols-[repeat(3,minmax(min-content,1fr))] sm:border-l sm:border-t-0">
                     {p.highlights.map((h) => (
                       <div key={h.label} className="border-b border-white/16 py-4 sm:border-b-0 sm:border-r sm:px-4">
                         <dt className="label text-ash">{h.label}</dt>
