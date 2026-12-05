@@ -25,21 +25,14 @@ export default function Nav() {
   const settings = useSettings();
   const pathname = usePathname();
   const [solid, setSolid] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [menu, setMenu] = useState<Menu>(null);
   const [mobile, setMobile] = useState(false);
   const [section, setSection] = useState<string | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setSolid(y > 40);
-      setHidden(y > 400 && y > last + 4);
-      if (y < last - 4) setHidden(false);
-      last = y;
-    };
+    // The bar stays in place the whole way down the page; it only gains its backing once the page has moved.
+    const onScroll = () => setSolid(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -77,14 +70,13 @@ export default function Nav() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const linkCls = "label group relative flex items-center gap-2 py-2 transition-colors hover:text-bone";
   const underline = "absolute inset-x-0 -bottom-0.5 h-px origin-left bg-gold transition-transform duration-500 ease-[var(--ease-out-expo)]";
-  const expanded = menu !== null || mobile;
 
   return (
     <>
       <header
         className={`site-header dark-zone fixed inset-x-0 top-0 z-50 transition-[transform,opacity,background-color,border-color] duration-700 ease-[var(--ease-out-expo)] ${
           ready ? "opacity-100" : "-translate-y-4 opacity-0"
-        } ${hidden && !expanded ? "-translate-y-full" : ""} ${
+        } ${
           (solid || menu) && !mobile ? "border-b border-white/15 bg-ink/80 backdrop-blur-xl" : "border-b border-transparent"
         }`}
         onMouseLeave={closeSoon}
