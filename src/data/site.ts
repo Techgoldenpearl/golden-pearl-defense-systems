@@ -798,7 +798,8 @@ export function productHref(productSlug: string) {
 
 /**
  * Incubation is taken off the public site for now: the menu entry, the home-page strip, the /incubation page
- * and its sitemap entry. Set to true to bring all of it back. The admin's "Incubated at" list keeps working.
+ * (its address sends visitors to About) and its sitemap entry. Set to true to bring all of it back. The admin's
+ * "Incubated at" list keeps working. next.config.ts reads this too, so keep this file free of imports.
  */
 export const showIncubation = false;
 

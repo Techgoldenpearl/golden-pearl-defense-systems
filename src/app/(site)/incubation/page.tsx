@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { showIncubation } from "@/data/site";
 import { list } from "@/server/store";
 import PageHero from "@/components/PageHero";
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function IncubationPage() {
-  // Off the site for now; see showIncubation.
-  if (!showIncubation) notFound();
+  // Off the site for now; see showIncubation. next.config.ts already sends /incubation to About; this is the fallback.
+  if (!showIncubation) redirect("/about");
   const orgs = await list("incubators");
   return (
     <>
