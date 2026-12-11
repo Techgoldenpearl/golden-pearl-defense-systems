@@ -19,7 +19,6 @@ const LINKS = [
   { href: "/defense/banners", label: "Store banners" },
   { href: "/defense/team", label: "Team" },
   { href: "/defense/jobs", label: "Careers" },
-  { href: "/defense/incubators", label: "Incubated at" },
   { href: "/defense/partners", label: "Partners" },
   { href: "/defense/social", label: "Social posts" },
   { href: "/defense/settings", label: "Settings" },

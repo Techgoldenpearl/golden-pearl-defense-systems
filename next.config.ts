@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { showIncubation } from "./src/data/site";
 
 /** Product pages moved under their category; keep the old links working. */
 const moved: Record<string, string> = {
@@ -31,8 +30,8 @@ const nextConfig: NextConfig = {
       })),
       // The store's first flight controller is now the Niyantrak H7.
       { source: "/store/flight-controller", destination: "/store/niyantrak-h7", permanent: true },
-      // While incubation is off the site, old links to it land on About instead of a 404. Temporary, so it can come back.
-      ...(showIncubation ? [] : [{ source: "/incubation", destination: "/about", permanent: false }]),
+      // A page that was removed: old links and search results land on About instead of a 404.
+      { source: "/incubation", destination: "/about", permanent: true },
     ];
   },
 };

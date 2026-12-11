@@ -89,12 +89,6 @@ const SEED_TEAM: TeamMember[] = [
   },
 ];
 
-/** The incubators, as named by the company. Logos, links and descriptions are changed from Admin → Incubated at. */
-const SEED_INCUBATORS: Org[] = [
-  { id: "i1", name: "AIC Prestige", short: "AIC Prestige", city: "Indore", kind: "Incubator", url: "https://aic-prestigeinspirefoundation.in/", logo: "/media/seed-aic-prestige-logo.png", image: "", about: "" },
-  { id: "i2", name: "Medicaps Innovation & Incubation Foundation", short: "MII Foundation", city: "Indore", kind: "Incubator", url: "https://www.miifoundation.com/", logo: "/media/seed-mii-foundation-logo.png", image: "", about: "" },
-];
-
 const storeSeed = (p: Partial<StoreProduct> & Pick<StoreProduct, "slug" | "name" | "category" | "price" | "short" | "description" | "specs" | "model">): StoreProduct => ({
   id: `s-${p.slug}`,
   sku: `GP-${p.slug.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)}`,
@@ -249,13 +243,12 @@ const SEED_BANNERS: Banner[] = [
 const SEEDS = {
   team: SEED_TEAM,
   jobs: [] as Job[],
-  incubators: SEED_INCUBATORS,
   partners: [] as Org[],
   social: [] as SocialPost[],
   store: SEED_STORE,
   banners: SEED_BANNERS,
 };
-type Listed = { team: TeamMember; jobs: Job; incubators: Org; partners: Org; social: SocialPost; store: StoreProduct; banners: Banner };
+type Listed = { team: TeamMember; jobs: Job; partners: Org; social: SocialPost; store: StoreProduct; banners: Banner };
 export type CollectionKey = keyof Listed;
 
 /* ------------------------------------------------------------------ */

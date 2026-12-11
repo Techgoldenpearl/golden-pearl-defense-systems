@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { categories, showIncubation } from "@/data/site";
+import { categories } from "@/data/site";
 import { categoriesOf, publishedProducts } from "@/server/store";
 
 /** The public origin of the site, matching metadataBase in the root layout. */
@@ -31,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/careers", 0.6, "weekly"),
     page("/customers", 0.5),
     page("/partners", 0.5),
-    ...(showIncubation ? [page("/incubation", 0.5)] : []),
     page("/contact", 0.6),
   ];
 

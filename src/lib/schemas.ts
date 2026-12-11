@@ -114,7 +114,7 @@ export const MODEL_KEYS = ["", "flight-controller-f405", "flight-controller", "f
 const orgFields: Field[] = [
   { key: "name", label: "Name", type: "text", required: true },
   { key: "short", label: "Short name / initials", type: "text", help: "Shown when there is no logo." },
-  { key: "kind", label: "Relationship", type: "text", help: "For example: Incubator, Technology partner." },
+  { key: "kind", label: "Relationship", type: "text", help: "For example: Technology partner, Supplier." },
   { key: "city", label: "City", type: "text" },
   { key: "url", label: "Website", type: "url" },
   { key: "logo", label: "Logo", type: "image" },
@@ -154,7 +154,6 @@ export const COLLECTIONS = {
       { key: "open", label: "Open for applications", type: "checkbox" },
     ],
   },
-  incubators: { title: "Incubated at", singular: "incubator", titleKey: "name", subtitleKey: "city", imageKey: "logo", fields: orgFields },
   partners: { title: "Partners & Associates", singular: "partner", titleKey: "name", subtitleKey: "kind", imageKey: "logo", fields: orgFields },
   social: {
     title: "Social posts",
