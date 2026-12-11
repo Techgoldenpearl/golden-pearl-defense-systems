@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { showIncubation } from "@/data/site";
 import { list } from "@/server/store";
 import PageHero from "@/components/PageHero";
 import { OrgCard } from "@/components/People";
@@ -10,6 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default async function IncubationPage() {
+  // Off the site for now; see showIncubation.
+  if (!showIncubation) notFound();
   const orgs = await list("incubators");
   return (
     <>

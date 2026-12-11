@@ -796,10 +796,16 @@ export function productHref(productSlug: string) {
 /* Navigation                                                          */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Incubation is taken off the public site for now: the menu entry, the home-page strip, the /incubation page
+ * and its sitemap entry. Set to true to bring all of it back. The admin's "Incubated at" list keeps working.
+ */
+export const showIncubation = false;
+
 export const companyLinks = [
   { label: "About Us", href: "/about", note: "Who we are and how we build" },
   { label: "Our Team", href: "/team", note: "The people behind the systems" },
-  { label: "Incubation", href: "/incubation", note: "Where the company was incubated" },
+  ...(showIncubation ? [{ label: "Incubation", href: "/incubation", note: "Where the company was incubated" }] : []),
   // `disabled` shows the entry in the menus without a link, until its page is ready.
   { label: "Partners & Associates", href: "/partners", note: "Organisations we work with", disabled: true },
   { label: "Our Customers", href: "/customers", note: "Who we build for", disabled: true },
