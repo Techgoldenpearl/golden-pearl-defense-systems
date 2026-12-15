@@ -50,7 +50,7 @@ export type Settings = {
   email: string;
   phone: string;
   phoneDisplay: string;
-  /** Digits only, with country code, e.g. 917999994187. Form submissions are sent here. */
+  /** Digits only, with country code, e.g. 917999994187. Enquiries and orders are sent here. */
   whatsapp: string;
   address: string;
   instagramUrl: string;
@@ -219,7 +219,7 @@ export const SETTINGS_FIELDS: Field[] = [
   { key: "email", label: "Email", type: "text" },
   { key: "phone", label: "Phone (digits)", type: "text" },
   { key: "phoneDisplay", label: "Phone (as displayed)", type: "text" },
-  { key: "whatsapp", label: "WhatsApp number", type: "text", help: "Digits with country code, e.g. 917999994187. Enquiries, applications and orders are sent here." },
+  { key: "whatsapp", label: "WhatsApp number", type: "text", help: "Digits with country code, e.g. 917999994187. Enquiries and orders are sent here." },
   { key: "address", label: "Address", type: "text" },
   { key: "instagramUrl", label: "Instagram page", type: "url" },
   { key: "instagramHandle", label: "Instagram handle", type: "text" },

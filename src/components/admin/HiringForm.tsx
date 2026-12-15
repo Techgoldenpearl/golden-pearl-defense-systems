@@ -10,7 +10,7 @@ const step = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bor
 const inlineLink = "text-gold underline hover:text-gold-hi";
 
 /** Where job applications go: the Google Drive folder, and the script in the owner's account that writes to it. */
-export default function HiringForm({ status, whatsapp }: { status: HiringInfo; whatsapp: string }) {
+export default function HiringForm({ status }: { status: HiringInfo }) {
   const router = useRouter();
   const [folderUrl, setFolderUrl] = useState(status.folderUrl);
   const [scriptUrl, setScriptUrl] = useState(status.scriptUrl);
@@ -51,7 +51,7 @@ export default function HiringForm({ status, whatsapp }: { status: HiringInfo; w
         )}
       </div>
       <p className="mt-3 text-[0.95rem] leading-relaxed text-white/70">
-        Every application from the Careers page is added as a row to a sheet named “Job applications” in this folder, and resume files are saved in “Resumes” beside it. It also stays in the Inbox here, and opens in the applicant&apos;s WhatsApp addressed to {whatsapp || "your WhatsApp number"} (change the number below, under Website details).
+        Every application from the Careers page is added as a row to a sheet named “Job applications” in this folder, and resume files are saved in “Resumes” beside it. A copy stays in the Inbox here.
       </p>
       {status.ready && !status.files && (
         <div className="mt-4 rounded-sm border border-amber-400/50 bg-amber-400/10 px-4 py-3 text-sm leading-relaxed text-amber-100">

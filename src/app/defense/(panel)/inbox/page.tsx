@@ -12,7 +12,7 @@ export default async function InboxPage() {
   return (
     <>
       <h1 className="text-3xl font-bold">Inbox</h1>
-      <p className="mb-8 mt-2 text-white/65">Every enquiry and job application sent from the website is kept here, as well as being sent to WhatsApp. Job applications are also saved to Google Drive once it is connected in Settings.</p>
+      <p className="mb-8 mt-2 text-white/65">Every enquiry and job application sent from the website is kept here. Enquiries also go to WhatsApp, and job applications to Google Drive.</p>
       <Inbox items={items} drive={hiring.ready} />
     </>
   );

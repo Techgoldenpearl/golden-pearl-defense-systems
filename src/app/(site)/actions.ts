@@ -21,9 +21,9 @@ const RESUME = "Resume / portfolio link";
 export type FormInput = { kind: "enquiry" | "application"; name: string; phone: string; email: string; fields: Spec[]; /** Honeypot: real visitors leave this empty. */ website?: string };
 
 /**
- * Stores a form submission in the admin inbox and returns a WhatsApp link
- * that delivers the same message to the company number. Job applications are
- * also added to the hiring sheet in Google Drive, and a resume file (`resume`
+ * Stores a form submission in the admin inbox. An enquiry gets back a WhatsApp
+ * link that delivers the same message to the company number. A job application
+ * goes to the hiring sheet in Google Drive instead, and a resume file (`resume`
  * in `upload`) is saved to the same folder first, so an application is never
  * accepted without the file the applicant chose.
  */
@@ -51,10 +51,13 @@ export async function submitForm(input: FormInput, upload?: FormData) {
   await saveSubmissions([record, ...(await getSubmissions())].slice(0, 2000));
   revalidatePath("/defense", "layout");
   // Google takes a few seconds, so the applicant does not wait for it. If it fails, the inbox still has the application and offers to save it again.
-  if (kind === "application") after(() => saveApplicationToDrive(record));
+  if (kind === "application") {
+    after(() => saveApplicationToDrive(record));
+    return { ok: true as const, wa: "" };
+  }
 
   const settings = await getSettings();
-  const message = waMessage(kind === "application" ? "New job application" : "New website enquiry", [{ label: "Name", value: name }, { label: "Phone", value: phone }, { label: "Email", value: email }, ...fields], "Sent from goldenpearldefensesystems.com");
+  const message = waMessage("New website enquiry", [{ label: "Name", value: name }, { label: "Phone", value: phone }, { label: "Email", value: email }, ...fields], "Sent from goldenpearldefensesystems.com");
   await notifyWhatsApp(settings.whatsapp, message);
   return { ok: true as const, wa: waLink(settings.whatsapp, message) };
 }

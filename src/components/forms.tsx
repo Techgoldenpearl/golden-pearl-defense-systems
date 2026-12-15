@@ -9,20 +9,16 @@ import { Arrow } from "./ui";
 type State = { status: "idle" | "sending" | "done" | "error"; message?: string; wa?: string };
 
 /**
- * Sends a form to the server (which keeps it in the admin inbox) and then
- * opens WhatsApp with the same message addressed to the company number.
+ * Sends a form to the server, which keeps it in the admin inbox. With `whatsapp`
+ * it then opens WhatsApp with the same message addressed to the company number;
+ * without it the visitor stays on the page.
  */
-export function useWhatsAppSubmit() {
+export function useFormSubmit({ whatsapp }: { whatsapp: boolean }) {
   const [state, setState] = useState<State>({ status: "idle" });
 
   const send = async (input: FormInput, upload?: FormData) => {
     // Browsers only allow a new tab while the click is still being handled, so open it first and point it at WhatsApp afterwards.
-    const tab = window.open("", "_blank");
-    if (tab) {
-      // A resume takes a few seconds to upload, and the applicant is looking at this tab meanwhile.
-      tab.document.title = "Sending…";
-      tab.document.body.textContent = "Sending your details. Please wait a moment.";
-    }
+    const tab = whatsapp ? window.open("", "_blank") : null;
     setState({ status: "sending" });
     try {
       const res = await submitForm(input, upload);
@@ -99,7 +95,7 @@ const read = (e: FormEvent<HTMLFormElement>) => {
 };
 
 export function EnquiryForm({ interests }: { interests: string[] }) {
-  const { state, send, reset } = useWhatsAppSubmit();
+  const { state, send, reset } = useFormSubmit({ whatsapp: true });
   if (state.status === "done") return <Sent title="Enquiry sent" text="We have your details and will get back to you." wa={state.wa} onAgain={reset} />;
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -157,7 +153,7 @@ const YEARS = Array.from({ length: 21 }, (_, n) => n);
 const years = (n: string) => (n === "" ? "" : n === "0" ? "0 (fresher)" : n === "1" ? "1 year" : `${n} years`);
 
 export function ApplicationForm({ roles, canUpload }: { roles: string[]; /** Resume files can be saved to the company's Drive. */ canUpload: boolean }) {
-  const { state, send, reset } = useWhatsAppSubmit();
+  const { state, send, reset } = useFormSubmit({ whatsapp: false });
   const [resume, setResume] = useState<Resume>(NO_RESUME);
   const [problem, setProblem] = useState("");
   const again = () => {
