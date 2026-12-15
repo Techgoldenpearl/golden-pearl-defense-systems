@@ -21,7 +21,7 @@ export function useWhatsAppSubmit() {
     if (tab) {
       // A resume takes a few seconds to upload, and the applicant is looking at this tab meanwhile.
       tab.document.title = "Sending…";
-      tab.document.body.textContent = "Sending your details. WhatsApp will open here in a moment.";
+      tab.document.body.textContent = "Sending your details. Please wait a moment.";
     }
     setState({ status: "sending" });
     try {
@@ -84,7 +84,7 @@ function Footer({ state, cta }: { state: State; cta: string }) {
         {state.status === "sending" ? "Sending…" : cta} <Arrow />
       </button>
       <p className={`label ${state.status === "error" ? "text-threat" : "text-ash"}`} role="status">
-        {state.status === "error" ? state.message : "WhatsApp opens next: press Send there too"}
+        {state.status === "error" && state.message}
       </p>
     </div>
   );
@@ -164,7 +164,7 @@ export function ApplicationForm({ roles, canUpload }: { roles: string[]; /** Res
     setResume(NO_RESUME);
     reset();
   };
-  if (state.status === "done") return <Sent title="Application sent" text="Thank you for applying. Our team will review your details and contact you soon." wa={state.wa} onAgain={again} />;
+  if (state.status === "done") return <Sent title="Application received" text="Thank you for applying. We have received your application. Our team will review your details and contact you soon." onAgain={again} />;
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
