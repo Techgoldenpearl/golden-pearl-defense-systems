@@ -13,11 +13,6 @@ export const metadata: Metadata = {
 // Leaves room for an application to reach Google Drive after the applicant has their answer.
 export const maxDuration = 60;
 
-const formatDate = (iso: string) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-};
-
 export default async function CareersPage() {
   const [jobs, { email }] = await Promise.all([list("jobs").then((all) => all.filter((j) => j.open)), getSettings()]);
 
@@ -55,7 +50,7 @@ export default async function CareersPage() {
                     </div>
                     <div>
                       <JobText text={j.summary} />
-                      <p className="label mt-5 text-ash">{[j.location, j.posted && `Posted ${formatDate(j.posted)}`].filter(Boolean).join(" · ")}</p>
+                      {j.location && <p className="label mt-5 text-ash">{j.location}</p>}
                     </div>
                     <span className="btn btn-ghost">
                       Apply <Arrow />
