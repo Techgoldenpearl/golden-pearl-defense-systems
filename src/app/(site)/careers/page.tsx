@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Open positions at Golden Pearl Defense Systems.",
 };
 
-// Leaves room for a résumé and the application to reach Google Drive.
+// Leaves room for a resume and the application to reach Google Drive.
 export const maxDuration = 60;
 
 export default async function CareersPage() {

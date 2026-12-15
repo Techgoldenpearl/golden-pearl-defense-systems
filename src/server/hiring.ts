@@ -5,7 +5,7 @@
  * owner runs a small Google Apps Script (connectorScript below, copied from
  * Settings → Job applications). The site posts each application to it, and it
  * adds a row to the "Job applications" sheet in whichever folder the admin
- * panel names. Résumé files go into a "Resumes" folder next to the sheet. The
+ * panel names. Resume files go into a "Resumes" folder next to the sheet. The
  * script only accepts requests that carry the shared key.
  */
 
@@ -35,7 +35,7 @@ export async function hiringStatus(): Promise<HiringInfo> {
   return { ready: Boolean(h.folderUrl && h.scriptUrl), files: Boolean(h.files), folderUrl: h.folderUrl, scriptUrl: h.scriptUrl, folderName: h.folderName, sheetUrl: h.sheetUrl, script: connectorScript(keyOf(h)) };
 }
 
-/** Whether applicants can be offered a file upload: a script set up before résumé files existed would drop them. */
+/** Whether applicants can be offered a file upload: a script set up before resume files existed would drop them. */
 export async function acceptsResumes() {
   const h = await getHiring();
   return Boolean(h.folderUrl && h.scriptUrl && h.files);
@@ -100,7 +100,7 @@ export async function saveApplicationToDrive(s: Submission): Promise<{ ok: true 
 // The first bytes of a PDF, a .docx (a zip) and an old .doc.
 const SIGNATURES: Record<string, string> = { pdf: "25504446", docx: "504b0304", doc: "d0cf11e0" };
 
-/** Saves an applicant's résumé to the "Resumes" folder in Drive and returns its link. `title` names the file. */
+/** Saves an applicant's resume to the "Resumes" folder in Drive and returns its link. `title` names the file. */
 export async function uploadResume(file: File, title: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const wrong = resumeProblem(file);
   if (wrong) return { ok: false, error: wrong };
@@ -110,7 +110,7 @@ export async function uploadResume(file: File, title: string): Promise<{ ok: tru
   const h = await getHiring();
   const name = `${title.replace(/[\\/:*?"<>|\r\n]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 150)}.${ext}`;
   const res = (await acceptsResumes()) ? await post({ ...h, key: keyOf(h) }, { file: { name, type: resumeType(file.name), data: bytes.toString("base64") } }) : null;
-  if (!res?.ok || !res.file) return { ok: false, error: "Your résumé could not be uploaded just now. Please try again, or share a Google Drive link instead." };
+  if (!res?.ok || !res.file) return { ok: false, error: "Your resume could not be uploaded just now. Please try again, or share a Google Drive link instead." };
   return { ok: true, url: res.file };
 }
 
@@ -192,6 +192,12 @@ function openSheet(folder, id) {
 function addRow(sheet, row) {
   const width = sheet.getLastColumn();
   let columns = width ? sheet.getRange(1, 1, 1, width).getDisplayValues()[0] : [];
+  // This column was first written with accents; rename it rather than starting a second one.
+  const accented = columns.indexOf("Résumé / portfolio link");
+  if (accented >= 0 && columns.indexOf("Resume / portfolio link") < 0) {
+    columns[accented] = "Resume / portfolio link";
+    sheet.getRange(1, accented + 1, 1, 1).setValues([[columns[accented]]]);
+  }
   const added = row.map((c) => c[0]).filter((c) => columns.indexOf(c) < 0);
   if (added.length) {
     sheet.getRange(1, columns.length + 1, 1, added.length).setValues([added]).setFontWeight("bold");

@@ -19,7 +19,7 @@ export function useWhatsAppSubmit() {
     // Browsers only allow a new tab while the click is still being handled, so open it first and point it at WhatsApp afterwards.
     const tab = window.open("", "_blank");
     if (tab) {
-      // A résumé takes a few seconds to upload, and the applicant is looking at this tab meanwhile.
+      // A resume takes a few seconds to upload, and the applicant is looking at this tab meanwhile.
       tab.document.title = "Sending…";
       tab.document.body.textContent = "Sending your details. WhatsApp will open here in a moment.";
     }
@@ -156,7 +156,7 @@ export function EnquiryForm({ interests }: { interests: string[] }) {
 const YEARS = Array.from({ length: 21 }, (_, n) => n);
 const years = (n: string) => (n === "" ? "" : n === "0" ? "0 (fresher)" : n === "1" ? "1 year" : `${n} years`);
 
-export function ApplicationForm({ roles, canUpload }: { roles: string[]; /** Résumé files can be saved to the company's Drive. */ canUpload: boolean }) {
+export function ApplicationForm({ roles, canUpload }: { roles: string[]; /** Resume files can be saved to the company's Drive. */ canUpload: boolean }) {
   const { state, send, reset } = useWhatsAppSubmit();
   const [resume, setResume] = useState<Resume>(NO_RESUME);
   const [problem, setProblem] = useState("");
@@ -168,7 +168,7 @@ export function ApplicationForm({ roles, canUpload }: { roles: string[]; /** Ré
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (canUpload && !resume.from) return setProblem("Please add your résumé: upload a file or share a Google Drive link.");
+    if (canUpload && !resume.from) return setProblem("Please add your resume: upload a file or share a Google Drive link.");
     const get = read(e);
     let upload: FormData | undefined;
     if (resume.file) {
@@ -181,7 +181,7 @@ export function ApplicationForm({ roles, canUpload }: { roles: string[]; /** Ré
       { label: "Current city", value: get("city") },
       { label: "Current package", value: get("currentPackage") },
       { label: "Expected package", value: get("expectedPackage") },
-      { label: "Résumé / portfolio link", value: get("link") },
+      { label: "Resume / portfolio link", value: get("link") },
       { label: "About", value: get("message") },
     ];
     void send({ kind: "application", name: get("name"), phone: get("phone"), email: get("email"), fields, website: get("website") }, upload);

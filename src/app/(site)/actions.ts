@@ -15,15 +15,15 @@ const text = (v: unknown, max = 300) => String(v ?? "").trim().slice(0, max);
 /* Enquiries and job applications                                      */
 /* ------------------------------------------------------------------ */
 
-/** The column the résumé has in the hiring sheet; the form sends a field with this label. */
-const RESUME = "Résumé / portfolio link";
+/** The column the resume has in the hiring sheet; the form sends a field with this label. */
+const RESUME = "Resume / portfolio link";
 
 export type FormInput = { kind: "enquiry" | "application"; name: string; phone: string; email: string; fields: Spec[]; /** Honeypot: real visitors leave this empty. */ website?: string };
 
 /**
  * Stores a form submission in the admin inbox and returns a WhatsApp link
  * that delivers the same message to the company number. Job applications are
- * also added to the hiring sheet in Google Drive, and a résumé file (`resume`
+ * also added to the hiring sheet in Google Drive, and a resume file (`resume`
  * in `upload`) is saved to the same folder first, so an application is never
  * accepted without the file the applicant chose.
  */
@@ -39,13 +39,13 @@ export async function submitForm(input: FormInput, upload?: FormData) {
   const kind = input.kind === "application" ? "application" : "enquiry";
   if (kind === "application") {
     const resume = fields.find((f) => f.label === RESUME);
-    if (!resume) return { error: "Please add your résumé." };
+    if (!resume) return { error: "Please add your resume." };
     const file = upload?.get("resume");
     if (file instanceof File) {
       const saved = await uploadResume(file, [name, fields.find((f) => f.label === "Applying for")?.value].filter(Boolean).join(" - "));
       if (!saved.ok) return { error: saved.error };
       resume.value = saved.url;
-    } else if (!/^https?:\/\//i.test(resume.value)) return { error: "Please add your résumé: upload a file or share its link." };
+    } else if (!/^https?:\/\//i.test(resume.value)) return { error: "Please add your resume: upload a file or share its link." };
   }
   const record: Submission = { id: newId(), kind, at: new Date().toISOString(), name, phone, email, fields, read: false };
   await saveSubmissions([record, ...(await getSubmissions())].slice(0, 2000));

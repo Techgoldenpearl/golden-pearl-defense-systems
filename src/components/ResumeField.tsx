@@ -11,7 +11,7 @@ const icon = { viewBox: "0 0 24 24", width: 24, height: 24, fill: "none", stroke
 const size = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
 /**
- * The résumé box: a file from the applicant's device, or a link from their Google Drive. Without `canUpload`
+ * The resume box: a file from the applicant's device, or a link from their Google Drive. Without `canUpload`
  * (the company's Drive cannot take files yet, see src/server/hiring.ts) only the link is offered.
  */
 export default function ResumeField({ value, onChange, canUpload, problem }: { value: Resume; onChange: (r: Resume) => void; canUpload: boolean; problem?: string }) {
@@ -34,7 +34,7 @@ export default function ResumeField({ value, onChange, canUpload, problem }: { v
   return (
     <div role="group" aria-labelledby="resume-label">
       <span id="resume-label" className="label text-ash">
-        Résumé *
+        Resume *
       </span>
 
       <div className={`mt-3 border border-dashed p-3 ${error ? "border-threat" : "border-white/30"}`} onDragOver={(e) => e.preventDefault()} onDrop={drop}>
@@ -91,7 +91,7 @@ export default function ResumeField({ value, onChange, canUpload, problem }: { v
 
         {from === "drive" && (
           <div className={canUpload ? "mt-3 px-1" : "px-1"}>
-            <input name="link" type="url" required className="field" aria-label="Link to your résumé" placeholder="Paste the link: https://drive.google.com/…" />
+            <input name="link" type="url" required className="field" aria-label="Link to your resume" placeholder="Paste the link: https://drive.google.com/…" />
             <p className="mt-2.5 text-sm text-ash">
               In Drive, set the file to “Anyone with the link” so we can open it.
               {!canUpload && (

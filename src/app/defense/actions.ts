@@ -146,7 +146,7 @@ export async function saveHiringAction(input: { folderUrl: string; scriptUrl: st
   const res = await checkDrive(folderUrl, scriptUrl, key);
   if (!res.ok) return { error: res.error };
   await saveHiring({ folderUrl, scriptUrl, key, folderName: res.folder, sheetUrl: res.sheet, files: res.files });
-  // The Careers page offers the résumé upload only when Drive can take files.
+  // The Careers page offers the resume upload only when Drive can take files.
   refresh();
   return { ok: true as const, folder: res.folder };
 }

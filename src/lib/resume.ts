@@ -1,4 +1,4 @@
-/** Rules for an uploaded résumé, checked in the browser before sending and again on the server. */
+/** Rules for an uploaded resume, checked in the browser before sending and again on the server. */
 
 export const RESUME_ACCEPT = ".pdf,.doc,.docx";
 
