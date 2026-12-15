@@ -4,8 +4,11 @@ type Block = { kind: "heading" | "text"; text: string } | { kind: "points"; poin
 // A dash, bullet or number at the start of a line, with the spaces before it.
 const POINT = /^(\s*)(?:[-–—•●▪·*]|\d{1,2}[.)])\s+(.+)$/;
 
-/** Splits a job description, as typed in the admin panel, into headings, paragraphs and points. */
-function parse(source: string): Block[] {
+/**
+ * Splits a job description, as typed in the admin panel, into headings, paragraphs and points. Lines that start
+ * with a dash become points, indented ones sit under the point above, and a line that ends with a colon is a heading.
+ */
+export function jobBlocks(source: string): Block[] {
   const blocks: Block[] = [];
   let base = 0;
   for (const line of source.split(/\r?\n/)) {
@@ -27,14 +30,28 @@ function parse(source: string): Block[] {
   return blocks;
 }
 
-/**
- * A job description. Lines that start with a dash become points, indented ones sit under the point above,
- * and a line that ends with a colon is a heading. Plain text stays a paragraph.
- */
-export default function JobText({ text }: { text: string }) {
+/** The first `count` points or paragraphs, and everything after them. Headings are not counted. */
+export function splitBlocks(blocks: Block[], count: number): [Block[], Block[]] {
+  const first: Block[] = [];
+  let left = count;
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (left === 0) return [first, blocks.slice(i)];
+    if (b.kind === "points" && b.points.length > left) {
+      first.push({ kind: "points", points: b.points.slice(0, left) });
+      return [first, [{ kind: "points", points: b.points.slice(left) }, ...blocks.slice(i + 1)]];
+    }
+    first.push(b);
+    if (b.kind === "points") left -= b.points.length;
+    else if (b.kind === "text") left--;
+  }
+  return [first, []];
+}
+
+export default function JobText({ blocks }: { blocks: Block[] }) {
   return (
     <div className="space-y-4 leading-relaxed text-bone/95">
-      {parse(text).map((b, i) =>
+      {blocks.map((b, i) =>
         b.kind !== "points" ? (
           <p key={i} className={b.kind === "heading" ? "font-semibold text-bone" : undefined}>
             {b.text}

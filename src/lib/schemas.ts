@@ -85,7 +85,7 @@ export type Order = {
   razorpayOrderId: string;
   razorpayPaymentId: string;
 };
-export type Submission = { id: string; kind: "enquiry" | "application"; at: string; name: string; phone: string; email: string; fields: Spec[]; read: boolean; /** Saved to the hiring sheet in Google Drive. */ drive?: boolean };
+export type Submission = { id: string; kind: "enquiry" | "application"; at: string; name: string; phone: string; email: string; fields: Spec[]; read: boolean; /** Saved to the hiring sheet in Google Drive. */ drive?: boolean; /** Why it could not be saved there, until it has been. */ driveError?: string };
 
 export type Field = {
   key: string;
@@ -149,7 +149,7 @@ export const COLLECTIONS = {
       { key: "team", label: "Team", type: "text" },
       { key: "location", label: "Location", type: "text" },
       { key: "type", label: "Type", type: "select", options: ["Full-time", "Part-time", "Internship", "Contract"] },
-      { key: "summary", label: "Summary and requirements", type: "textarea", help: "Start a line with a dash (-) to show it as a point; put two spaces before the dash to place it under the point above. A line that ends with a colon (:) becomes a heading." },
+      { key: "summary", label: "Summary and requirements", type: "textarea", help: "Start a line with a dash (-) to show it as a point; put two spaces before the dash to place it under the point above. A line that ends with a colon (:) becomes a heading. Visitors see the first two points and open the rest with a click. “On-site only” is added to every posting." },
       { key: "posted", label: "Posted on", type: "date", help: "For your own record. It is not shown on the website." },
       { key: "open", label: "Open for applications", type: "checkbox" },
     ],

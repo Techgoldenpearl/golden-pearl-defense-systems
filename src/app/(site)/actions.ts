@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { buyableProducts, getOrders, getSettings, getSubmissions, list, newId, saveList, saveOrders, saveSubmissions } from "@/server/store";
 import { createRazorpayOrder, modeOf, razorpayKeys, signatureValid } from "@/server/payments";
 import { notifyWhatsApp } from "@/server/notify";
-import { saveApplicationToDrive } from "@/server/hiring";
+import { saveApplicationToDrive, uploadResume } from "@/server/hiring";
 import { waLink, waMessage } from "@/lib/whatsapp";
 import { rupees, type Customer, type Order, type Spec, type Submission } from "@/lib/schemas";
 
@@ -15,14 +15,19 @@ const text = (v: unknown, max = 300) => String(v ?? "").trim().slice(0, max);
 /* Enquiries and job applications                                      */
 /* ------------------------------------------------------------------ */
 
+/** The column the résumé has in the hiring sheet; the form sends a field with this label. */
+const RESUME = "Résumé / portfolio link";
+
 export type FormInput = { kind: "enquiry" | "application"; name: string; phone: string; email: string; fields: Spec[]; /** Honeypot: real visitors leave this empty. */ website?: string };
 
 /**
  * Stores a form submission in the admin inbox and returns a WhatsApp link
  * that delivers the same message to the company number. Job applications are
- * also added to the hiring sheet in Google Drive.
+ * also added to the hiring sheet in Google Drive, and a résumé file (`resume`
+ * in `upload`) is saved to the same folder first, so an application is never
+ * accepted without the file the applicant chose.
  */
-export async function submitForm(input: FormInput) {
+export async function submitForm(input: FormInput, upload?: FormData) {
   if (text(input.website)) return { ok: true as const, wa: "" }; // a bot filled the hidden field
   const name = text(input.name, 120);
   const phone = text(input.phone, 30);
@@ -32,6 +37,16 @@ export async function submitForm(input: FormInput) {
 
   const fields = (Array.isArray(input.fields) ? input.fields : []).slice(0, 12).map((f) => ({ label: text(f?.label, 60), value: text(f?.value, 2000) }));
   const kind = input.kind === "application" ? "application" : "enquiry";
+  if (kind === "application") {
+    const resume = fields.find((f) => f.label === RESUME);
+    if (!resume) return { error: "Please add your résumé." };
+    const file = upload?.get("resume");
+    if (file instanceof File) {
+      const saved = await uploadResume(file, [name, fields.find((f) => f.label === "Applying for")?.value].filter(Boolean).join(" - "));
+      if (!saved.ok) return { error: saved.error };
+      resume.value = saved.url;
+    } else if (!/^https?:\/\//i.test(resume.value)) return { error: "Please add your résumé: upload a file or share its link." };
+  }
   const record: Submission = { id: newId(), kind, at: new Date().toISOString(), name, phone, email, fields, read: false };
   await saveSubmissions([record, ...(await getSubmissions())].slice(0, 2000));
   revalidatePath("/defense", "layout");

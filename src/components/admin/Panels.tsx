@@ -312,9 +312,9 @@ export function Inbox({ items, drive }: { items: Submission[]; drive: boolean })
               </button>
             </div>
           </div>
-          {failed?.id === s.id && (
+          {(failed?.id === s.id || s.driveError) && (
             <p role="alert" className="mt-4 rounded-sm border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-              {failed.text}
+              Not in Google Drive yet. {failed?.id === s.id ? failed.text : s.driveError}
             </p>
           )}
           <dl className="mt-4 grid gap-x-8 gap-y-2 text-[0.95rem] md:grid-cols-[10rem_1fr]">
@@ -323,7 +323,15 @@ export function Inbox({ items, drive }: { items: Submission[]; drive: boolean })
               .map((r, i) => (
                 <div key={i} className="contents">
                   <dt className="text-white/55">{r.label}</dt>
-                  <dd className="whitespace-pre-wrap break-words text-bone/90">{r.value}</dd>
+                  <dd className="whitespace-pre-wrap break-words text-bone/90">
+                    {/^https?:\/\/\S+$/i.test(r.value) ? (
+                      <a href={r.value} target="_blank" rel="noopener noreferrer" className="text-gold underline hover:text-gold-hi">
+                        {r.value}
+                      </a>
+                    ) : (
+                      r.value
+                    )}
+                  </dd>
                 </div>
               ))}
           </dl>

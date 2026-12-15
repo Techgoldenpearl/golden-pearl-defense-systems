@@ -277,7 +277,7 @@ export const savePaymentKeys = (k: { keyId: string; keySecret: string }) => writ
  * Where job applications are saved in Google Drive; see src/server/hiring.ts. It holds the connector's key, so it is
  * kept apart from Settings, which the browser receives.
  */
-export type Hiring = { folderUrl: string; scriptUrl: string; key: string; folderName: string; sheetUrl: string };
+export type Hiring = { folderUrl: string; scriptUrl: string; key: string; folderName: string; sheetUrl: string; /** The script in Google is recent enough to save résumé files. */ files?: boolean };
 const NO_HIRING: Hiring = { folderUrl: "", scriptUrl: "", key: "", folderName: "", sheetUrl: "" };
 export const getHiring = () => readDoc<Hiring>("hiring", NO_HIRING);
 export const saveHiring = (h: Hiring | null) => writeDoc("hiring", h ?? NO_HIRING);

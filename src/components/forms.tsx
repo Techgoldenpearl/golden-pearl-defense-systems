@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { submitForm, type FormInput } from "@/app/(site)/actions";
 import type { Spec } from "@/lib/schemas";
+import ResumeField, { NO_RESUME, type Resume } from "./ResumeField";
 import { Arrow } from "./ui";
 
 type State = { status: "idle" | "sending" | "done" | "error"; message?: string; wa?: string };
@@ -14,12 +15,17 @@ type State = { status: "idle" | "sending" | "done" | "error"; message?: string; 
 export function useWhatsAppSubmit() {
   const [state, setState] = useState<State>({ status: "idle" });
 
-  const send = async (input: FormInput) => {
+  const send = async (input: FormInput, upload?: FormData) => {
     // Browsers only allow a new tab while the click is still being handled, so open it first and point it at WhatsApp afterwards.
     const tab = window.open("", "_blank");
+    if (tab) {
+      // A résumé takes a few seconds to upload, and the applicant is looking at this tab meanwhile.
+      tab.document.title = "Sending…";
+      tab.document.body.textContent = "Sending your details. WhatsApp will open here in a moment.";
+    }
     setState({ status: "sending" });
     try {
-      const res = await submitForm(input);
+      const res = await submitForm(input, upload);
       if ("error" in res && res.error) {
         tab?.close();
         setState({ status: "error", message: res.error });
@@ -50,12 +56,13 @@ function Label({ children, text }: { children: ReactNode; text: string }) {
 }
 
 /** Shown in place of the form once it has been sent. */
-function Sent({ title, text = "We have your details. WhatsApp should have opened with your message ready: press send there to reach us directly.", wa, onAgain }: { title: string; text?: string; wa?: string; onAgain: () => void }) {
+function Sent({ title, text, wa, onAgain }: { title: string; text: string; wa?: string; onAgain: () => void }) {
   return (
     <div className="py-6 text-center" role="status">
       <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-gold text-2xl text-gold">✓</span>
       <p className="display mt-6 text-2xl">{title}</p>
       <p className="mx-auto mt-3 max-w-sm text-bone/95">{text}</p>
+      {wa && <p className="mx-auto mt-3 max-w-sm text-sm text-ash">One last step: WhatsApp has opened with your details filled in. Press Send there so our team gets them on WhatsApp too.</p>}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         {wa && (
           <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
@@ -77,7 +84,7 @@ function Footer({ state, cta }: { state: State; cta: string }) {
         {state.status === "sending" ? "Sending…" : cta} <Arrow />
       </button>
       <p className={`label ${state.status === "error" ? "text-threat" : "text-ash"}`} role="status">
-        {state.status === "error" ? state.message : "Sent to our team and to WhatsApp"}
+        {state.status === "error" ? state.message : "WhatsApp opens next: press Send there too"}
       </p>
     </div>
   );
@@ -93,7 +100,7 @@ const read = (e: FormEvent<HTMLFormElement>) => {
 
 export function EnquiryForm({ interests }: { interests: string[] }) {
   const { state, send, reset } = useWhatsAppSubmit();
-  if (state.status === "done") return <Sent title="Enquiry sent" wa={state.wa} onAgain={reset} />;
+  if (state.status === "done") return <Sent title="Enquiry sent" text="We have your details and will get back to you." wa={state.wa} onAgain={reset} />;
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -145,23 +152,39 @@ export function EnquiryForm({ interests }: { interests: string[] }) {
   );
 }
 
-export function ApplicationForm({ roles }: { roles: string[] }) {
+/** Whole years of experience an applicant can choose. */
+const YEARS = Array.from({ length: 21 }, (_, n) => n);
+const years = (n: string) => (n === "" ? "" : n === "0" ? "0 (fresher)" : n === "1" ? "1 year" : `${n} years`);
+
+export function ApplicationForm({ roles, canUpload }: { roles: string[]; /** Résumé files can be saved to the company's Drive. */ canUpload: boolean }) {
   const { state, send, reset } = useWhatsAppSubmit();
-  if (state.status === "done") return <Sent title="Application sent" text="We have your application. WhatsApp should have opened with your details ready: press send there too, so our hiring team sees it straight away." wa={state.wa} onAgain={reset} />;
+  const [resume, setResume] = useState<Resume>(NO_RESUME);
+  const [problem, setProblem] = useState("");
+  const again = () => {
+    setResume(NO_RESUME);
+    reset();
+  };
+  if (state.status === "done") return <Sent title="Application sent" text="Thank you for applying. Our team will review your details and contact you soon." wa={state.wa} onAgain={again} />;
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (canUpload && !resume.from) return setProblem("Please add your résumé: upload a file or share a Google Drive link.");
     const get = read(e);
+    let upload: FormData | undefined;
+    if (resume.file) {
+      upload = new FormData();
+      upload.set("resume", resume.file);
+    }
     const fields: Spec[] = [
       { label: "Applying for", value: get("role") || "Open application" },
-      { label: "Experience", value: get("experience") },
+      { label: "Experience", value: years(get("experience")) },
       { label: "Current city", value: get("city") },
       { label: "Current package", value: get("currentPackage") },
       { label: "Expected package", value: get("expectedPackage") },
       { label: "Résumé / portfolio link", value: get("link") },
       { label: "About", value: get("message") },
     ];
-    void send({ kind: "application", name: get("name"), phone: get("phone"), email: get("email"), fields, website: get("website") });
+    void send({ kind: "application", name: get("name"), phone: get("phone"), email: get("email"), fields, website: get("website") }, upload);
   };
 
   return (
@@ -185,10 +208,17 @@ export function ApplicationForm({ roles }: { roles: string[] }) {
           <input name="phone" type="tel" required autoComplete="tel" className="field" placeholder="+91" />
         </Label>
         <Label text="Email *">
-          <input name="email" type="email" required autoComplete="email" className="field" placeholder="you@example.com" />
+          <input name="email" type="email" required autoComplete="email" className="field" placeholder="you@gmail.com" />
         </Label>
-        <Label text="Experience">
-          <input name="experience" className="field" placeholder="e.g. 2 years, or fresher" />
+        <Label text="Experience (years)">
+          <select name="experience" className="field" defaultValue="">
+            <option value="">Select</option>
+            {YEARS.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
         </Label>
         <Label text="Current city">
           <input name="city" autoComplete="address-level2" className="field" placeholder="City" />
@@ -200,13 +230,19 @@ export function ApplicationForm({ roles }: { roles: string[] }) {
           <input name="expectedPackage" required className="field" placeholder="e.g. ₹8 LPA" />
         </Label>
         <div className="sm:col-span-2">
-          <Label text="Résumé or portfolio link *">
-            <input name="link" type="url" required className="field" placeholder="https://… Google Drive, LinkedIn or GitHub link" />
-          </Label>
+          <ResumeField
+            value={resume}
+            onChange={(r) => {
+              setResume(r);
+              setProblem("");
+            }}
+            canUpload={canUpload}
+            problem={problem}
+          />
         </div>
         <div className="sm:col-span-2">
-          <Label text="Why you *">
-            <textarea name="message" required rows={4} className="field resize-none" placeholder="What have you built, and what do you want to work on?" />
+          <Label text="Why you (optional)">
+            <textarea name="message" rows={4} className="field resize-none" placeholder="What have you built, and what do you want to work on?" />
           </Label>
         </div>
       </div>

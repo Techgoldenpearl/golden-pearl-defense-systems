@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getSettings, list } from "@/server/store";
+import { acceptsResumes } from "@/server/hiring";
 import PageHero from "@/components/PageHero";
 import { ApplicationForm } from "@/components/forms";
-import JobText from "@/components/JobText";
+import JobCard from "@/components/JobCard";
 import { Arrow, MaskedHeading, Reveal, SectionLabel } from "@/components/ui";
 
 export const metadata: Metadata = {
@@ -10,11 +11,11 @@ export const metadata: Metadata = {
   description: "Open positions at Golden Pearl Defense Systems.",
 };
 
-// Leaves room for an application to reach Google Drive after the applicant has their answer.
+// Leaves room for a résumé and the application to reach Google Drive.
 export const maxDuration = 60;
 
 export default async function CareersPage() {
-  const [jobs, { email }] = await Promise.all([list("jobs").then((all) => all.filter((j) => j.open)), getSettings()]);
+  const [jobs, { email }, canUpload] = await Promise.all([list("jobs").then((all) => all.filter((j) => j.open)), getSettings(), acceptsResumes()]);
 
   return (
     <>
@@ -43,19 +44,7 @@ export default async function CareersPage() {
             <ul className="mt-14 border-t border-white/15">
               {jobs.map((j, i) => (
                 <Reveal as="li" key={j.id} delay={i * 80} className="group border-b border-white/15 transition-colors duration-500 hover:bg-gold/[0.05]">
-                  <a href="#apply" className={`grid grid-cols-1 gap-4 py-8 md:grid-cols-[1.2fr_1.5fr_auto] md:gap-8 md:px-4 ${j.summary.includes("\n") ? "md:items-start" : "md:items-center"}`}>
-                    <div>
-                      <p className="label text-gold">{[j.team, j.type].filter(Boolean).join(" · ")}</p>
-                      <h3 className="display mt-3 text-2xl md:text-3xl">{j.title}</h3>
-                    </div>
-                    <div>
-                      <JobText text={j.summary} />
-                      {j.location && <p className="label mt-5 text-ash">{j.location}</p>}
-                    </div>
-                    <span className="btn btn-ghost">
-                      Apply <Arrow />
-                    </span>
-                  </a>
+                  <JobCard job={j} />
                 </Reveal>
               ))}
             </ul>
@@ -88,7 +77,7 @@ export default async function CareersPage() {
           </div>
           <Reveal delay={120} className="min-w-0">
             <div className="bracket border border-white/15 bg-panel/80 p-7 md:p-10">
-              <ApplicationForm roles={jobs.map((j) => j.title)} />
+              <ApplicationForm roles={jobs.map((j) => j.title)} canUpload={canUpload} />
             </div>
           </Reveal>
         </div>

@@ -145,15 +145,16 @@ export async function saveHiringAction(input: { folderUrl: string; scriptUrl: st
   const key = await currentKey();
   const res = await checkDrive(folderUrl, scriptUrl, key);
   if (!res.ok) return { error: res.error };
-  await saveHiring({ folderUrl, scriptUrl, key, folderName: res.folder, sheetUrl: res.sheet });
-  revalidatePath("/defense", "layout");
+  await saveHiring({ folderUrl, scriptUrl, key, folderName: res.folder, sheetUrl: res.sheet, files: res.files });
+  // The Careers page offers the résumé upload only when Drive can take files.
+  refresh();
   return { ok: true as const, folder: res.folder };
 }
 
 export async function removeHiringAction() {
   await requireAdmin();
   await saveHiring(null);
-  revalidatePath("/defense", "layout");
+  refresh();
 }
 
 /** Saves one application from the inbox to Drive: one sent before it was connected, or that did not get through. */
