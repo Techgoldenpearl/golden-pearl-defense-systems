@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 import { collectionDef, list, type CollectionKey } from "@/server/store";
+import { adminPage } from "@/server/auth";
 import { COLLECTIONS } from "@/lib/schemas";
 import CollectionEditor from "@/components/admin/CollectionEditor";
 
 export default async function CollectionPage({ params }: { params: Promise<{ collection: string }> }) {
+  await adminPage();
   const { collection } = await params;
   if (!Object.prototype.hasOwnProperty.call(COLLECTIONS, collection)) notFound();
   const def = await collectionDef(collection as CollectionKey);

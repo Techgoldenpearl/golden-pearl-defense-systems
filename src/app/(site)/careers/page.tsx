@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { getSettings, list } from "@/server/store";
 import PageHero from "@/components/PageHero";
 import { ApplicationForm } from "@/components/forms";
+import JobText from "@/components/JobText";
 import { Arrow, MaskedHeading, Reveal, SectionLabel } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Careers",
   description: "Open positions at Golden Pearl Defense Systems.",
 };
+
+// Leaves room for an application to reach Google Drive after the applicant has their answer.
+export const maxDuration = 60;
 
 const formatDate = (iso: string) => {
   const d = new Date(iso);
@@ -44,14 +48,14 @@ export default async function CareersPage() {
             <ul className="mt-14 border-t border-white/15">
               {jobs.map((j, i) => (
                 <Reveal as="li" key={j.id} delay={i * 80} className="group border-b border-white/15 transition-colors duration-500 hover:bg-gold/[0.05]">
-                  <a href="#apply" className="grid grid-cols-1 gap-4 py-8 md:grid-cols-[1.2fr_1.5fr_auto] md:items-center md:gap-8 md:px-4">
+                  <a href="#apply" className={`grid grid-cols-1 gap-4 py-8 md:grid-cols-[1.2fr_1.5fr_auto] md:gap-8 md:px-4 ${j.summary.includes("\n") ? "md:items-start" : "md:items-center"}`}>
                     <div>
                       <p className="label text-gold">{[j.team, j.type].filter(Boolean).join(" · ")}</p>
                       <h3 className="display mt-3 text-2xl md:text-3xl">{j.title}</h3>
                     </div>
                     <div>
-                      <p className="leading-relaxed text-bone/95">{j.summary}</p>
-                      <p className="label mt-3 text-ash">{[j.location, j.posted && `Posted ${formatDate(j.posted)}`].filter(Boolean).join(" · ")}</p>
+                      <JobText text={j.summary} />
+                      <p className="label mt-5 text-ash">{[j.location, j.posted && `Posted ${formatDate(j.posted)}`].filter(Boolean).join(" · ")}</p>
                     </div>
                     <span className="btn btn-ghost">
                       Apply <Arrow />

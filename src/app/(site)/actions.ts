@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { buyableProducts, getOrders, getSettings, getSubmissions, list, newId, saveList, saveOrders, saveSubmissions } from "@/server/store";
 import { createRazorpayOrder, modeOf, razorpayKeys, signatureValid } from "@/server/payments";
 import { notifyWhatsApp } from "@/server/notify";
+import { saveApplicationToDrive } from "@/server/hiring";
 import { waLink, waMessage } from "@/lib/whatsapp";
 import { rupees, type Customer, type Order, type Spec, type Submission } from "@/lib/schemas";
 
@@ -17,7 +19,8 @@ export type FormInput = { kind: "enquiry" | "application"; name: string; phone: 
 
 /**
  * Stores a form submission in the admin inbox and returns a WhatsApp link
- * that delivers the same message to the company number.
+ * that delivers the same message to the company number. Job applications are
+ * also added to the hiring sheet in Google Drive.
  */
 export async function submitForm(input: FormInput) {
   if (text(input.website)) return { ok: true as const, wa: "" }; // a bot filled the hidden field
@@ -32,6 +35,8 @@ export async function submitForm(input: FormInput) {
   const record: Submission = { id: newId(), kind, at: new Date().toISOString(), name, phone, email, fields, read: false };
   await saveSubmissions([record, ...(await getSubmissions())].slice(0, 2000));
   revalidatePath("/defense", "layout");
+  // Google takes a few seconds, so the applicant does not wait for it. If it fails, the inbox still has the application and offers to save it again.
+  if (kind === "application") after(() => saveApplicationToDrive(record));
 
   const settings = await getSettings();
   const message = waMessage(kind === "application" ? "New job application" : "New website enquiry", [{ label: "Name", value: name }, { label: "Phone", value: phone }, { label: "Email", value: email }, ...fields], "Sent from goldenpearldefensesystems.com");

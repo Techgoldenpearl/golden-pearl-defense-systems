@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { getOrders, getSettings, getSubmissions, list } from "@/server/store";
+import { adminPage } from "@/server/auth";
 import { analyticsConfigured, readGlance, type Glance } from "@/server/analytics";
 import { rupees } from "@/lib/schemas";
 
 const n = (v: number) => Math.round(v).toLocaleString("en-IN");
 
 export default async function AdminHome() {
+  await adminPage();
   const [orders, inbox, store, banners, team, jobs, social, settings] = await Promise.all([getOrders(), getSubmissions(), list("store"), list("banners"), list("team"), list("jobs"), list("social"), getSettings()]);
   const paid = orders.filter((o) => ["paid", "shipped", "delivered"].includes(o.status));
   const cards = [

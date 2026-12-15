@@ -273,6 +273,15 @@ export const saveSubmissions = (s: Submission[]) => writeDoc("submissions", s);
 export const getPaymentKeys = () => readDoc<{ keyId: string; keySecret: string }>("payments", { keyId: "", keySecret: "" });
 export const savePaymentKeys = (k: { keyId: string; keySecret: string }) => writeDoc("payments", k);
 
+/**
+ * Where job applications are saved in Google Drive; see src/server/hiring.ts. It holds the connector's key, so it is
+ * kept apart from Settings, which the browser receives.
+ */
+export type Hiring = { folderUrl: string; scriptUrl: string; key: string; folderName: string; sheetUrl: string };
+const NO_HIRING: Hiring = { folderUrl: "", scriptUrl: "", key: "", folderName: "", sheetUrl: "" };
+export const getHiring = () => readDoc<Hiring>("hiring", NO_HIRING);
+export const saveHiring = (h: Hiring | null) => writeDoc("hiring", h ?? NO_HIRING);
+
 export const newId = () => randomUUID();
 
 /** Products visible in the store. */

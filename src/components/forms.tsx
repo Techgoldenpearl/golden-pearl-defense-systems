@@ -10,14 +10,13 @@ type State = { status: "idle" | "sending" | "done" | "error"; message?: string; 
 /**
  * Sends a form to the server (which keeps it in the admin inbox) and then
  * opens WhatsApp with the same message addressed to the company number.
- * With `whatsapp` off the visitor stays on the page and the form only goes to the inbox.
  */
-export function useWhatsAppSubmit({ whatsapp = true }: { whatsapp?: boolean } = {}) {
+export function useWhatsAppSubmit() {
   const [state, setState] = useState<State>({ status: "idle" });
 
   const send = async (input: FormInput) => {
     // Browsers only allow a new tab while the click is still being handled, so open it first and point it at WhatsApp afterwards.
-    const tab = whatsapp ? window.open("", "_blank") : null;
+    const tab = window.open("", "_blank");
     setState({ status: "sending" });
     try {
       const res = await submitForm(input);
@@ -26,7 +25,7 @@ export function useWhatsAppSubmit({ whatsapp = true }: { whatsapp?: boolean } = 
         setState({ status: "error", message: res.error });
         return false;
       }
-      const wa = whatsapp && "wa" in res ? res.wa : "";
+      const wa = "wa" in res ? res.wa : "";
       if (wa && tab) tab.location.href = wa;
       else tab?.close();
       setState({ status: "done", wa });
@@ -71,14 +70,14 @@ function Sent({ title, text = "We have your details. WhatsApp should have opened
   );
 }
 
-function Footer({ state, cta, note = "Sent to our team and to WhatsApp" }: { state: State; cta: string; note?: string }) {
+function Footer({ state, cta }: { state: State; cta: string }) {
   return (
     <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
       <button type="submit" className="btn btn-gold" disabled={state.status === "sending"}>
         {state.status === "sending" ? "Sending…" : cta} <Arrow />
       </button>
       <p className={`label ${state.status === "error" ? "text-threat" : "text-ash"}`} role="status">
-        {state.status === "error" ? state.message : note}
+        {state.status === "error" ? state.message : "Sent to our team and to WhatsApp"}
       </p>
     </div>
   );
@@ -147,8 +146,8 @@ export function EnquiryForm({ interests }: { interests: string[] }) {
 }
 
 export function ApplicationForm({ roles }: { roles: string[] }) {
-  const { state, send, reset } = useWhatsAppSubmit({ whatsapp: false });
-  if (state.status === "done") return <Sent title="Application sent" text="We have your application. Our team will review it and get back to you by email or phone." onAgain={reset} />;
+  const { state, send, reset } = useWhatsAppSubmit();
+  if (state.status === "done") return <Sent title="Application sent" text="We have your application. WhatsApp should have opened with your details ready: press send there too, so our hiring team sees it straight away." wa={state.wa} onAgain={reset} />;
 
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -157,6 +156,8 @@ export function ApplicationForm({ roles }: { roles: string[] }) {
       { label: "Applying for", value: get("role") || "Open application" },
       { label: "Experience", value: get("experience") },
       { label: "Current city", value: get("city") },
+      { label: "Current package", value: get("currentPackage") },
+      { label: "Expected package", value: get("expectedPackage") },
       { label: "Résumé / portfolio link", value: get("link") },
       { label: "About", value: get("message") },
     ];
@@ -192,6 +193,12 @@ export function ApplicationForm({ roles }: { roles: string[] }) {
         <Label text="Current city">
           <input name="city" autoComplete="address-level2" className="field" placeholder="City" />
         </Label>
+        <Label text="Current package *">
+          <input name="currentPackage" required className="field" placeholder="e.g. ₹6 LPA, or fresher" />
+        </Label>
+        <Label text="Expected package *">
+          <input name="expectedPackage" required className="field" placeholder="e.g. ₹8 LPA" />
+        </Label>
         <div className="sm:col-span-2">
           <Label text="Résumé or portfolio link *">
             <input name="link" type="url" required className="field" placeholder="https://… Google Drive, LinkedIn or GitHub link" />
@@ -203,7 +210,7 @@ export function ApplicationForm({ roles }: { roles: string[] }) {
           </Label>
         </div>
       </div>
-      <Footer state={state} cta="Send application" note="Sent straight to our team" />
+      <Footer state={state} cta="Send application" />
     </form>
   );
 }

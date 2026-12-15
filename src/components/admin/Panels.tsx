@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteSubmission, login, markSubmission, removePaymentKeysAction, savePaymentKeysAction, setOrderStatus, updateSettings } from "@/app/defense/actions";
+import { deleteSubmission, login, markSubmission, removePaymentKeysAction, savePaymentKeysAction, sendToDrive, setOrderStatus, updateSettings } from "@/app/defense/actions";
 import { SETTINGS_FIELDS, rupees, type Order, type Settings, type Submission } from "@/lib/schemas";
 import { waLink } from "@/lib/whatsapp";
 import { FieldInput, btnDanger, btnGhost, btnGold, inputCls } from "./Fields";
@@ -253,8 +253,10 @@ export function OrdersList({ orders }: { orders: Order[] }) {
   );
 }
 
-export function Inbox({ items }: { items: Submission[] }) {
+/** `drive`: Google Drive is connected, so applications that are not in the sheet yet can be saved to it. */
+export function Inbox({ items, drive }: { items: Submission[]; drive: boolean }) {
   const router = useRouter();
+  const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
   const [pending, start] = useTransition();
   const act = (fn: () => Promise<unknown>) =>
     start(async () => {
@@ -273,9 +275,28 @@ export function Inbox({ items }: { items: Submission[] }) {
                 {!s.read && " · new"}
               </p>
               <p className="mt-1 text-lg font-bold text-bone">{s.name}</p>
-              <p className="text-sm text-white/60">{when(s.at)}</p>
+              <p className="text-sm text-white/60">
+                {when(s.at)}
+                {s.drive && " · saved in Google Drive"}
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
+              {s.kind === "application" && drive && !s.drive && (
+                <button
+                  type="button"
+                  className={btnGhost}
+                  disabled={pending}
+                  onClick={() =>
+                    act(async () => {
+                      setFailed(null);
+                      const res = await sendToDrive(s.id);
+                      if ("error" in res) setFailed({ id: s.id, text: res.error ?? "That did not save." });
+                    })
+                  }
+                >
+                  Save to Google Drive
+                </button>
+              )}
               <button type="button" className={btnGhost} disabled={pending} onClick={() => act(() => markSubmission(s.id, !s.read))}>
                 {s.read ? "Mark unread" : "Mark read"}
               </button>
@@ -291,6 +312,11 @@ export function Inbox({ items }: { items: Submission[] }) {
               </button>
             </div>
           </div>
+          {failed?.id === s.id && (
+            <p role="alert" className="mt-4 rounded-sm border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              {failed.text}
+            </p>
+          )}
           <dl className="mt-4 grid gap-x-8 gap-y-2 text-[0.95rem] md:grid-cols-[10rem_1fr]">
             {[{ label: "Phone", value: s.phone }, { label: "Email", value: s.email }, ...s.fields]
               .filter((r) => r.value)

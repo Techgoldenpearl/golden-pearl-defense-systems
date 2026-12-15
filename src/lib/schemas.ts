@@ -85,7 +85,7 @@ export type Order = {
   razorpayOrderId: string;
   razorpayPaymentId: string;
 };
-export type Submission = { id: string; kind: "enquiry" | "application"; at: string; name: string; phone: string; email: string; fields: Spec[]; read: boolean };
+export type Submission = { id: string; kind: "enquiry" | "application"; at: string; name: string; phone: string; email: string; fields: Spec[]; read: boolean; /** Saved to the hiring sheet in Google Drive. */ drive?: boolean };
 
 export type Field = {
   key: string;
@@ -141,7 +141,7 @@ export const COLLECTIONS = {
   jobs: {
     title: "Careers",
     singular: "job posting",
-    note: "Only postings marked open appear on the Careers page.",
+    note: "Only postings marked open appear on the Careers page. Where applications are saved is set under Settings → Job applications.",
     titleKey: "title",
     subtitleKey: "team",
     fields: [
@@ -149,7 +149,7 @@ export const COLLECTIONS = {
       { key: "team", label: "Team", type: "text" },
       { key: "location", label: "Location", type: "text" },
       { key: "type", label: "Type", type: "select", options: ["Full-time", "Part-time", "Internship", "Contract"] },
-      { key: "summary", label: "Summary", type: "textarea" },
+      { key: "summary", label: "Summary and requirements", type: "textarea", help: "Start a line with a dash (-) to show it as a point; put two spaces before the dash to place it under the point above. A line that ends with a colon (:) becomes a heading." },
       { key: "posted", label: "Posted on", type: "date" },
       { key: "open", label: "Open for applications", type: "checkbox" },
     ],

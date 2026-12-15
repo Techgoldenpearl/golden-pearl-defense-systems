@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { credentialsMatch, endSession, requireAdmin, startSession } from "@/server/auth";
-import { collectionDef, getOrders, getPaymentKeys, getSettings, getSubmissions, list, newId, saveList, saveOrders, savePaymentKeys, saveSettings, saveSubmissions, type CollectionKey } from "@/server/store";
+import { collectionDef, getOrders, getPaymentKeys, getSettings, getSubmissions, list, newId, saveHiring, saveList, saveOrders, savePaymentKeys, saveSettings, saveSubmissions, type CollectionKey } from "@/server/store";
 import { checkRazorpayKeys, modeOf, validKeyId } from "@/server/payments";
+import { checkDrive, currentKey, folderIdOf, saveApplicationToDrive, validConnector } from "@/server/hiring";
 import { storeImage } from "@/server/storage";
 import { COLLECTIONS, SETTINGS_FIELDS, clean, gaMeasurementId, slugify, type Order, type Settings, type StoreProduct } from "@/lib/schemas";
 
@@ -128,6 +129,41 @@ export async function removePaymentKeysAction() {
   await savePaymentKeys({ keyId: "", keySecret: "" });
   refresh();
   return { ok: true as const };
+}
+
+/* ------------------------------------------------------------------ */
+/* Job applications in Google Drive                                    */
+/* ------------------------------------------------------------------ */
+
+/** Saves the Drive folder and its script, but only after the script has opened the folder. */
+export async function saveHiringAction(input: { folderUrl: string; scriptUrl: string }) {
+  await requireAdmin();
+  const folderUrl = String(input?.folderUrl ?? "").trim();
+  const scriptUrl = String(input?.scriptUrl ?? "").trim();
+  if (!folderIdOf(folderUrl)) return { error: "That is not the link of a Google Drive folder. Open the folder in Drive and copy the address; it looks like https://drive.google.com/drive/folders/…" };
+  if (!validConnector(scriptUrl)) return { error: "Paste the web app link that Google showed after Deploy. It starts with https://script.google.com/ and ends with /exec." };
+  const key = await currentKey();
+  const res = await checkDrive(folderUrl, scriptUrl, key);
+  if (!res.ok) return { error: res.error };
+  await saveHiring({ folderUrl, scriptUrl, key, folderName: res.folder, sheetUrl: res.sheet });
+  revalidatePath("/defense", "layout");
+  return { ok: true as const, folder: res.folder };
+}
+
+export async function removeHiringAction() {
+  await requireAdmin();
+  await saveHiring(null);
+  revalidatePath("/defense", "layout");
+}
+
+/** Saves one application from the inbox to Drive: one sent before it was connected, or that did not get through. */
+export async function sendToDrive(id: string) {
+  await requireAdmin();
+  const s = (await getSubmissions()).find((x) => x.id === id && x.kind === "application");
+  if (!s) return { error: "That application is no longer in the inbox." };
+  const res = await saveApplicationToDrive(s);
+  revalidatePath("/defense", "layout");
+  return res.ok ? { ok: true as const } : { error: res.error };
 }
 
 /* ------------------------------------------------------------------ */

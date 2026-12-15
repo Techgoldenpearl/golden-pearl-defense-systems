@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getOrders, getSettings } from "@/server/store";
+import { adminPage } from "@/server/auth";
 import { analyticsConfigured, readAnalytics, type Analytics, type Line } from "@/server/analytics";
 import { rupees, type Order } from "@/lib/schemas";
 
@@ -8,6 +9,7 @@ const n = (v: number) => Math.round(v).toLocaleString("en-IN");
 
 /** The Analytics page: sales from the site's own orders, and visitors, pages, sources and purchases from Google Analytics. */
 export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  await adminPage();
   const { days: raw } = await searchParams;
   const days = RANGES.includes(Number(raw)) ? Number(raw) : 28;
   const [orders, settings] = await Promise.all([getOrders(), getSettings()]);

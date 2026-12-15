@@ -5,6 +5,7 @@
 
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 const COOKIE = "gp_admin";
 const HOURS = 8;
@@ -55,6 +56,17 @@ export async function isAdmin() {
   if (!payload || !sig || !same(sig, mac(payload))) return false;
   return Number(payload) > Date.now();
 }
+
+/**
+ * Call first in every admin page, before it reads anything. The check in the panel's layout is not enough: a page
+ * renders alongside its layout, so its data can end up in the response that sends a signed-out visitor to the login.
+ */
+export async function adminPage() {
+  if (!(await isAdmin())) redirect("/defense/login");
+}
+
+/** A fixed key for one purpose, made from the admin secret. */
+export const derivedKey = (purpose: string) => mac(`key:${purpose}`).slice(0, 40);
 
 /** Call at the top of every admin action: rendering a form only for admins is not a security boundary. */
 export async function requireAdmin() {
