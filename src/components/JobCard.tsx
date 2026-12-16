@@ -2,14 +2,14 @@
 
 import { useId, useState } from "react";
 import type { Job } from "@/lib/schemas";
-import JobText, { jobBlocks, splitBlocks } from "./JobText";
+import JobText, { briefOf, jobBlocks } from "./JobText";
 import { Arrow } from "./ui";
 
-/** One opening on the Careers page: the title and the first two points, with the rest of the description behind a click. */
+/** One opening on the Careers page: the title and the short summary, with the rest of the description behind a click. */
 export default function JobCard({ job }: { job: Job }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  const [brief, rest] = splitBlocks(jobBlocks(job.summary), 2);
+  const [brief, rest] = briefOf(jobBlocks(job.summary));
   const more = rest.length > 0;
 
   return (
@@ -31,7 +31,7 @@ export default function JobCard({ job }: { job: Job }) {
             <>
               <div id={id} aria-hidden={!open} className={`grid transition-[grid-template-rows,visibility] duration-500 ease-[var(--ease-out-expo)] ${open ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"}`}>
                 <div className="overflow-hidden">
-                  <div className="pt-2.5">
+                  <div className={rest[0].kind === "points" ? "pt-2.5" : "pt-5"}>
                     <JobText blocks={rest} />
                     <p className="mt-5 border-l-2 border-gold pl-4 text-bone/95">This position is on-site only. Remote or hybrid work is not available.</p>
                   </div>
