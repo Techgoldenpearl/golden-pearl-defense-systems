@@ -68,14 +68,17 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: un
   const help = field.help && <p className="mt-1.5 text-sm text-white/55">{field.help}</p>;
 
   switch (field.type) {
-    case "textarea":
+    case "textarea": {
+      const rows = field.rows ?? 4;
       return (
         <div>
           {label}
-          <textarea id={id} rows={4} className={inputCls} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />
+          {/* Grows with the text, so a long one is never read through a small window. Where the browser cannot do that, `rows` sets the height. */}
+          <textarea id={id} rows={rows} className={`${inputCls} leading-relaxed [field-sizing:content]`} style={{ minHeight: `calc(${rows}lh + 1.4rem)` }} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} />
           {help}
         </div>
       );
+    }
     case "checkbox":
       return (
         <div>
