@@ -5,7 +5,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Billboard } from "@react-three/drei";
 import * as THREE from "three";
 import { Effects, Precompile, StudioLights, usePrecompiled } from "./Rig";
-import { M } from "./materials";
+import { M, finGeometry } from "./materials";
+import { flameMaterial } from "./flame";
 import { useInView } from "@/lib/useInView";
 
 const PEARL = new THREE.Vector3(0, 2.1, 0);
@@ -82,174 +83,388 @@ function mulberry32(seed: number) {
 }
 
 /* ------------------------------------------------------------------ */
-/* The drones inside the pearl                                         */
+/* The interceptor drone and the missile inside the pearl              */
 /* ------------------------------------------------------------------ */
 
 const NAV_RED = new THREE.Color("#ff2a1f");
 const NAV_GREEN = new THREE.Color("#2cff6a");
+const NOZZLE_HOT = new THREE.Color("#ffb060");
+const UP = new THREE.Vector3(0, 1, 0);
+const ORIGIN = new THREE.Vector3();
 
-/** Shared by both drones: one set of materials, disposed once. */
-function useDroneMaterials() {
-  const mats = useMemo(
-    () => ({
-      shell: new THREE.MeshStandardMaterial({ color: "#5c606c", metalness: 0.55, roughness: 0.42 }),
-      dark: new THREE.MeshStandardMaterial({ color: "#23252c", metalness: 0.6, roughness: 0.45 }),
-      arm: new THREE.MeshStandardMaterial({ color: "#8a8f9c", metalness: 0.8, roughness: 0.32 }),
+/** A body of revolution laid along +Z (nose forward), from a profile of [radius, position along the axis]. */
+function latheZ(pts: [number, number][], seg = 28) {
+  const g = new THREE.LatheGeometry(
+    pts.map(([r, y]) => new THREE.Vector2(r, y)),
+    seg,
+  );
+  g.rotateX(Math.PI / 2);
+  return g;
+}
+
+/** A fin with its chord along the body (tip swept back toward -Z) and its span along +Y. */
+function finZ(root: number, tip: number, span: number, sweep: number, t: number) {
+  const g = finGeometry(root, tip, span, sweep, t);
+  g.rotateY(Math.PI / 2);
+  return g;
+}
+
+/** Materials and shapes shared by both craft, made once and disposed once. */
+function useCraftKit() {
+  const kit = useMemo(() => {
+    const mat = {
+      shell: new THREE.MeshStandardMaterial({ color: "#4a4e59", metalness: 0.6, roughness: 0.38 }),
+      dark: new THREE.MeshStandardMaterial({ color: "#1d1f25", metalness: 0.7, roughness: 0.4 }),
+      arm: new THREE.MeshStandardMaterial({ color: "#8a8f9c", metalness: 0.85, roughness: 0.3 }),
+      skin: new THREE.MeshStandardMaterial({ color: "#c9ccd2", metalness: 0.55, roughness: 0.32 }),
       trim: new THREE.MeshStandardMaterial({ color: "#e2b24a", metalness: 1, roughness: 0.25, emissive: "#6b4a10", emissiveIntensity: 0.6 }),
-      blade: new THREE.MeshBasicMaterial({ color: "#f1eee4", transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }),
-      disc: new THREE.MeshBasicMaterial({ color: "#ffe9b8", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
-      lens: new THREE.MeshStandardMaterial({ color: "#0b0d14", metalness: 1, roughness: 0.1 }),
+      blade: new THREE.MeshBasicMaterial({ color: "#f1eee4", transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+      disc: new THREE.MeshBasicMaterial({ color: "#ffe9b8", transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }),
+      lens: new THREE.MeshStandardMaterial({ color: "#0b0d14", metalness: 1, roughness: 0.08 }),
+      seeker: new THREE.MeshBasicMaterial({ color: new THREE.Color("#ff6a3c").multiplyScalar(2.4), toneMapped: false }),
       red: new THREE.MeshBasicMaterial({ toneMapped: false }),
       green: new THREE.MeshBasicMaterial({ toneMapped: false }),
       strobe: new THREE.MeshBasicMaterial({ toneMapped: false }),
-    }),
-    [],
+      nozzle: new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide }),
+      flameOuter: flameMaterial("#ffb24a", "#ff4a12", 3),
+      flameCore: flameMaterial("#fff3d2", "#ffc257", 4),
+      smoke: new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uDpr: { value: 1 } },
+        vertexShader: /* glsl */ `
+          attribute float aAge; uniform float uDpr; varying float vAge;
+          void main(){
+            vAge = aAge;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = (3.5 + aAge * 14.0) * uDpr * (16.0 / -mv.z);
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: /* glsl */ `
+          varying float vAge;
+          void main(){
+            float d = length(gl_PointCoord - 0.5) * 2.0;
+            if (d > 1.0) discard;
+            // Hot and orange at the nozzle, cooling to a faint gold haze behind
+            vec3 col = mix(vec3(1.0, 0.62, 0.25), vec3(0.75, 0.6, 0.38), smoothstep(0.0, 0.4, vAge));
+            float a = pow(1.0 - d, 2.0) * pow(1.0 - vAge, 1.4) * 0.9;
+            gl_FragColor = vec4(col * a * 1.6, a);
+          }`,
+      }),
+    };
+    const geo = {
+      // Interceptor drone: a bullet fuselage with a seeker in the nose
+      droneBody: latheZ([
+        [0, -0.5],
+        [0.06, -0.48],
+        [0.095, -0.4],
+        [0.11, -0.22],
+        [0.11, 0.16],
+        [0.1, 0.3],
+        [0.075, 0.42],
+        [0.04, 0.5],
+        [0, 0.53],
+      ]),
+      droneFin: finZ(0.17, 0.07, 0.11, 0.09, 0.01),
+      // Missile: long slim body, a dark seeker nose and a nozzle at the tail
+      missileBody: latheZ([
+        [0.05, -0.62],
+        [0.066, -0.58],
+        [0.07, -0.52],
+        [0.07, 0.4],
+      ]),
+      missileNose: latheZ([
+        [0.07, 0.4],
+        [0.064, 0.48],
+        [0.05, 0.56],
+        [0.03, 0.62],
+        [0.012, 0.655],
+        [0, 0.66],
+      ]),
+      canard: finZ(0.08, 0.035, 0.06, 0.04, 0.008),
+      tailFin: finZ(0.2, 0.08, 0.13, 0.12, 0.01),
+      // The plume, nozzle at y = 0 and tip at y = -1, turned to trail along -Z
+      flameOuter: (() => {
+        const g = new THREE.LatheGeometry(
+          [
+            [0, -1],
+            [0.05, -0.8],
+            [0.105, -0.45],
+            [0.13, -0.16],
+            [0.092, 0],
+          ].map(([r, y]) => new THREE.Vector2(r, y)),
+          24,
+        );
+        g.rotateX(Math.PI / 2);
+        return g;
+      })(),
+      flameCore: (() => {
+        const g = new THREE.LatheGeometry(
+          [
+            [0, -1],
+            [0.03, -0.7],
+            [0.058, -0.3],
+            [0.062, 0],
+          ].map(([r, y]) => new THREE.Vector2(r, y)),
+          18,
+        );
+        g.rotateX(Math.PI / 2);
+        return g;
+      })(),
+    };
+    return { mat, geo };
+  }, []);
+
+  useEffect(
+    () => () => {
+      Object.values(kit.mat).forEach((m) => m.dispose());
+      Object.values(kit.geo).forEach((g) => g.dispose());
+    },
+    [kit],
   );
-  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+
   useFrame((s) => {
     const t = s.clock.elapsedTime;
+    const { mat } = kit;
     const blink = Math.sin(t * 5) > 0.2 ? 1 : 0.15;
-    mats.red.color.copy(NAV_RED).multiplyScalar(0.3 + blink * 3.2);
-    mats.green.color.copy(NAV_GREEN).multiplyScalar(0.3 + blink * 3.2);
+    mat.red.color.copy(NAV_RED).multiplyScalar(0.3 + blink * 3.2);
+    mat.green.color.copy(NAV_GREEN).multiplyScalar(0.3 + blink * 3.2);
     const sp = t % 1.3;
-    mats.strobe.color.setScalar(sp < 0.06 || (sp > 0.16 && sp < 0.22) ? 7 : 0.12);
+    mat.strobe.color.setScalar(sp < 0.06 || (sp > 0.16 && sp < 0.22) ? 7 : 0.12);
+    mat.seeker.color.setRGB(1, 0.42, 0.24).multiplyScalar(1.6 + Math.sin(t * 6) * 0.8);
+    mat.nozzle.color.copy(NOZZLE_HOT).multiplyScalar(3.4 + Math.sin(t * 41) * 0.4);
+    mat.flameOuter.uniforms.uTime.value = t;
+    mat.flameCore.uniforms.uTime.value = t;
+    mat.smoke.uniforms.uDpr.value = s.gl.getPixelRatio();
   });
-  return mats;
+
+  return kit;
 }
 
-type DroneMats = ReturnType<typeof useDroneMaterials>;
+type CraftKit = ReturnType<typeof useCraftKit>;
 type Flight = (t: number, out: THREE.Vector3) => THREE.Vector3;
 
-const ARMS = [-1, 1].flatMap((x) => [-1, 1].map((z) => [x, z] as const));
-
 /**
- * A small X-frame quadcopter: flat body with a canopy, four arms to the motors,
- * skids underneath and a camera on a gimbal at the front. It flies the path it
- * is given, facing the way it goes and banking into the turns.
+ * Flies `root` along `flight`, nose first (+Z), and banks the inner `body` into the turns. Positions are in the
+ * pearl's own space, so the nose is turned with a rotation built here rather than Object3D.lookAt (which aims at a
+ * point in world space).
  */
-function Quad({ mats, flight, scale, spin }: { mats: DroneMats; flight: Flight; scale: number; spin: number }) {
+function useFlight(flight: Flight, bank: number) {
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
-  const rotors = useRef<(THREE.Group | null)[]>([]);
-  const prev = useMemo(() => new THREE.Vector3(), []);
-  const vel = useMemo(() => new THREE.Vector3(), []);
-  const lastVel = useMemo(() => new THREE.Vector3(), []);
-
-  useFrame((s, dt) => {
-    const t = s.clock.elapsedTime;
+  const s = useMemo(
+    () => ({ prev: new THREE.Vector3(), vel: new THREE.Vector3(), lastVel: new THREE.Vector3(), acc: new THREE.Vector3(), aim: new THREE.Matrix4(), q: new THREE.Quaternion(), qi: new THREE.Quaternion(), started: false }),
+    [],
+  );
+  useFrame((st, dt) => {
     const g = root.current;
-    if (!g) return;
-    prev.copy(g.position);
-    flight(t, g.position);
-    lastVel.copy(vel);
-    vel.copy(g.position).sub(prev);
-    if (vel.lengthSq() > 1e-8) {
-      const yaw = Math.atan2(vel.x, vel.z);
-      g.rotation.y = THREE.MathUtils.damp(g.rotation.y, yaw + Math.round((g.rotation.y - yaw) / (Math.PI * 2)) * Math.PI * 2, 6, dt);
-      const turn = (vel.x * lastVel.z - vel.z * lastVel.x) * 900;
-      if (body.current) {
-        body.current.rotation.z = THREE.MathUtils.damp(body.current.rotation.z, THREE.MathUtils.clamp(turn, -0.5, 0.5), 4, dt);
-        body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, 0.18 + vel.length() * 12, 4, dt);
-      }
+    if (!g || dt <= 0) return;
+    s.prev.copy(g.position);
+    flight(st.clock.elapsedTime, g.position);
+    s.lastVel.copy(s.vel);
+    s.vel.copy(g.position).sub(s.prev).divideScalar(dt);
+    if (s.vel.lengthSq() < 1e-6) return;
+    // Nose along the flight path
+    s.aim.lookAt(s.vel, ORIGIN, UP);
+    s.q.setFromRotationMatrix(s.aim);
+    if (!s.started) {
+      g.quaternion.copy(s.q);
+      s.started = true;
+      return;
     }
-    rotors.current.forEach((r, i) => {
-      if (r) r.rotation.y += dt * spin * (i % 2 ? -1 : 1);
+    g.quaternion.slerp(s.q, 1 - Math.exp(-dt * 9));
+    // Bank: the sideways pull of the turn, seen from the craft
+    s.acc.copy(s.vel).sub(s.lastVel).divideScalar(dt).applyQuaternion(s.qi.copy(g.quaternion).invert());
+    if (body.current) body.current.rotation.z = THREE.MathUtils.damp(body.current.rotation.z, THREE.MathUtils.clamp(-s.acc.x * bank, -0.75, 0.75), 4, dt);
+  });
+  return [root, body] as const;
+}
+
+const ARM_ANGLES = [45, 135, 225, 315].map((d) => (d * Math.PI) / 180);
+
+/**
+ * The interceptor drone: a bullet body flying nose first, four arms set in an X round it, a motor pod with a
+ * spinning propeller at the end of each, small tail fins and a glowing seeker in the nose.
+ */
+function MiniInterceptor({ kit, flight, scale }: { kit: CraftKit; flight: Flight; scale: number }) {
+  const [root, body] = useFlight(flight, 0.22);
+  const props = useRef<(THREE.Group | null)[]>([]);
+  const { mat, geo } = kit;
+  useFrame((_, dt) => {
+    props.current.forEach((p, i) => {
+      if (p) p.rotation.z += dt * 62 * (i % 2 ? -1 : 1);
     });
   });
-
   return (
     <group ref={root} scale={scale}>
       <group ref={body}>
-        {/* Body plate and canopy */}
-        <mesh material={mats.dark}>
-          <boxGeometry args={[0.46, 0.07, 0.46]} />
+        <mesh geometry={geo.droneBody} material={mat.shell} />
+        {/* Gold identification band and a darker tail section */}
+        <mesh position={[0, 0, 0.2]} rotation={[Math.PI / 2, 0, 0]} material={mat.trim}>
+          <cylinderGeometry args={[0.1115, 0.1115, 0.035, 28, 1, true]} />
         </mesh>
-        <mesh position={[0, 0.07, 0]} material={mats.shell}>
-          <boxGeometry args={[0.34, 0.1, 0.4]} />
+        <mesh position={[0, 0, -0.3]} rotation={[Math.PI / 2, 0, 0]} material={mat.dark}>
+          <cylinderGeometry args={[0.105, 0.112, 0.12, 28, 1, true]} />
         </mesh>
-        <mesh position={[0, 0.14, 0.02]} scale={[1, 0.55, 1.15]} material={mats.shell}>
-          <sphereGeometry args={[0.15, 20, 14]} />
+        {/* Seeker behind a dark window in the nose */}
+        <mesh position={[0, 0, 0.47]} material={mat.lens}>
+          <sphereGeometry args={[0.052, 18, 12]} />
         </mesh>
-        <mesh position={[0, 0.115, 0]} material={mats.trim}>
-          <boxGeometry args={[0.36, 0.012, 0.03]} />
+        <mesh position={[0, 0, 0.505]} material={mat.seeker}>
+          <sphereGeometry args={[0.018, 10, 8]} />
         </mesh>
-        {/* Battery underneath */}
-        <mesh position={[0, -0.07, -0.02]} material={mats.dark}>
-          <boxGeometry args={[0.2, 0.07, 0.3]} />
-        </mesh>
-        {/* Skids */}
-        {[-1, 1].map((x) => (
-          <group key={x} position={[x * 0.16, -0.19, 0]}>
-            <mesh material={mats.arm}>
-              <boxGeometry args={[0.02, 0.02, 0.5]} />
+        {/* Arms, motor pods and propellers */}
+        {ARM_ANGLES.map((a, i) => (
+          <group key={a} rotation={[0, 0, a]}>
+            <mesh position={[0.3, 0, 0.04]} material={mat.arm}>
+              <boxGeometry args={[0.4, 0.032, 0.075]} />
             </mesh>
-            {[-0.14, 0.14].map((z) => (
-              <mesh key={z} position={[0, 0.07, z]} material={mats.arm}>
-                <boxGeometry args={[0.018, 0.14, 0.018]} />
+            <group position={[0.5, 0, 0.04]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]} material={mat.dark}>
+                <cylinderGeometry args={[0.042, 0.05, 0.17, 16]} />
               </mesh>
-            ))}
-          </group>
-        ))}
-        {/* Gimbal camera at the front */}
-        <group position={[0, -0.08, 0.26]}>
-          <mesh material={mats.arm}>
-            <boxGeometry args={[0.1, 0.03, 0.03]} />
-          </mesh>
-          <mesh position={[0, -0.05, 0]} material={mats.shell}>
-            <sphereGeometry args={[0.055, 16, 12]} />
-          </mesh>
-          <mesh position={[0, -0.05, 0.05]} material={mats.lens}>
-            <cylinderGeometry args={[0.03, 0.03, 0.03, 14]} />
-          </mesh>
-        </group>
-        <mesh position={[0, 0.2, -0.02]} material={mats.strobe}>
-          <sphereGeometry args={[0.022, 8, 6]} />
-        </mesh>
-        {/* Arms, motors and rotors */}
-        {ARMS.map(([x, z], i) => (
-          <group key={i}>
-            <mesh position={[x * 0.27, 0.01, z * 0.27]} rotation={[0, Math.atan2(x, z), 0]} material={mats.arm}>
-              <boxGeometry args={[0.06, 0.04, 0.64]} />
-            </mesh>
-            <group position={[x * 0.52, 0.02, z * 0.52]}>
-              <mesh material={mats.trim}>
-                <cylinderGeometry args={[0.065, 0.075, 0.09, 18]} />
+              <mesh position={[0, 0, 0.07]} rotation={[Math.PI / 2, 0, 0]} material={mat.trim}>
+                <cylinderGeometry args={[0.046, 0.046, 0.03, 16]} />
               </mesh>
-              <mesh position={[0, -0.065, 0]} material={z > 0 ? mats.red : mats.green}>
-                <sphereGeometry args={[0.026, 8, 6]} />
+              <mesh position={[0, 0, -0.095]} material={i < 2 ? mat.red : mat.green}>
+                <sphereGeometry args={[0.02, 8, 6]} />
               </mesh>
               <group
                 ref={(el) => {
-                  rotors.current[i] = el;
+                  props.current[i] = el;
                 }}
-                position={[0, 0.065, 0]}
+                position={[0, 0, 0.11]}
               >
-                {[0, Math.PI / 2].map((a) => (
-                  <mesh key={a} rotation={[0, a, 0]} material={mats.blade}>
-                    <boxGeometry args={[0.6, 0.008, 0.05]} />
+                {[0, Math.PI / 2].map((b) => (
+                  <mesh key={b} rotation={[0, 0, b]} material={mat.blade}>
+                    <boxGeometry args={[0.36, 0.036, 0.006]} />
                   </mesh>
                 ))}
-                <mesh rotation={[-Math.PI / 2, 0, 0]} material={mats.disc}>
-                  <circleGeometry args={[0.31, 32]} />
+                <mesh material={mat.disc}>
+                  <circleGeometry args={[0.18, 28]} />
                 </mesh>
               </group>
             </group>
           </group>
         ))}
+        {/* Tail fins between the arms */}
+        {[0, 1, 2, 3].map((k) => (
+          <group key={k} rotation={[0, 0, (k * Math.PI) / 2]}>
+            <mesh geometry={geo.droneFin} position={[0, 0.1, -0.36]} material={mat.dark} />
+          </group>
+        ))}
+        <mesh position={[0, 0, -0.5]} material={mat.strobe}>
+          <sphereGeometry args={[0.02, 8, 6]} />
+        </mesh>
       </group>
     </group>
   );
 }
 
-/** Two quadcopters inside the pearl: one flies a figure of eight above, the other circles the other way below. */
-function DronesInside() {
-  const mats = useDroneMaterials();
-  const eight: Flight = (t, out) => out.set(Math.sin(t * 0.9) * 0.3, 0.16 + Math.sin(t * 1.3 + 0.6) * 0.08, Math.sin(t * 1.8) * 0.2);
-  const circle: Flight = (t, out) => out.set(Math.cos(-t * 0.75 + 2.2) * 0.34, -0.2 + Math.sin(t * 1.05) * 0.07, Math.sin(-t * 0.75 + 2.2) * 0.3);
+const PUFFS = 46;
+const NOZZLE_Z = -0.62;
+
+/**
+ * The missile: slim body with a dark seeker nose, canards and tail fins, a flickering flame from the nozzle and a
+ * glowing trail of exhaust left along its path.
+ */
+function MiniMissile({ kit, flight, scale }: { kit: CraftKit; flight: Flight; scale: number }) {
+  const [root, body] = useFlight(flight, 0.16);
+  const plume = useRef<THREE.Group>(null);
+  const { mat, geo } = kit;
+  const trail = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(PUFFS * 3), 3));
+    const age = new Float32Array(PUFFS);
+    for (let i = 0; i < PUFFS; i++) age[i] = i / (PUFFS - 1);
+    g.setAttribute("aAge", new THREE.BufferAttribute(age, 1));
+    return { geo: g, nozzle: new THREE.Vector3(), filled: false, acc: 0 };
+  }, []);
+  useEffect(() => () => trail.geo.dispose(), [trail]);
+
+  useFrame((st, dt) => {
+    const g = root.current;
+    if (!g) return;
+    const t = st.clock.elapsedTime;
+    const flutter = 1 + Math.sin(t * 39) * 0.05 + Math.sin(t * 23) * 0.04;
+    plume.current?.scale.set(0.6, 0.6, 0.85 * flutter);
+    // The trail: the newest puff at the nozzle, older ones left behind along the path. Sampled at a steady rate so
+    // its length does not depend on the frame rate.
+    g.updateMatrix();
+    trail.nozzle.set(0, 0, NOZZLE_Z).applyMatrix4(g.matrix);
+    const pos = trail.geo.attributes.position as THREE.BufferAttribute;
+    const arr = pos.array as Float32Array;
+    if (!trail.filled) {
+      for (let i = 0; i < PUFFS; i++) arr.set([trail.nozzle.x, trail.nozzle.y, trail.nozzle.z], i * 3);
+      trail.filled = true;
+    }
+    trail.acc += dt;
+    if (trail.acc >= 1 / 60) {
+      trail.acc %= 1 / 60;
+      arr.copyWithin(3, 0, (PUFFS - 1) * 3);
+    }
+    arr[0] = trail.nozzle.x;
+    arr[1] = trail.nozzle.y;
+    arr[2] = trail.nozzle.z;
+    pos.needsUpdate = true;
+  });
+
   return (
     <>
-      <Quad mats={mats} flight={eight} scale={0.46} spin={58} />
-      <Quad mats={mats} flight={circle} scale={0.4} spin={-52} />
+      <points geometry={trail.geo} material={mat.smoke} frustumCulled={false} />
+      <group ref={root} scale={scale}>
+        <group ref={body}>
+          <mesh geometry={geo.missileBody} material={mat.skin} />
+          <mesh geometry={geo.missileNose} material={mat.dark} />
+          {/* Gold colour bands */}
+          {[0.3, -0.38].map((z) => (
+            <mesh key={z} position={[0, 0, z]} rotation={[Math.PI / 2, 0, 0]} material={mat.trim}>
+              <cylinderGeometry args={[0.0712, 0.0712, 0.03, 24, 1, true]} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0, 0.6]} material={mat.seeker}>
+            <sphereGeometry args={[0.014, 8, 6]} />
+          </mesh>
+          {/* Canards up front, fins at the tail */}
+          {[0, 1, 2, 3].map((k) => (
+            <group key={k} rotation={[0, 0, (k * Math.PI) / 2 + Math.PI / 4]}>
+              <mesh geometry={geo.canard} position={[0, 0.066, 0.26]} material={mat.arm} />
+              <mesh geometry={geo.tailFin} position={[0, 0.066, -0.42]} material={mat.dark} />
+            </group>
+          ))}
+          {/* Nozzle, glowing inside, and the plume */}
+          <mesh position={[0, 0, NOZZLE_Z + 0.02]} rotation={[Math.PI / 2, 0, 0]} material={mat.dark}>
+            <cylinderGeometry args={[0.05, 0.056, 0.05, 20, 1, true]} />
+          </mesh>
+          <mesh position={[0, 0, NOZZLE_Z + 0.01]} material={mat.nozzle}>
+            <circleGeometry args={[0.045, 20]} />
+          </mesh>
+          <group ref={plume} position={[0, 0, NOZZLE_Z]}>
+            <mesh geometry={geo.flameOuter} material={mat.flameOuter} />
+            <mesh geometry={geo.flameCore} material={mat.flameCore} scale={[1, 1, 0.6]} />
+          </group>
+        </group>
+      </group>
+    </>
+  );
+}
+
+/**
+ * The interceptor drone flies a figure of eight in the upper half of the pearl; below it the missile runs a fast,
+ * tilted loop the other way, trailing its exhaust.
+ */
+function CraftInside() {
+  const kit = useCraftKit();
+  const eight: Flight = (t, out) => out.set(Math.sin(t * 0.7) * 0.34, 0.2 + Math.sin(t * 1.1 + 0.6) * 0.08, Math.sin(t * 1.4) * 0.22);
+  const loop: Flight = (t, out) => {
+    const a = -t * 1.05 + 2.2;
+    return out.set(Math.cos(a) * 0.46, -0.2 + Math.sin(a * 2) * 0.06 + Math.cos(a) * 0.08, Math.sin(a) * 0.34);
+  };
+  return (
+    <>
+      <MiniInterceptor kit={kit} flight={eight} scale={0.44} />
+      <MiniMissile kit={kit} flight={loop} scale={0.37} />
     </>
   );
 }
@@ -257,7 +472,7 @@ function DronesInside() {
 /** The pearl: a glass gold shell with a faint pearly shimmer, over a dark hollow. */
 function usePearlMaterials() {
   const mats = useMemo(() => {
-    // The shell: gold glass, thin enough to see the drone through, still catching the studio lights
+    // The shell: gold glass, thin enough to see the craft inside through, still catching the studio lights
     const body = new THREE.MeshPhysicalMaterial({
       color: "#e2b24a",
       metalness: 0.85,
@@ -305,7 +520,7 @@ function usePearlMaterials() {
           gl_FragColor = vec4(uColor * f, f);
         }`,
     );
-    // The hollow inside: dark and glossy, so the drone stands out
+    // The hollow inside: dark and glossy, so the craft stand out
     const hollow = new THREE.MeshStandardMaterial({ color: "#120d05", metalness: 0.6, roughness: 0.35, side: THREE.BackSide });
     return { body, aura, rim, hollow };
   }, []);
@@ -521,7 +736,7 @@ function Pearl() {
       </mesh>
       <pointLight color="#ffd27a" intensity={7} distance={2.8} position={[0, 0.6, 0.3]} />
       <pointLight color="#ffffff" intensity={3} distance={2.2} position={[-0.4, -0.3, 0.7]} />
-      <DronesInside />
+      <CraftInside />
       <mesh ref={body} material={mats.body} renderOrder={2}>
         <sphereGeometry args={[PEARL_R, 128, 96]} />
       </mesh>
