@@ -26,6 +26,8 @@ const SEED_SETTINGS: Settings = {
   instagramHandle: "goldenpearldefensesystems",
   instagramProfileEmbed: false,
   linkedinUrl: "https://in.linkedin.com/company/goldenpearldefensesystems",
+  youtubeUrl: "https://www.youtube.com/@goldenpearldefensesystem",
+  facebookUrl: "https://www.facebook.com/goldenpearldefensesystems",
   visionTitle: "राष्ट्ररक्षायै समर्पितम्",
   vision: "Dedicated to the defence of the nation.",
   shippingFlat: 99,

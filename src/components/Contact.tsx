@@ -16,6 +16,8 @@ export default function Contact() {
     { k: "Email", v: s.email, href: `mailto:${s.email}` },
     { k: "LinkedIn", v: "Company page", href: s.linkedinUrl },
     { k: "Instagram", v: `@${s.instagramHandle}`, href: s.instagramUrl },
+    { k: "YouTube", v: "Our channel", href: s.youtubeUrl },
+    { k: "Facebook", v: "Company page", href: s.facebookUrl },
   ].filter((r) => r.v && (r.href === undefined || r.href));
 
   return (

@@ -57,6 +57,8 @@ export type Settings = {
   instagramHandle: string;
   instagramProfileEmbed: boolean;
   linkedinUrl: string;
+  youtubeUrl: string;
+  facebookUrl: string;
   visionTitle: string;
   vision: string;
   shippingFlat: number;
@@ -227,6 +229,8 @@ export const SETTINGS_FIELDS: Field[] = [
   { key: "instagramHandle", label: "Instagram handle", type: "text" },
   { key: "instagramProfileEmbed", label: "Show Instagram's live profile feed", type: "checkbox", help: "Works only if the account is public and professional. Otherwise leave off and add post links under Social posts." },
   { key: "linkedinUrl", label: "LinkedIn page", type: "url" },
+  { key: "youtubeUrl", label: "YouTube channel", type: "url", help: "Leave empty to hide it from the site." },
+  { key: "facebookUrl", label: "Facebook page", type: "url", help: "Leave empty to hide it from the site." },
   { key: "bestSellersTitle", label: "Store: best sellers heading", type: "text", help: "The heading above the best sellers on the store page. The last word is shown in gold." },
   { key: "bestSellersText", label: "Store: best sellers line", type: "text", help: "The short line beside the heading. Leave empty to hide it." },
   { key: "bestSellersCta", label: "Store: best sellers button", type: "text", help: "The button that opens the page with every product. Leave empty for “View more”." },
