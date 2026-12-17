@@ -500,6 +500,56 @@ html[data-theme="light"] .theme-dark-only {
   }
 }
 
+/* ---------- Loading screen between pages (components/RouteLoader) ---------- */
+.route-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  background: var(--color-ink);
+  animation: route-loader-in 0.3s ease-out;
+  transition: opacity 0.4s ease-in 0.25s;
+}
+.route-loader[data-leaving="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.route-loader-text {
+  transition: opacity 0.2s;
+}
+.route-loader[data-leaving="true"] .route-loader-text {
+  opacity: 0;
+}
+@keyframes route-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Moved by the browser alone, so it keeps going while the next page is being put together */
+.route-loader-bar {
+  background: linear-gradient(90deg, transparent, var(--color-gold) 60%, var(--color-gold-hi));
+  animation: route-loader-bar 1.3s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+@keyframes route-loader-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.route-loader-sketch {
+  animation: route-loader-hover 1.6s ease-in-out infinite alternate;
+}
+@keyframes route-loader-hover {
+  from {
+    transform: translate3d(-6px, 5px, 0);
+  }
+  to {
+    transform: translate3d(6px, -5px, 0);
+  }
+}
+
 /* ---------- Stack (CSS 3D) ---------- */
 .stack-scene {
   perspective: 1600px;
@@ -573,7 +623,8 @@ select.field option {
   .dwell-bar,
   .scan-pass,
   .banner-zoom,
-  .rise-in {
+  .rise-in,
+  .route-loader-sketch {
     animation: none !important;
   }
   .scan-pass {
