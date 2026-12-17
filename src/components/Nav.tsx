@@ -87,7 +87,7 @@ export default function Nav() {
             <img src="/logo-mark.png" alt="" width={35} height={40} className="h-10 w-auto transition-transform duration-500 group-hover:scale-105" />
             <span className="leading-none min-[380px]:whitespace-nowrap">
               <span className="display block text-[0.68rem] tracking-[0.04em] text-bone min-[420px]:text-[0.82rem]">Golden Pearl</span>
-              <span className="label mt-1 block text-[0.48rem] text-gold min-[420px]:text-[0.56rem]">Defense Systems</span>
+              <span className="label mt-1 block text-[0.62rem] text-gold min-[420px]:text-[0.74rem]">Defense Systems</span>
             </span>
           </Link>
 
