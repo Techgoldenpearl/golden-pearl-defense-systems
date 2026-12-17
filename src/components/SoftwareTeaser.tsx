@@ -2,7 +2,9 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { softwareProjects, type Category } from "@/data/site";
+import type { Category } from "@/data/site";
+import { countWord } from "@/lib/texts";
+import { useCatalogue } from "./SiteContext";
 import { CtaBand } from "./PageHero";
 import SceneSlot from "./SceneSlot";
 import { Arrow, MaskedHeading, Reveal, Scramble, SectionLabel, Telemetry } from "./ui";
@@ -14,12 +16,12 @@ function Redacted({ w }: { w: string }) {
   return <span className="block h-3 animate-pulse rounded-[1px] bg-white/14" style={{ width: w }} />;
 }
 
-const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six"][softwareProjects.length] ?? String(softwareProjects.length);
-const NAMES = softwareProjects.map((p) => p.name);
-const NAME_LIST = NAMES.length > 1 ? `${NAMES.slice(0, -1).join(", ")} and ${NAMES[NAMES.length - 1]}` : NAMES[0];
-
 /** The software line is named but not launched: show the names, mark them coming soon and give nothing else away. */
 export default function SoftwareTeaser({ category }: { category: Category }) {
+  const { software: softwareProjects } = useCatalogue();
+  const COUNT = countWord(softwareProjects.length);
+  const NAMES = softwareProjects.map((p) => p.name);
+  const NAME_LIST = NAMES.length > 1 ? `${NAMES.slice(0, -1).join(", ")} and ${NAMES[NAMES.length - 1]}` : (NAMES[0] ?? "");
   return (
     <>
       <section className="dark-zone relative overflow-hidden bg-ink pt-[72px]">
@@ -91,26 +93,38 @@ export default function SoftwareTeaser({ category }: { category: Category }) {
                 <div className="flex items-start justify-between gap-4">
                   <span className="display text-6xl text-white/10 transition-colors duration-500 group-hover:text-gold/70">{p.code}</span>
                   <span className="label flex items-center gap-2 border border-gold/50 px-2.5 py-1.5 text-gold">
-                    <span className="dot" /> Coming soon
+                    <span className="dot" /> {p.status}
                   </span>
                 </div>
                 <h2 className="display mt-10 text-2xl leading-tight [overflow-wrap:anywhere] sm:text-[clamp(1.15rem,1.55vw,1.6rem)]">{p.name}</h2>
                 <dl className="mt-7">
                   <dt className="label text-ash">Details</dt>
                   <dd className="mt-3 space-y-2">
-                    <Redacted w="92%" />
-                    <Redacted w="74%" />
-                    <Redacted w="48%" />
+                    {p.summary ? (
+                      <p className="leading-relaxed text-bone/95">{p.summary}</p>
+                    ) : (
+                      <>
+                        <Redacted w="92%" />
+                        <Redacted w="74%" />
+                        <Redacted w="48%" />
+                      </>
+                    )}
                   </dd>
                 </dl>
-                <p className="label mt-auto pt-9 text-ash">Shared at launch</p>
+                {p.link ? (
+                  <a href={p.link} target="_blank" rel="noopener noreferrer" className="label mt-auto flex items-center gap-2 pt-9 text-gold hover:text-gold-hi">
+                    Open <Arrow />
+                  </a>
+                ) : (
+                  <p className="label mt-auto pt-9 text-ash">{p.summary ? p.status : "Shared at launch"}</p>
+                )}
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      <CtaBand kicker="Software" title={<>Be first to <span className="gold-text">see it.</span></>} text={`Leave your details and we will tell you the day ${NAME_LIST} launch.`} cta="Ask to be notified" />
+      <CtaBand kicker="Software" title={<>Be first to <span className="gold-text">see it.</span></>} text={NAME_LIST ? `Leave your details and we will tell you the day ${NAME_LIST} launch.` : "Leave your details and we will tell you the day our software launches."} cta="Ask to be notified" />
     </>
   );
 }

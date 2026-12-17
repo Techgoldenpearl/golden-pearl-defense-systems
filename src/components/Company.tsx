@@ -4,14 +4,19 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { company, pillars } from "@/data/site";
 import { prefersReducedMotion } from "@/lib/ready";
+import { headingLines } from "@/lib/rich";
+import { useContent, useText } from "./SiteContext";
 import { MaskedHeading, Reveal, SectionLabel } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function Company({ index = "05" }: { /** Section number shown in the label. */ index?: string } = {}) {
   const root = useRef<HTMLElement>(null);
+  const { pillars } = useContent();
+  const title = useText("company.title");
+  const text = useText("company.text");
+  const photo = useText("company.photo");
 
   useGSAP(
     () => {
@@ -36,9 +41,9 @@ export default function Company({ index = "05" }: { /** Section number shown in 
       <div className="shell">
         <SectionLabel index={index}>Company</SectionLabel>
         <div className="mt-8 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <MaskedHeading className="display text-[clamp(2.1rem,5vw,4.5rem)] lg:whitespace-nowrap" lines={["Built here.", <span key="g" className="gold-text">Built to last.</span>]} />
+          <MaskedHeading className="display text-[clamp(2.1rem,5vw,4.5rem)] lg:whitespace-nowrap" lines={headingLines(title)} />
           <Reveal className="max-w-md text-bone/95">
-            {company.name} is an Indian defence technology company based in {company.address.replace(", India", "")}. We exist to give those who protect others the tools to do it, at a cost a nation can sustain.
+            {text}
           </Reveal>
         </div>
       </div>
@@ -57,7 +62,7 @@ export default function Company({ index = "05" }: { /** Section number shown in 
               <span className="hidden sm:inline">34.1526° N / 77.5771° E</span>
             </div>
             <p className="display max-w-4xl text-[clamp(1.5rem,3.6vw,3.25rem)] !leading-[1.05]">
-              The hardest terrain on earth is where these systems have to work.
+              {photo}
             </p>
           </div>
           <span className="absolute left-3 top-3 h-5 w-5 border-l border-t border-gold" />
@@ -69,7 +74,7 @@ export default function Company({ index = "05" }: { /** Section number shown in 
       <div className="shell mt-16 md:mt-24">
       <div className="grid grid-cols-1 gap-px bg-white/14 md:grid-cols-3">
         {pillars.map((p, i) => (
-          <Reveal key={p.title} delay={i * 110} className="bracket group relative overflow-hidden bg-coal p-8 md:p-10">
+          <Reveal key={p.id} delay={i * 110} className="bracket group relative overflow-hidden bg-coal p-8 md:p-10">
             <div className="absolute inset-0 origin-bottom scale-y-0 bg-gradient-to-t from-gold/[0.09] to-transparent transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-y-100" />
             <div className="relative">
               <span className="label text-gold">0{i + 1}</span>

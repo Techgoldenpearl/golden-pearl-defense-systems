@@ -50,10 +50,13 @@ export const MODELS: Record<string, Entry> = {
   esc: { Model: Esc, motion: "sway", tilt: 0.8, scale: 1 },
 };
 
+/** What stands in for a catalogue product that has no live model: nothing is drawn. */
+const NO_MODEL: Entry = { Model: () => null, motion: "sway", tilt: 0, scale: 1 };
+
 /** A model on display: tilted to camera, turning slowly, gently bobbing. */
 export function Displayed({ slug, speed = 0.35 }: { slug: string; speed?: number }) {
   const turn = useRef<THREE.Group>(null);
-  const { Model, motion, tilt, scale } = MODELS[slug];
+  const { Model, motion, tilt, scale } = MODELS[slug] ?? NO_MODEL;
 
   useFrame((s) => {
     if (!turn.current) return;

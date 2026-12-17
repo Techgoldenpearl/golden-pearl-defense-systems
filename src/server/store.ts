@@ -10,7 +10,9 @@ import { readDoc, writeDoc } from "./storage";
 
 export { UPLOADS } from "./storage";
 import { company } from "@/data/site";
-import { COLLECTIONS, categoryHref, slugify, type Banner, type CollectionDef, type Job, type Order, type Org, type Settings, type SocialPost, type StoreProduct, type Submission, type TeamMember } from "@/lib/schemas";
+import { COLLECTIONS, categoryHref, slugify, type Banner, type BlogPost, type CategoryRow, type CollectionDef, type Job, type Order, type Org, type ProductRow, type Settings, type SocialPost, type SoftwareRow, type StackRow, type StoreProduct, type Submission, type TeamMember, type TitleText } from "@/lib/schemas";
+import { buildCatalogue, categorySlug, type Catalogue } from "@/lib/catalogue";
+import { SEED_CATEGORIES, SEED_DOCTRINE, SEED_PILLARS, SEED_PRODUCTS, SEED_SECTORS, SEED_SOFTWARE, SEED_STACK } from "./seeds";
 
 /* ------------------------------------------------------------------ */
 /* Seeds: what the site shows before anything has been edited          */
@@ -249,8 +251,31 @@ const SEEDS = {
   social: [] as SocialPost[],
   store: SEED_STORE,
   banners: SEED_BANNERS,
+  blog: [] as BlogPost[],
+  catalogue: SEED_PRODUCTS,
+  categories: SEED_CATEGORIES,
+  software: SEED_SOFTWARE,
+  doctrine: SEED_DOCTRINE,
+  pillars: SEED_PILLARS,
+  stack: SEED_STACK,
+  sectors: SEED_SECTORS,
 };
-type Listed = { team: TeamMember; jobs: Job; partners: Org; social: SocialPost; store: StoreProduct; banners: Banner };
+type Listed = {
+  team: TeamMember;
+  jobs: Job;
+  partners: Org;
+  social: SocialPost;
+  store: StoreProduct;
+  banners: Banner;
+  blog: BlogPost;
+  catalogue: ProductRow;
+  categories: CategoryRow;
+  software: SoftwareRow;
+  doctrine: TitleText;
+  pillars: TitleText;
+  stack: StackRow;
+  sectors: TitleText;
+};
 export type CollectionKey = keyof Listed;
 
 /* ------------------------------------------------------------------ */
@@ -265,6 +290,10 @@ export const saveList = <K extends CollectionKey>(name: K, items: Listed[K][]) =
 
 export const getSettings = async (): Promise<Settings> => ({ ...SEED_SETTINGS, ...(await readDoc<Partial<Settings>>("settings", {})) });
 export const saveSettings = (s: Settings) => writeDoc("settings", s);
+
+/** Wording changed in Admin → Page text, by key (see src/lib/texts.ts). Keys that were never changed are absent. */
+export const getTexts = () => readDoc<Record<string, string>>("texts", {});
+export const saveTexts = (t: Record<string, string>) => writeDoc("texts", t);
 
 export const getOrders = () => readDoc<Order[]>("orders", []);
 export const saveOrders = (o: Order[]) => writeDoc("orders", o);
@@ -320,9 +349,43 @@ export async function storeBanners(products: StoreProduct[]) {
     .map((b) => ({ ...b, slug: slugify(b.category), href: live.has(slugify(b.category)) ? categoryHref(b.category) : "/store/all" }));
 }
 
+/** The catalogue as the Products pages use it: published lines, products and software. */
+export async function getCatalogue(): Promise<Catalogue> {
+  const [categories, products, software] = await Promise.all([list("categories"), list("catalogue"), list("software")]);
+  return buildCatalogue(categories, products, software);
+}
+
+export type Content = {
+  catalogue: Catalogue;
+  texts: Record<string, string>;
+  doctrine: TitleText[];
+  pillars: TitleText[];
+  stack: StackRow[];
+  sectors: TitleText[];
+};
+
+/** Everything editable that the public pages show, read in one go. */
+export async function getContent(): Promise<Content> {
+  const [catalogue, texts, doctrine, pillars, stack, sectors] = await Promise.all([getCatalogue(), getTexts(), list("doctrine"), list("pillars"), list("stack"), list("sectors")]);
+  return { catalogue, texts, doctrine, pillars, stack, sectors };
+}
+
+/** Posts that are visible: published, and dated today or earlier, newest first. */
+export async function publishedPosts() {
+  const today = new Date().toISOString().slice(0, 10);
+  return (await list("blog"))
+    .filter((p) => p.published && p.title && (!p.date || p.date <= today))
+    .map((p) => ({ ...p, slug: slugify(p.slug || p.title) }))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+}
+
 /** A collection's form, with any choices that depend on live content filled in. */
 export async function collectionDef(name: CollectionKey): Promise<CollectionDef> {
   const def = COLLECTIONS[name] as CollectionDef;
+  if (name === "catalogue") {
+    const lines = (await list("categories")).map(categorySlug).filter(Boolean);
+    return { ...def, fields: def.fields.map((f) => (f.key === "category" ? { ...f, options: ["", ...lines] } : f)) };
+  }
   if (name !== "banners") return def;
   const categories = ["", ...categoriesOf(await list("store")).map((c) => c.name)];
   return { ...def, fields: def.fields.map((f) => (f.key === "category" ? { ...f, options: categories } : f)) };

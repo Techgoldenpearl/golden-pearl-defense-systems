@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono, Tiro_Devanagari_Sanskrit } from "next/font/google";
 import "./globals.css";
 import { company } from "@/data/site";
-import { getSettings } from "@/server/store";
+import { getSettings, getTexts } from "@/server/store";
+import { textOf } from "@/lib/texts";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -40,7 +41,18 @@ async function icons(): Promise<Metadata["icons"]> {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { ...metadata, icons: await icons() };
+  // The home page's search title and description can be edited in Admin → Page text.
+  const texts = await getTexts();
+  const title = textOf(texts, "seo.title");
+  const description = textOf(texts, "seo.description");
+  return {
+    ...metadata,
+    title: { ...(metadata.title as { template: string }), default: title },
+    description,
+    openGraph: { ...metadata.openGraph, title: title.split("|")[0].trim() || company.name, description, siteName: company.name, type: "website", locale: "en_IN" },
+    twitter: { card: "summary_large_image", title, description, images: ["/logo.jpg"] },
+    icons: await icons(),
+  };
 }
 
 const metadata: Metadata = {

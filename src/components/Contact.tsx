@@ -1,14 +1,14 @@
 "use client";
 
-import { categories } from "@/data/site";
 import { waLink } from "@/lib/whatsapp";
-import { useSettings } from "./SiteContext";
+import { useCatalogue, useSettings } from "./SiteContext";
 import { EnquiryForm } from "./forms";
 import { Reveal } from "./ui";
 
 /** Contact details and the enquiry form. Submissions are saved for the admin inbox and sent to WhatsApp. */
 export default function Contact() {
   const s = useSettings();
+  const { categories } = useCatalogue();
   const rows = [
     { k: "Address", v: s.address, href: undefined },
     { k: "Phone", v: s.phoneDisplay, href: `tel:+91${s.phone}` },

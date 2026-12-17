@@ -3,15 +3,19 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { Product } from "@/data/site";
-import { categoryOf, products } from "@/data/site";
+import { modelOf } from "@/lib/catalogue";
 import SceneSlot from "./SceneSlot";
+import { useCatalogue } from "./SiteContext";
 import { Arrow, MaskedHeading, Reveal, Scramble, Telemetry } from "./ui";
 
 const ProductViewer = dynamic(() => import("@/three/ProductViewer"), { ssr: false });
 
 export default function ProductHero({ product }: { product: Product }) {
+  const { products, categoryOf } = useCatalogue();
   const index = products.findIndex((p) => p.slug === product.slug);
   const category = categoryOf(product.slug);
+  // A product without a live 3D model shows its picture instead.
+  const model = modelOf(product);
   // A single-product category has no list page of its own to go back to.
   const back = category && category.kind === "range" ? { href: "/products/" + category.slug, label: category.name } : { href: "/products", label: "All products" };
 
@@ -60,20 +64,25 @@ export default function ProductHero({ product }: { product: Product }) {
         {/* Viewer */}
         <div className="relative h-[58svh] min-h-[380px] border-t border-white/15 lg:h-auto lg:border-l lg:border-t-0">
           <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]">
-            <SceneSlot name="viewer" lead warm={() => import("@/three/ProductViewer")}>
-              <ProductViewer slug={product.slug} />
-            </SceneSlot>
+            {model ? (
+              <SceneSlot name="viewer" lead warm={() => import("@/three/ProductViewer")}>
+                <ProductViewer slug={model} />
+              </SceneSlot>
+            ) : product.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={product.image} alt={product.name} className="absolute inset-0 h-full w-full object-contain p-10" />
+            ) : null}
           </div>
           <div className="pointer-events-none absolute inset-0 p-5 md:p-8">
             <div className="flex items-start justify-between">
               <span className="label flex items-center gap-2 text-gold">
-                <span className="dot" /> Live model
+                <span className="dot" /> {model ? "Live model" : "Product"}
               </span>
               <span className="display text-5xl tabular-nums text-white/10 md:text-7xl">{String(index + 1).padStart(2, "0")}</span>
             </div>
             <div className="absolute inset-x-5 bottom-5 flex items-end justify-between md:inset-x-8 md:bottom-8">
               <Telemetry lines={product.telemetry} className="text-bone/95" />
-              <span className="label hidden text-ash sm:block">Drag to rotate</span>
+              {model && <span className="label hidden text-ash sm:block">Drag to rotate</span>}
             </div>
             <span className="absolute left-3 top-3 h-4 w-4 border-l border-t border-gold/60" />
             <span className="absolute right-3 top-3 h-4 w-4 border-r border-t border-gold/60" />

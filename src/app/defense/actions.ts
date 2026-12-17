@@ -4,11 +4,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { credentialsMatch, endSession, requireAdmin, startSession } from "@/server/auth";
-import { collectionDef, getOrders, getPaymentKeys, getSettings, getSubmissions, list, newId, saveHiring, saveList, saveOrders, savePaymentKeys, saveSettings, saveSubmissions, type CollectionKey } from "@/server/store";
+import { collectionDef, getOrders, getTexts, saveTexts, getPaymentKeys, getSettings, getSubmissions, list, newId, saveHiring, saveList, saveOrders, savePaymentKeys, saveSettings, saveSubmissions, type CollectionKey } from "@/server/store";
 import { checkRazorpayKeys, modeOf, validKeyId } from "@/server/payments";
 import { checkDrive, currentKey, folderIdOf, saveApplicationToDrive, validConnector } from "@/server/hiring";
 import { storeImage } from "@/server/storage";
-import { COLLECTIONS, SETTINGS_FIELDS, clean, gaMeasurementId, slugify, type Order, type Settings, type StoreProduct } from "@/lib/schemas";
+import { COLLECTIONS, SETTINGS_FIELDS, clean, gaMeasurementId, slugify, type CategoryRow, type Order, type ProductRow, type Settings, type StoreProduct } from "@/lib/schemas";
+import { TEXT_BY_KEY } from "@/lib/texts";
 
 /** Every page reads this content, so any change refreshes the whole site. */
 const refresh = () => revalidatePath("/", "layout");
@@ -57,6 +58,22 @@ export async function saveItem(collection: string, input: Record<string, unknown
     values.slug = slug;
   }
 
+  // Blog posts, catalogue products and product lines each get an address of their own, unique within their kind.
+  if (collection === "blog" || collection === "catalogue" || collection === "categories") {
+    const base = slugify(String(values.slug || (collection === "blog" ? values.title : values.name))) || id.slice(0, 8);
+    let slug = base;
+    for (let n = 2; rows.some((r) => r.id !== id && (r as unknown as { slug: string }).slug === slug); n++) slug = `${base}-${n}`;
+    values.slug = slug;
+  }
+  // Renaming a product line's address must carry its products with it.
+  if (collection === "categories") {
+    const before = rows.find((r) => r.id === id) as unknown as CategoryRow | undefined;
+    if (before && before.slug !== values.slug) {
+      const products = (await list("catalogue")) as ProductRow[];
+      await saveList("catalogue", products.map((p) => (p.category === before.slug ? { ...p, category: String(values.slug) } : p)));
+    }
+  }
+
   const row: Row = { id, ...values };
   const at = rows.findIndex((r) => r.id === id);
   if (at >= 0) rows[at] = row;
@@ -94,6 +111,21 @@ export async function updateSettings(input: Record<string, unknown>) {
   // The ID is written into a script tag on every page, so only the exact G- form is accepted.
   next.gaId = gaMeasurementId(next.gaId);
   await saveSettings(next);
+  refresh();
+  return { ok: true as const };
+}
+
+/** Saves the wording edited under Page text. Only known keys are kept, and a value equal to the original is dropped. */
+export async function savePageText(input: Record<string, unknown>) {
+  await requireAdmin();
+  const next = { ...(await getTexts()) };
+  for (const [key, def] of Object.entries(TEXT_BY_KEY)) {
+    if (!(key in input)) continue;
+    const v = String(input[key] ?? "").replace(/\r/g, "").trim().slice(0, 3000);
+    if (v === "" || v === def.def) delete next[key];
+    else next[key] = v;
+  }
+  await saveTexts(next);
   refresh();
   return { ok: true as const };
 }

@@ -72,6 +72,52 @@ export type Settings = {
   gaId: string;
 };
 
+/** A product of the technical catalogue (the Products pages). Text lists are kept as plain text so one form edits them. */
+export type ProductRow = {
+  id: string;
+  slug: string;
+  code: string;
+  name: string;
+  /** Slug of the product line it belongs to. */
+  category: string;
+  tagline: string;
+  summary: string;
+  /** Paragraphs, separated by a blank line. */
+  overview: string;
+  highlights: Spec[];
+  specs: Spec[];
+  /** label = title, value = text. */
+  features: Spec[];
+  /** One reading per line. */
+  telemetry: string;
+  /** One variant per line: CODE | Name | Note. */
+  variants: string;
+  model: string;
+  image: string;
+  published: boolean;
+};
+export type CategoryRow = { id: string; slug: string; name: string; tagline: string; summary: string; model: string; kind: string; image: string; telemetry: string; published: boolean };
+export type SoftwareRow = { id: string; name: string; status: string; summary: string; link: string; published: boolean };
+export type BlogPost = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  cover: string;
+  coverAlt: string;
+  author: string;
+  date: string;
+  category: string;
+  tags: string;
+  content: string;
+  images: string[];
+  seoTitle: string;
+  seoDescription: string;
+  published: boolean;
+};
+export type TitleText = { id: string; title: string; text: string };
+export type StackRow = { id: string; title: string; items: string; text: string };
+
 export type Customer = { name: string; phone: string; email: string; address: string; city: string; state: string; pincode: string; note: string };
 export type OrderItem = { slug: string; name: string; price: number; qty: number };
 export type Order = {
@@ -100,6 +146,8 @@ export type Field = {
   help?: string;
   /** Lines a textarea shows before it starts to grow with its text. */
   rows?: number;
+  /** For a list of pairs: what the two boxes and the add button say. */
+  pair?: { a: string; b: string; add: string };
 };
 
 export type CollectionDef = {
@@ -213,6 +261,137 @@ export const COLLECTIONS = {
       { key: "published", label: "Show on the store", type: "checkbox" },
     ],
   },
+  blog: {
+    title: "Blog",
+    singular: "blog post",
+    note: "Articles for the Blog page. Each post gets its own address (/blog/url-name), shows up in the sitemap and RSS feed, and can carry its own search title and description. Only published posts are visible. The newest date shows first.",
+    titleKey: "title",
+    subtitleKey: "date",
+    imageKey: "cover",
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true, help: "The headline of the article. Also the default search-result title." },
+      { key: "slug", label: "URL name", type: "text", help: "Lowercase letters and dashes, e.g. how-interceptor-drones-work. Leave empty to make one from the title. Do not change it after the post is public." },
+      { key: "date", label: "Publish date", type: "date" },
+      { key: "category", label: "Category", type: "text", help: "For example: Counter-drone, Electronics, Company news." },
+      { key: "tags", label: "Tags", type: "text", help: "Separated by commas, e.g. drones, defence, india. Used as search keywords." },
+      { key: "author", label: "Author", type: "text" },
+      { key: "excerpt", label: "Short summary", type: "textarea", rows: 3, help: "Two sentences. Shown on the blog list and used as the search description when none is set below." },
+      { key: "cover", label: "Cover image", type: "image", help: "A wide picture, at least 1600 × 900 px. Shown on the list, at the top of the article and when the link is shared." },
+      { key: "coverAlt", label: "Cover image description", type: "text", help: "Describes the picture for search engines and screen readers." },
+      {
+        key: "content",
+        label: "Article",
+        type: "textarea",
+        rows: 24,
+        help: "Write plain paragraphs, separated by a blank line. ## Heading, ### Smaller heading. A line starting with - is a bullet; 1. a numbered point; > a quote. **bold**, *italic*, [link text](https://…). To place one of the pictures added below, write [image 1] on its own line.",
+      },
+      { key: "images", label: "Pictures inside the article", type: "images", help: "Upload here, then write [image 1], [image 2]… in the article where each should appear." },
+      { key: "seoTitle", label: "Search title (SEO)", type: "text", help: "Optional. Up to about 60 characters. Empty uses the post title." },
+      { key: "seoDescription", label: "Search description (SEO)", type: "textarea", rows: 3, help: "Optional. Up to about 155 characters. Empty uses the short summary." },
+      { key: "published", label: "Published", type: "checkbox" },
+    ],
+  },
+  catalogue: {
+    title: "Catalogue products",
+    singular: "product",
+    note: "The products on the Products pages (not the store). Each one gets its own page under its product line. The order here is the order in the menus and on the line's page. The live 3D model is optional: a product without one shows its picture.",
+    titleKey: "name",
+    subtitleKey: "category",
+    imageKey: "image",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "slug", label: "URL name", type: "text", help: "Lowercase letters and dashes. Leave empty to make one from the name." },
+      { key: "code", label: "Product code", type: "text", help: "For example GP-12." },
+      // The choices are the product lines (see collectionDef in src/server/store.ts).
+      { key: "category", label: "Product line", type: "select", options: [""], required: true, help: "Choose the line it belongs to. Add or edit lines under Product lines." },
+      { key: "tagline", label: "Tagline", type: "text" },
+      { key: "summary", label: "Summary", type: "textarea", rows: 3 },
+      { key: "overview", label: "Overview", type: "textarea", rows: 8, help: "Separate paragraphs with a blank line. The first is shown larger." },
+      { key: "highlights", label: "Headline figures", type: "specs", help: "Three figures shown under the top of the page, e.g. Top speed: 300 km/h." },
+      { key: "features", label: "Capabilities", type: "specs", pair: { a: "Title", b: "Text", add: "Add a capability" } },
+      { key: "specs", label: "Technical data", type: "specs" },
+      { key: "telemetry", label: "Telemetry lines", type: "textarea", rows: 5, help: "One short reading per line, e.g. LOOP = 8.0 KHZ. They scroll over the model." },
+      { key: "variants", label: "Variants", type: "textarea", rows: 4, help: "Optional, one per line: CODE | Name | Note, e.g. TYPE 01 | Falcon | Short range." },
+      { key: "model", label: "Live 3D model", type: "select", options: MODEL_KEYS, help: "Optional. Leave empty to use the model named like the URL name, if there is one." },
+      { key: "image", label: "Picture", type: "image", help: "Shown in place of the live model when the product has none." },
+      { key: "published", label: "Published", type: "checkbox" },
+    ],
+  },
+  categories: {
+    title: "Product lines",
+    singular: "product line",
+    note: "The lines shown on the Products page, in the menus and on the home page. The order here is the order everywhere. A line of kind Several products lists its products; Single product is that one product's page; Software lists the Software items.",
+    titleKey: "name",
+    subtitleKey: "tagline",
+    imageKey: "image",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "slug", label: "URL name", type: "text", help: "Lowercase letters and dashes. Leave empty to make one from the name. Products are linked to a line by this name." },
+      { key: "tagline", label: "Tagline", type: "text" },
+      { key: "summary", label: "Summary", type: "textarea", rows: 3 },
+      { key: "kind", label: "Kind", type: "select", options: ["range", "single", "teaser"], help: "range = several products, single = one product's page, teaser = the Software line." },
+      { key: "model", label: "Home page model", type: "select", options: MODEL_KEYS, help: "Optional." },
+      { key: "image", label: "Home page picture", type: "image", help: "Shown on the home page while this line is active. Wide, about 5:4." },
+      { key: "telemetry", label: "Telemetry lines", type: "textarea", rows: 4, help: "One short reading per line." },
+      { key: "published", label: "Shown on the site", type: "checkbox" },
+    ],
+  },
+  software: {
+    title: "Software",
+    singular: "software product",
+    note: "Software products shown on the Software page and in the menu. Add the name now; add a summary and mark it Launched when it is ready to be described.",
+    titleKey: "name",
+    subtitleKey: "status",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "status", label: "Status", type: "select", options: ["Coming soon", "Launched"] },
+      { key: "summary", label: "What it does", type: "textarea", rows: 4, help: "Optional. While empty, the page shows a redacted placeholder." },
+      { key: "link", label: "Link", type: "url", help: "Optional. Where to open or try it once launched." },
+      { key: "published", label: "Shown on the site", type: "checkbox" },
+    ],
+  },
+  doctrine: {
+    title: "Doctrine steps",
+    singular: "step",
+    note: "The steps of \"From detect to defeat\" on the Counter-Drone page. They are numbered by their order. The small animated drawing beside each step stays as designed (it covers the first four).",
+    titleKey: "title",
+    fields: [
+      { key: "title", label: "Step", type: "text", required: true },
+      { key: "text", label: "Text", type: "textarea", rows: 3 },
+    ],
+  },
+  pillars: {
+    title: "Company pillars",
+    singular: "pillar",
+    note: "The cards under the photo on the About page.",
+    titleKey: "title",
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true },
+      { key: "text", label: "Text", type: "textarea", rows: 3 },
+    ],
+  },
+  stack: {
+    title: "Stack layers",
+    singular: "layer",
+    note: "The layers beside the 3D stack on the About page, top layer first. They are numbered from the bottom. The 3D stack itself is fixed.",
+    titleKey: "title",
+    subtitleKey: "items",
+    fields: [
+      { key: "title", label: "Layer", type: "text", required: true },
+      { key: "items", label: "What is in it", type: "text", help: "e.g. Interceptor Drone · Interceptor Missile" },
+      { key: "text", label: "Text", type: "textarea", rows: 3 },
+    ],
+  },
+  sectors: {
+    title: "Customer sectors",
+    singular: "sector",
+    note: "The kinds of customer on the Customers page.",
+    titleKey: "title",
+    fields: [
+      { key: "title", label: "Sector", type: "text", required: true },
+      { key: "text", label: "Text", type: "textarea", rows: 3 },
+    ],
+  },
 } satisfies Record<string, CollectionDef>;
 
 export type CollectionName = keyof typeof COLLECTIONS;
@@ -291,7 +470,7 @@ export function clean(fields: Field[], input: Record<string, unknown>): Record<s
         break;
       }
       default:
-        out[f.key] = String(v ?? "").trim().slice(0, f.type === "textarea" ? 10000 : 300);
+        out[f.key] = String(v ?? "").trim().slice(0, f.type === "textarea" ? 50000 : 300);
     }
   }
   return out;

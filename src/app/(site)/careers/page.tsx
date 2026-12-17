@@ -1,28 +1,27 @@
-import type { Metadata } from "next";
 import { getSettings, list } from "@/server/store";
 import { acceptsResumes } from "@/server/hiring";
 import PageHero from "@/components/PageHero";
 import { ApplicationForm } from "@/components/forms";
 import JobCard from "@/components/JobCard";
 import { Arrow, MaskedHeading, Reveal, SectionLabel } from "@/components/ui";
+import { headingLines } from "@/lib/rich";
+import { getPage, seoFor } from "@/server/page";
 
-export const metadata: Metadata = {
-  title: "Careers",
-  description: "Open positions at Golden Pearl Defense Systems.",
-};
+export const generateMetadata = () => seoFor("careers", "/careers");
 
 // Leaves room for a resume and the application to reach Google Drive.
 export const maxDuration = 60;
 
 export default async function CareersPage() {
-  const [jobs, { email }, canUpload] = await Promise.all([list("jobs").then((all) => all.filter((j) => j.open)), getSettings(), acceptsResumes()]);
+  const [jobs, { email }, canUpload, { t }] = await Promise.all([list("jobs").then((all) => all.filter((j) => j.open)), getSettings(), acceptsResumes(), getPage()]);
 
   return (
     <>
       <PageHero
         crumbs={[{ label: "Careers" }]}
         label="Careers"
-        lines={["Build what", <span key="g" className="gold-text">protects</span>]}
+        lines={headingLines(t("careers.title"))}
+        intro={t("careers.intro") || undefined}
       >
         <a href="#apply" className="btn btn-gold">
           {jobs.length ? `${jobs.length} open ${jobs.length === 1 ? "position" : "positions"}` : "Apply now"} <Arrow />
@@ -50,7 +49,7 @@ export default async function CareersPage() {
             </ul>
           ) : (
             <Reveal className="mt-10 max-w-2xl text-lg leading-relaxed text-bone/95">
-              Don&apos;t see an opening that fits you right now? Fill in the form below anyway and our team will review your application.
+              {t("careers.none")}
             </Reveal>
           )}
         </div>
@@ -62,7 +61,7 @@ export default async function CareersPage() {
             <SectionLabel index="03">Apply</SectionLabel>
             <MaskedHeading className="display mt-8 text-[clamp(2rem,4.6vw,4rem)]" lines={["Tell us", <span key="g" className="gold-text">about you</span>]} />
             <Reveal className="mt-7 max-w-md text-bone/95">
-              Your application goes straight to our team through this form, so a person reads it, not a filter.
+              {t("careers.apply")}
               {email && (
                 <>
                   {" "}

@@ -5,8 +5,9 @@ import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { stackLayers } from "@/data/site";
 import { prefersReducedMotion } from "@/lib/ready";
+import { headingLines } from "@/lib/rich";
+import { useContent, useText } from "./SiteContext";
 import { MaskedHeading, Reveal, SectionLabel } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -16,7 +17,12 @@ const StackScene = dynamic(() => import("@/three/StackScene"), { ssr: false });
 /** The product stack as an exploded 3D view: each deck carries the real model for that layer. */
 export default function Stack({ index = "03" }: { /** Section number shown in the label. */ index?: string } = {}) {
   const root = useRef<HTMLElement>(null);
-  const n = stackLayers.length;
+  const { stack } = useContent();
+  const title = useText("stack.title");
+  const text = useText("stack.text");
+  const n = stack.length;
+  // Layers are numbered from the bottom: the last row is L1.
+  const stackLayers = stack.map((l, i) => ({ ...l, id: `L${n - i}` }));
   // Layers are indexed bottom-up in the 3D scene (0 = L1) and top-down in the list.
   const [hover, setHover] = useState<number | null>(null);
   const [auto, setAuto] = useState<number | null>(null);
@@ -54,9 +60,9 @@ export default function Stack({ index = "03" }: { /** Section number shown in th
       <div className="shell relative">
         <SectionLabel index={index}>The Stack</SectionLabel>
         <div className="mt-8 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <MaskedHeading className="display text-[clamp(2.1rem,5vw,4.5rem)] lg:whitespace-nowrap" lines={["From silicon", <span key="g" className="gold-text">to sky.</span>]} />
+          <MaskedHeading className="display text-[clamp(2.1rem,5vw,4.5rem)] lg:whitespace-nowrap" lines={headingLines(title)} />
           <Reveal className="max-w-md text-bone/95">
-            Most programmes integrate other people&apos;s parts. We own each layer, so a problem found in flight test can be fixed at the board that caused it.
+            {text}
           </Reveal>
         </div>
 
@@ -68,7 +74,7 @@ export default function Stack({ index = "03" }: { /** Section number shown in th
             </div>
             <div className="label pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-between px-3 text-ash">
               <span className="flex items-center gap-2 text-gold">
-                <span className="dot" /> {active === null ? "Full stack" : stackLayers[n - 1 - active].id + " / " + stackLayers[n - 1 - active].title}
+                <span className="dot" /> {active === null || !stackLayers[n - 1 - active] ? "Full stack" : stackLayers[n - 1 - active].id + " / " + stackLayers[n - 1 - active].title}
               </span>
               <span className="hidden sm:inline">Hover a layer</span>
             </div>

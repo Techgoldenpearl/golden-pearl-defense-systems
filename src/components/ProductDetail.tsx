@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { categories, productHref, getProduct, type Product } from "@/data/site";
+import type { Product } from "@/data/site";
+import { catalogueApi } from "@/lib/catalogue";
+import { getCatalogue, getTexts } from "@/server/store";
+import { textOf } from "@/lib/texts";
 import ProductHero from "@/components/ProductHero";
 import { CtaBand } from "@/components/PageHero";
 import { Arrow, MaskedHeading, Reveal, SectionLabel } from "@/components/ui";
 
-/** Every product in catalogue order, so "next product" walks through the whole range. */
-const ORDER = categories.flatMap((c) => c.products);
-
 /** Full product page: 3D hero, overview, capabilities, specifications, onward link. */
-export default function ProductDetail({ product }: { product: Product }) {
-  const at = ORDER.indexOf(product.slug);
-  const next = getProduct(ORDER[(at + 1) % ORDER.length]) ?? product;
+export default async function ProductDetail({ product }: { product: Product }) {
+  const [catalogue, texts] = await Promise.all([getCatalogue(), getTexts()]);
+  const { order, getProduct, productHref } = catalogueApi(catalogue);
+  const at = order.indexOf(product.slug);
+  const next = getProduct(order[(at + 1) % order.length]) ?? product;
 
   return (
     <>
@@ -78,7 +80,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           <div>
             <SectionLabel index="03">Specifications</SectionLabel>
             <MaskedHeading className="display mt-8 text-[clamp(2rem,3.6vw,3.25rem)]" lines={["Technical", <span key="g" className="gold-text">data.</span>]} />
-            <Reveal className="label mt-8 max-w-xs leading-relaxed text-ash">Indicative figures. Final specifications depend on configuration and are shared under briefing.</Reveal>
+            <Reveal className="label mt-8 max-w-xs leading-relaxed text-ash">{textOf(texts, "product.specNote")}</Reveal>
           </div>
           <dl className="border-t border-white/16">
             {product.specs.map((s, i) => (

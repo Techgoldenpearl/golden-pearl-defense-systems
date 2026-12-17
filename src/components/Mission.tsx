@@ -5,22 +5,18 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { prefersReducedMotion } from "@/lib/ready";
+import { useText, useTexts } from "./SiteContext";
 import { Reveal, SectionLabel } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const STATEMENT =
-  "The threat got cheaper. Defence has to get smarter. We build interceptors that cost less than what they stop, and we build every flight-critical part of them ourselves.";
-
-const FACTS = [
-  { value: "06", label: "Product lines", note: "From power stage to effector" },
-  { value: "02", label: "Effectors, one picture", note: "Drone and missile on shared fire control" },
-  { value: "01", label: "Roof", note: "Design, electronics and production together" },
-];
 
 export default function Mission({ index = "01" }: { /** Section number shown in the label. */ index?: string } = {}) {
   const root = useRef<HTMLElement>(null);
-  const words = STATEMENT.split(" ");
+  const statement = useText("mission.statement");
+  const words = statement.split(/\s+/).filter(Boolean);
+  const facts = useTexts(["1", "2", "3"].flatMap((n) => [`mission.f${n}.value`, `mission.f${n}.label`, `mission.f${n}.note`]));
+  const FACTS = [0, 3, 6].map((at) => ({ value: facts[at], label: facts[at + 1], note: facts[at + 2] }));
 
   useGSAP(
     () => {

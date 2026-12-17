@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { categories, company, companyLinks, productHref, productsOf, softwareProjects } from "@/data/site";
+import { company, companyLinks } from "@/data/site";
 import { useReady } from "@/lib/ready";
-import { useCart, useSettings } from "./SiteContext";
+import { useCart, useCatalogue, useSettings, useText } from "./SiteContext";
 import ThemeToggle from "./ThemeToggle";
 import { Arrow } from "./ui";
 
@@ -23,6 +23,8 @@ export default function Nav() {
   const ready = useReady();
   const cart = useCart();
   const settings = useSettings();
+  const { categories, software: softwareProjects, productsOf, productHref } = useCatalogue();
+  const productsNote = useText("nav.productsNote");
   const pathname = usePathname();
   const [solid, setSolid] = useState(false);
   const [menu, setMenu] = useState<Menu>(null);
@@ -201,7 +203,7 @@ export default function Nav() {
           </div>
           <div className="border-t border-white/15">
             <div className="shell flex items-center justify-between py-4">
-              <span className="label text-ash">Six product lines, one integrated stack</span>
+              <span className="label text-ash">{productsNote}</span>
               <Link href="/products" className="label flex items-center gap-2 text-gold hover:text-gold-hi" tabIndex={menu === "products" ? 0 : -1}>
                 All products <Arrow />
               </Link>
@@ -217,7 +219,7 @@ export default function Nav() {
           }`}
           onMouseEnter={() => open("company")}
         >
-          <div className="shell grid grid-cols-4 gap-px py-10">
+          <div className="shell grid grid-cols-5 gap-px py-10">
             {companyLinks.map((l, i) => {
               const body = (
                 <>

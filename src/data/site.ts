@@ -33,6 +33,10 @@ export type Product = {
   telemetry: string[];
   /** Named versions of the same product. Leave the name empty until it is announced. */
   variants?: { code: string; name: string; note: string }[];
+  /** Key of the live 3D model to show. Empty: the model named like the slug, if there is one. */
+  model?: string;
+  /** Picture shown in place of the live model when the product has none. */
+  image?: string;
 };
 
 export const products: Product[] = [
@@ -702,6 +706,8 @@ export type Category = {
   kind: "range" | "single" | "teaser";
   products: string[];
   telemetry: string[];
+  /** Picture on the home page for this line. Empty: /images/lines/<slug>.webp. */
+  image?: string;
 };
 
 /** Software products that have a name but are not launched yet. Nothing beyond the name is public. */
@@ -799,6 +805,7 @@ export function productHref(productSlug: string) {
 export const companyLinks = [
   { label: "About Us", href: "/about", note: "Who we are and how we build" },
   { label: "Our Team", href: "/team", note: "The people behind the systems" },
+  { label: "Blog", href: "/blog", note: "News, insights and engineering notes" },
   // `disabled` shows the entry in the menus without a link, until its page is ready.
   { label: "Partners & Associates", href: "/partners", note: "Organisations we work with", disabled: true },
   { label: "Our Customers", href: "/customers", note: "Who we build for", disabled: true },

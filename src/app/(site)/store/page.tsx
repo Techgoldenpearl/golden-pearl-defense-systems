@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getSettings, publishedProducts, storeBanners } from "@/server/store";
+import { seoFor } from "@/server/page";
 import BannerCarousel from "@/components/store/BannerCarousel";
 import { ProductCard } from "@/components/store/StoreUI";
 import { Arrow, MaskedHeading, Reveal, Scramble, SectionLabel } from "@/components/ui";
 
-export const metadata: Metadata = {
-  title: "Store",
-  description: "Buy Golden Pearl flight controllers, ESCs, receivers, GNSS modules, motors and power boards online.",
-};
+export const generateMetadata = () => seoFor("store", "/store");
 
 const PROMISES = [
   { title: "Designed in-house", text: "Every board and motor here is our own design." },

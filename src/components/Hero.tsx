@@ -8,17 +8,23 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { onReady, prefersReducedMotion } from "@/lib/ready";
 import SceneSlot from "./SceneSlot";
+import { useText } from "./SiteContext";
+import { emphasis } from "@/lib/rich";
 import { Arrow } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const HeroScene = dynamic(() => import("@/three/HeroScene"), { ssr: false });
 
-/** A product name in the hero copy: gold, a little heavier, and kept on one line. */
-const Em = ({ children }: { children: React.ReactNode }) => <span className="whitespace-nowrap font-semibold text-gold-hi">{children}</span>;
-
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
+  const title = useText("home.hero.title");
+  const intro = useText("home.hero.intro");
+  const cta1 = useText("home.hero.cta1");
+  const cta2 = useText("home.hero.cta2");
+  const coords = useText("home.hero.coords");
+  const place = useText("home.hero.place");
+  const headline = title.split("\n").map((l) => l.trim()).filter(Boolean);
 
   useGSAP(
     () => {
@@ -76,32 +82,25 @@ export default function Hero() {
       {/* Copy */}
       <div data-hero-copy className="shell relative z-10 flex h-full flex-col justify-end pb-24 lg:justify-center lg:pb-0 lg:pt-16">
         <h1 className="display text-[min(9.2vw,3.5rem)] lg:text-[clamp(2.9rem,5.2vw,5.25rem)]">
-          <span data-hero-line className="block overflow-hidden pb-[0.06em]">
-            <span className="block">Technology</span>
-          </span>
-          <span data-hero-line className="block overflow-hidden pb-[0.06em]">
-            <span className="block">that</span>
-          </span>
-          <span data-hero-line className="block overflow-hidden pb-[0.06em]">
-            <span className="gold-text block">Safeguards</span>
-          </span>
-          <span data-hero-line className="block overflow-hidden pb-[0.06em]">
-            <span className="gold-text block">the Nation</span>
-          </span>
+          {headline.map((line, i) => (
+            <span key={i} data-hero-line className="block overflow-hidden pb-[0.06em]">
+              {line.startsWith("*") ? <span className="gold-text block">{line.replace(/^\*+\s*/, "")}</span> : <span className="block">{line}</span>}
+            </span>
+          ))}
         </h1>
 
         <div data-hero-rule className="mt-8 h-px w-full max-w-xl origin-left bg-gradient-to-r from-gold to-transparent" />
 
         <p data-hero-fade className="mt-7 max-w-xl text-base leading-relaxed text-bone/95 md:text-lg">
-          We build what flies, and what makes it fly: <Em>VTOL aircraft</Em>, <Em>Interceptors</Em> and <Em>Autonomous platforms</Em>, together with the <Em>Flight-critical electronics</Em> that command them. One complete aerial defence stack, designed, built and tested in India.
+          {emphasis(intro)}
         </p>
 
         <div data-hero-fade className="mt-9 flex flex-wrap gap-3">
           <Link href="/products" className="btn btn-gold">
-            Explore Products <Arrow />
+            {cta1} <Arrow />
           </Link>
           <Link href="/contact" className="btn btn-ghost">
-            Request Briefing <Arrow />
+            {cta2} <Arrow />
           </Link>
         </div>
 
@@ -116,8 +115,8 @@ export default function Hero() {
             Scroll
           </div>
           <div className="label hidden text-right text-ash sm:block">
-            <p>22.5546° N / 75.7600° E</p>
-            <p className="mt-1 text-gold/80">Mhow · Indore · India</p>
+            <p>{coords}</p>
+            <p className="mt-1 text-gold/80">{place}</p>
           </div>
         </div>
       </div>

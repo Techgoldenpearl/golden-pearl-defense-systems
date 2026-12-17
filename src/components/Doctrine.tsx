@@ -4,8 +4,9 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { doctrine } from "@/data/site";
 import { prefersReducedMotion } from "@/lib/ready";
+import { headingLines } from "@/lib/rich";
+import { useContent, useText } from "./SiteContext";
 import { MaskedHeading, Reveal, SectionLabel } from "./ui";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -54,6 +55,9 @@ function Glyph({ step }: { step: number }) {
 
 export default function Doctrine({ index = "04" }: { /** Section number shown in the label. */ index?: string } = {}) {
   const root = useRef<HTMLElement>(null);
+  const { doctrine } = useContent();
+  const title = useText("doctrine.title");
+  const text = useText("doctrine.text");
 
   useGSAP(
     () => {
@@ -79,9 +83,9 @@ export default function Doctrine({ index = "04" }: { /** Section number shown in
       <div className="shell relative">
         <SectionLabel index={index}>Doctrine</SectionLabel>
         <div className="mt-8 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <MaskedHeading className="display text-[clamp(2.1rem,5vw,4.5rem)] lg:whitespace-nowrap" lines={["From detect", <span key="g" className="gold-text">to defeat.</span>]} />
+          <MaskedHeading className="display text-[clamp(2.1rem,5vw,4.5rem)] lg:whitespace-nowrap" lines={headingLines(title)} />
           <Reveal className="max-w-md text-bone/95">
-            An engagement is a chain, and it is only as fast as its slowest link. Our systems are built to shorten every one of them.
+            {text}
           </Reveal>
         </div>
 
@@ -93,10 +97,10 @@ export default function Doctrine({ index = "04" }: { /** Section number shown in
 
           <ol className="grid grid-cols-1 gap-px bg-white/14 sm:grid-cols-2 lg:grid-cols-4 lg:bg-transparent">
             {doctrine.map((d, i) => (
-              <Reveal as="li" key={d.step} delay={i * 120} className="bracket group relative bg-ink p-8 lg:border-r lg:border-white/16 lg:bg-transparent lg:pt-12 lg:last:border-r-0">
+              <Reveal as="li" key={d.id} delay={i * 120} className="bracket group relative bg-ink p-8 lg:border-r lg:border-white/16 lg:bg-transparent lg:pt-12 lg:last:border-r-0">
                 <span className="absolute -top-[5px] left-8 hidden h-[9px] w-[9px] rotate-45 border border-gold bg-ink lg:block" />
                 <div className="flex items-start justify-between">
-                  <span className="display text-5xl text-white/15 transition-colors duration-500 group-hover:text-gold">{d.step}</span>
+                  <span className="display text-5xl text-white/15 transition-colors duration-500 group-hover:text-gold">{String(i + 1).padStart(2, "0")}</span>
                   <Glyph step={i} />
                 </div>
                 <h3 className="display mt-8 text-2xl">{d.title}</h3>

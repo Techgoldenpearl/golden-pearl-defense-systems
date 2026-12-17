@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { categories, company, companyLinks, imageCredits } from "@/data/site";
+import { company, companyLinks, imageCredits } from "@/data/site";
 import type { Settings } from "@/lib/schemas";
+import type { Category } from "@/data/site";
 import MissileArt from "./MissileArt";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, strokeLinecap: "round", strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" } as const;
@@ -99,7 +100,7 @@ const LINE_ART = [
   },
 ];
 
-export default function Footer({ settings }: { settings: Settings }) {
+export default function Footer({ settings, categories, note }: { settings: Settings; categories: Category[]; note: string }) {
   const company2: { label: string; href: string; disabled?: boolean }[] = [...companyLinks, { label: "Careers", href: "/careers" }, { label: "Contact", href: "/contact" }];
   const social = [
     { label: "LinkedIn", href: settings.linkedinUrl },
@@ -219,7 +220,7 @@ export default function Footer({ settings }: { settings: Settings }) {
           <p className="label text-ash">
             © {company.year} {company.name}. All rights reserved.
           </p>
-          <p className="label text-ash">Specifications are indicative and subject to change.</p>
+          <p className="label text-ash">{note}</p>
         </div>
         <div className="shell pb-6">
           <p className="text-xs leading-relaxed text-ash/80">Photography: {imageCredits.join(" · ")}. Institution logos and photographs belong to their respective institutions.</p>

@@ -2,6 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Settings } from "@/lib/schemas";
+import type { Content } from "@/server/store";
+import { catalogueApi } from "@/lib/catalogue";
+import { fillTokens, textOf } from "@/lib/texts";
+import { setSoftwareNames } from "@/lib/softwareNames";
 
 /* ------------------------------------------------------------------ */
 /* Site settings (contact details, social links) from the admin panel  */
@@ -13,6 +17,36 @@ export function useSettings() {
   const s = useContext(SettingsContext);
   if (!s) throw new Error("useSettings must be used inside <SiteProvider>");
   return s;
+}
+
+/* ------------------------------------------------------------------ */
+/* Catalogue and page wording from the admin panel                      */
+/* ------------------------------------------------------------------ */
+
+const ContentContext = createContext<Content | null>(null);
+
+export function useContent() {
+  const c = useContext(ContentContext);
+  if (!c) throw new Error("useContent must be used inside <SiteProvider>");
+  return c;
+}
+
+/** The catalogue (lines, products, software) with its lookups: getProduct, productsOf, productHref... */
+export function useCatalogue() {
+  const { catalogue } = useContent();
+  return useMemo(() => ({ ...catalogue, ...catalogueApi(catalogue) }), [catalogue]);
+}
+
+/** The wording for a key: what was saved in Admin → Page text, or the original. Tokens like {lines} are filled in. */
+export function useText(key: string) {
+  const c = useContent();
+  return fillTokens(textOf(c.texts, key), { lines: c.catalogue.categories.length, sectors: c.sectors.length });
+}
+
+/** Several wordings at once, in the order of the keys. */
+export function useTexts(keys: string[]) {
+  const c = useContent();
+  return keys.map((key) => fillTokens(textOf(c.texts, key), { lines: c.catalogue.categories.length, sectors: c.sectors.length }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -40,7 +74,9 @@ export function useCart() {
   return c;
 }
 
-export function SiteProvider({ settings, children }: { settings: Settings; children: ReactNode }) {
+export function SiteProvider({ settings, content, children }: { settings: Settings; content: Content; children: ReactNode }) {
+  // The 3D software slabs are built outside React's tree; they read the names from here.
+  setSoftwareNames(content.catalogue.software.map((s) => s.name));
   const [lines, setLines] = useState<CartLine[]>([]);
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -72,7 +108,9 @@ export function SiteProvider({ settings, children }: { settings: Settings; child
 
   return (
     <SettingsContext.Provider value={settings}>
-      <CartContext.Provider value={cart}>{children}</CartContext.Provider>
+      <ContentContext.Provider value={content}>
+        <CartContext.Provider value={cart}>{children}</CartContext.Provider>
+      </ContentContext.Provider>
     </SettingsContext.Provider>
   );
 }

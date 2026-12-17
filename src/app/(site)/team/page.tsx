@@ -1,23 +1,17 @@
-import type { Metadata } from "next";
 import { list } from "@/server/store";
 import PageHero from "@/components/PageHero";
 import { TeamHierarchy } from "@/components/People";
+import { headingLines } from "@/lib/rich";
+import { getPage, seoFor } from "@/server/page";
 
-export const metadata: Metadata = {
-  title: "Our Team",
-  description: "The engineers and leadership of Golden Pearl Defense Systems.",
-};
+export const generateMetadata = () => seoFor("team", "/team");
 
 export default async function TeamPage() {
-  const team = await list("team");
+  const [team, { t }] = await Promise.all([list("team"), getPage()]);
 
   return (
     <>
-      <PageHero
-        crumbs={[{ label: "Company" }, { label: "Our Team" }]}
-        label="Our team"
-        lines={["The people", <span key="g" className="gold-text">behind the system</span>]}
-      />
+      <PageHero crumbs={[{ label: "Company" }, { label: "Our Team" }]} label="Our team" lines={headingLines(t("team.title"))} intro={t("team.intro") || undefined} />
 
       {team.length > 0 && (
         <section className="grid-bg relative bg-ink py-20 md:py-28">

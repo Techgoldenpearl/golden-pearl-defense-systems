@@ -8,7 +8,7 @@ import { Arrow, MaskedHeading, Reveal, SectionLabel } from "./ui";
  * plain page colour, at full contrast, with the picture beside them rather
  * than behind them.
  */
-export function Vision({ settings, index = "01" }: { settings: Settings; index?: string }) {
+export function Vision({ settings, index = "01", cta1 = "About the company", cta2 = "Talk to us" }: { settings: Settings; index?: string; cta1?: string; cta2?: string }) {
   const devanagari = /[ऀ-ॿ]/.test(settings.visionTitle);
   return (
     <section className="relative overflow-hidden bg-ink py-24 md:py-32">
@@ -35,10 +35,10 @@ export function Vision({ settings, index = "01" }: { settings: Settings; index?:
             </Reveal>
             <Reveal delay={260} className="mt-10 flex flex-wrap gap-3">
               <Link href="/about" className="btn btn-gold">
-                About the company <Arrow />
+                {cta1} <Arrow />
               </Link>
               <Link href="/contact" className="btn btn-ghost">
-                Talk to us <Arrow />
+                {cta2} <Arrow />
               </Link>
             </Reveal>
           </div>

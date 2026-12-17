@@ -8,7 +8,7 @@ const n = (v: number) => Math.round(v).toLocaleString("en-IN");
 
 export default async function AdminHome() {
   await adminPage();
-  const [orders, inbox, store, banners, team, jobs, social, settings] = await Promise.all([getOrders(), getSubmissions(), list("store"), list("banners"), list("team"), list("jobs"), list("social"), getSettings()]);
+  const [orders, inbox, store, banners, team, jobs, social, settings, blog, catalogue, software] = await Promise.all([getOrders(), getSubmissions(), list("store"), list("banners"), list("team"), list("jobs"), list("social"), getSettings(), list("blog"), list("catalogue"), list("software")]);
   const paid = orders.filter((o) => ["paid", "shipped", "delivered"].includes(o.status));
   const cards = [
     { href: "/defense/inbox", label: "Unread messages", value: inbox.filter((s) => !s.read).length, sub: `${inbox.length} in total` },
@@ -19,6 +19,10 @@ export default async function AdminHome() {
     { href: "/defense/team", label: "Team members", value: team.length, sub: `${team.filter((m) => !m.photo).length} without a photo` },
     { href: "/defense/jobs", label: "Open positions", value: jobs.filter((j) => j.open).length, sub: `${jobs.length} postings` },
     { href: "/defense/social", label: "Social posts shown", value: social.length, sub: "Instagram and LinkedIn" },
+    { href: "/defense/blog", label: "Blog posts live", value: blog.filter((b) => b.published).length, sub: `${blog.filter((b) => !b.published).length} drafts` },
+    { href: "/defense/catalogue", label: "Catalogue products", value: catalogue.filter((p) => p.published).length, sub: "Products pages" },
+    { href: "/defense/software", label: "Software products", value: software.filter((s) => s.published).length, sub: "Software page and menu" },
+    { href: "/defense/texts", label: "Page text", value: "Edit", sub: "Headlines, buttons and SEO of every page" },
   ];
 
   // Google Analytics, when the panel can read it. A failure here must never take the Overview down.

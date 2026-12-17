@@ -1,22 +1,22 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { categories, productHref, productsOf, softwareProjects } from "@/data/site";
+import { headingLines } from "@/lib/rich";
+import { getPage, seoFor } from "@/server/page";
 import PageHero, { CtaBand } from "@/components/PageHero";
 import { Arrow, Reveal } from "@/components/ui";
 
-export const metadata: Metadata = {
-  title: "Products",
-  description: "Drones, core electronics, counter-drone interceptors, software, production and test equipment from Golden Pearl Defense Systems.",
-};
+export const generateMetadata = () => seoFor("products", "/products");
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const { t, content, api } = await getPage();
+  const { categories, software: softwareProjects } = content.catalogue;
+  const { productsOf, productHref } = api;
   return (
     <>
       <PageHero
         crumbs={[{ label: "Products" }]}
         label="Product lines"
-        lines={["Six lines.", <span key="g" className="gold-text">One stack.</span>]}
-        intro="From the ESC on the bench to the interceptor in the air, each product is designed to work with the others. Choose a line to see what is in it."
+        lines={headingLines(t("products.title"))}
+        intro={t("products.intro")}
       />
 
       <section className="bg-ink py-20 md:py-28">
@@ -58,7 +58,7 @@ export default function ProductsPage() {
                       {softwareProjects.map((p) => (
                         <li key={p.code} className="flex items-center justify-between gap-4 border-b border-white/16 py-3 text-bone/95">
                           <span>{p.name}</span>
-                          <span className="label text-ash">Coming soon</span>
+                          <span className="label text-ash">{p.status}</span>
                         </li>
                       ))}
                     </ul>
@@ -75,7 +75,7 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      <CtaBand kicker="Not sure where to start" title={<>Tell us the <span className="gold-text">problem.</span></>} text="Describe what you need to protect, fly or test, and we will point you to the right system." />
+      <CtaBand kicker="Not sure where to start" title={<>{headingLines(t("products.cta.title"))}</>} text={t("products.cta.text")} />
     </>
   );
 }

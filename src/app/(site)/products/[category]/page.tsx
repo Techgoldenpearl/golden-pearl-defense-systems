@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { categories, getCategory, productHref, productsOf } from "@/data/site";
+import { modelOf } from "@/lib/catalogue";
+import { headingLines } from "@/lib/rich";
+import { getPage } from "@/server/page";
 import PageHero, { CtaBand } from "@/components/PageHero";
 import Showcase, { type ShowItem } from "@/components/Showcase";
 import ProductDetail from "@/components/ProductDetail";
@@ -9,19 +11,18 @@ import Doctrine from "@/components/Doctrine";
 
 type Props = { params: Promise<{ category: string }> };
 
-export function generateStaticParams() {
-  return categories.map((c) => ({ category: c.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params;
-  const c = getCategory(category);
+  const { api } = await getPage();
+  const c = api.getCategory(category);
   if (!c) return {};
-  return { title: c.name, description: c.summary };
+  return { title: c.name, description: c.summary, alternates: { canonical: `/products/${c.slug}` } };
 }
 
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params;
+  const { t, api } = await getPage();
+  const { getCategory, productsOf, productHref } = api;
   const c = getCategory(category);
   if (!c) notFound();
 
@@ -35,7 +36,7 @@ export default async function CategoryPage({ params }: Props) {
   }
 
   const show: ShowItem[] = items.map((p) => ({
-    model: p.slug,
+    model: modelOf(p) || p.slug,
     code: p.code,
     kicker: p.category,
     name: p.name,
@@ -58,7 +59,7 @@ export default async function CategoryPage({ params }: Props) {
       />
       <Showcase id="range" index="01" label="The range" lines={[`${String(items.length).padStart(2, "0")} products.`, <span key="g" className="gold-text">One line.</span>]} intro={`${c.tagline} Scroll to step through the range; each model is live, and you can drag it on its own page.`} items={show} />
       {c.slug === "counter-drone" && <Doctrine index="02" />}
-      <CtaBand kicker={c.name} title={<>Talk to the <span className="gold-text">team that builds it.</span></>} text="Specifications, integration and availability are shared with qualified enquiries." />
+      <CtaBand kicker={c.name} title={<>Talk to the <span className="gold-text">team that builds it.</span></>} text={t("line.cta.text")} />
     </>
   );
 }

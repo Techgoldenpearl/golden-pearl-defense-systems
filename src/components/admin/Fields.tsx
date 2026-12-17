@@ -138,17 +138,18 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: un
           <div className="space-y-2">
             {rows.map((r, i) => (
               <div key={i} className="flex gap-2">
-                <input className={inputCls} placeholder="Label" value={r.label} onChange={(e) => set(i, { label: e.target.value })} />
-                <input className={inputCls} placeholder="Value" value={r.value} onChange={(e) => set(i, { value: e.target.value })} />
+                <input className={inputCls} placeholder={field.pair?.a ?? "Label"} value={r.label} onChange={(e) => set(i, { label: e.target.value })} />
+                <input className={inputCls} placeholder={field.pair?.b ?? "Value"} value={r.value} onChange={(e) => set(i, { value: e.target.value })} />
                 <button type="button" className={btnDanger} onClick={() => onChange(rows.filter((_, k) => k !== i))} aria-label="Remove row">
                   ×
                 </button>
               </div>
             ))}
             <button type="button" className={btnGhost} onClick={() => onChange([...rows, { label: "", value: "" }])}>
-              Add a specification
+              {field.pair?.add ?? "Add a specification"}
             </button>
           </div>
+          {help}
         </div>
       );
     }

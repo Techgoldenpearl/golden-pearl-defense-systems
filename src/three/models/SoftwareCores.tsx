@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import { softwareProjects } from "@/data/site";
+import { getSoftwareNames } from "@/lib/softwareNames";
 
 /**
  * One sealed slab per software product: the name is on the glass, code streams
@@ -88,15 +88,17 @@ function plateTexture(n: number, name: string) {
   return t;
 }
 
-/** Spread in a shallow arc that faces the viewer. */
-const SLABS = softwareProjects.map((p, i, all) => {
-  const k = i - (all.length - 1) / 2;
-  return { ...p, x: k * 0.9, rot: k * -0.3, phase: i * 1.6 };
-});
+/** Spread in a shallow arc that faces the viewer. One slab per software product, named from the admin panel. */
+const makeSlabs = (names: string[]) =>
+  names.map((name, i, all) => {
+    const k = i - (all.length - 1) / 2;
+    return { name, x: k * 0.9, rot: k * -0.3, phase: i * 1.6 };
+  });
 const W = 0.78;
 const H = 1.28;
 
 export default function SoftwareCores() {
+  const SLABS = useMemo(() => makeSlabs(getSoftwareNames()), []);
   const built = useMemo(() => {
     const code = SLABS.map((_, i) => codeTexture(11 + i * 97));
     const plate = SLABS.map((sl, i) => plateTexture(i + 1, sl.name));
@@ -111,7 +113,7 @@ export default function SoftwareCores() {
       line: new THREE.LineBasicMaterial({ color: new THREE.Color("#f0c260").multiplyScalar(1.6), toneMapped: false }),
       scan: new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffe2a0").multiplyScalar(2.6), transparent: true, opacity: 0.7, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending }),
     };
-  }, []);
+  }, [SLABS]);
   useEffect(
     () => () => {
       [...built.code, ...built.plate].forEach((t) => t.dispose());
